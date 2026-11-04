@@ -1,0 +1,28 @@
+apiVersion: 1
+
+datasources:
+  - name: PostgreSQL Hot Analytics
+    type: postgres
+    uid: postgres-hot-analytics
+    isDefault: true
+    access: proxy
+    url: postgres:5432
+    database: $POSTGRES_DB
+    user: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    secureJsonData:
+      password: ${POSTGRES_PASSWORD}
+    jsonData:
+      sslmode: "disable"
+      postgresVersion: 1600
+      timescaledb: false
+      maxOpenConns: 10
+      connMaxLifetime: 14400
+      selectLimit: 1000
+
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    editable: false

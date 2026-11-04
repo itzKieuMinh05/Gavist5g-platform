@@ -1,0 +1,5 @@
+# HOT path
+
+`hot_stream.py` consumes Kafka independently, uses the Kafka key (or topic/partition/offset fallback) for event-level deduplication within the watermark horizon, applies event-time windows, and upserts aggregates to PostgreSQL `hot.traffic_minute_agg`. Aggregates are grouped by dataset scope/service, country/region/city, protocol, connection and ISP (`Org`), with traffic bytes, average RTT and event count. `HOT_WINDOW`, `HOT_WATERMARK`, processing interval and checkpoint are configurable. The default checkpoint is versioned as `hot-v3` for the event-deduplication state; the previous checkpoint is preserved.
+
+For fast historical replays, Kafka partitions can advance at different event-time rates and the watermark may discard late rows. After the COLD raw checkpoint reaches the Kafka end offsets, stop `hot-stream`, run the `hot-backfill` job, then start `hot-stream` again. The backfill deduplicates keyed raw events and rebuilds the minute table from Parquet without a watermark.

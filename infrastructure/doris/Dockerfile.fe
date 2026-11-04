@@ -1,0 +1,3 @@
+FROM apache/doris:fe-3.0.7
+
+COPY fe.conf /opt/apache-doris/fe/conf/fe.conf

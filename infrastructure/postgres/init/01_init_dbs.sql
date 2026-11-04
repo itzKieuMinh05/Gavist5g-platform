@@ -1,0 +1,1 @@
+-- POSTGRES_DB is created by the PostgreSQL image. This instance serves only HOT data.

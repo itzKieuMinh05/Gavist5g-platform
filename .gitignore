@@ -1,0 +1,23 @@
+# Local env and secrets
+.env
+.env.local
+*.pem
+
+# Docker generated state
+**/.DS_Store
+**/__pycache__/
+*.pyc
+
+# IDE and tooling
+.vscode/
+.idea/
+
+# Build artifacts
+build/
+dist/
+*.log
+
+# Local data directories
+/volumes/
+/data/
+*.csv
