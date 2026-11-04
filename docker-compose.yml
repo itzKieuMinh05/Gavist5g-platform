@@ -548,6 +548,9 @@ services:
     networks:
       bigdata:
         ipv4_address: 172.29.0.10
+    ports:
+      - ${DORIS_FE_HTTP_PORT:-8030}:8030
+      - ${DORIS_FE_QUERY_PORT:-9030}:9030
     mem_limit: ${DORIS_FE_MEMORY_LIMIT:-2g}
     healthcheck:
       test: [CMD-SHELL, bash -c 'echo > /dev/tcp/127.0.0.1/9030']

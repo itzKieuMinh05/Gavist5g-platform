@@ -18,7 +18,13 @@ CREATE TABLE IF NOT EXISTS gavist5g_warehouse.traffic_hourly (
     event_count BIGINT NOT NULL
 )
 UNIQUE KEY(event_date, hour_bucket, dataset_scope, service_category, service_type, country, region, city, protocol, connection, org)
-PARTITION BY RANGE(event_date) ()
+PARTITION BY RANGE(event_date) (
+    PARTITION p202405 VALUES [('2024-05-01'), ('2024-06-01')),
+    PARTITION p202406 VALUES [('2024-06-01'), ('2024-07-01')),
+    PARTITION p202407 VALUES [('2024-07-01'), ('2024-08-01')),
+    PARTITION p202408 VALUES [('2024-08-01'), ('2024-09-01')),
+    PARTITION p202409 VALUES [('2024-09-01'), ('2024-10-01'))
+)
 DISTRIBUTED BY HASH(dataset_scope, service_type) BUCKETS 4
 PROPERTIES (
     "replication_num" = "1",
@@ -48,7 +54,13 @@ CREATE TABLE IF NOT EXISTS gavist5g_warehouse.traffic_daily (
     event_count BIGINT NOT NULL
 )
 UNIQUE KEY(event_date, dataset_scope, service_category, service_type, country, region, city, protocol, connection, org)
-PARTITION BY RANGE(event_date) ()
+PARTITION BY RANGE(event_date) (
+    PARTITION p202405 VALUES [('2024-05-01'), ('2024-06-01')),
+    PARTITION p202406 VALUES [('2024-06-01'), ('2024-07-01')),
+    PARTITION p202407 VALUES [('2024-07-01'), ('2024-08-01')),
+    PARTITION p202408 VALUES [('2024-08-01'), ('2024-09-01')),
+    PARTITION p202409 VALUES [('2024-09-01'), ('2024-10-01'))
+)
 DISTRIBUTED BY HASH(dataset_scope, service_type) BUCKETS 4
 PROPERTIES (
     "replication_num" = "1",

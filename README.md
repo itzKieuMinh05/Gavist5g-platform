@@ -174,12 +174,13 @@ docker compose start hot-stream
 | RustFS API | `http://localhost:9000` | S3-compatible storage |
 | RustFS Console | `http://localhost:9001` | Browse stored objects |
 | PostgreSQL | `localhost:5432` | HOT aggregates |
-| Doris | `doris-fe:9030` inside the Compose network | MySQL protocol; port 9030 is not published to the host by default |
+| Doris FE web UI | `http://localhost:8030` | Web frontend; `DORIS_FE_HTTP_PORT` |
+| Doris SQL | `localhost:9030` | MySQL protocol for SQL clients; `DORIS_FE_QUERY_PORT` |
 | Superset | `http://localhost:8085` | PostgreSQL and Doris dashboards |
 | Grafana | `http://localhost:3000` | PostgreSQL and Prometheus |
 | Prometheus | `http://localhost:9090` | Metrics; `monitoring` profile |
 
-Ports can be changed through `.env`. Superset registers PostgreSQL and Doris datasources during initialization. Grafana is provisioned with PostgreSQL and Prometheus datasources. Prometheus collects metrics; it does not store traffic events.
+Ports can be changed through `.env`. Connect to Doris from a SQL client such as DBeaver using the MySQL driver, host `localhost`, port `9030`, and the Doris database/user/password from `.env`. Superset registers PostgreSQL and Doris datasources during initialization. Grafana is provisioned with PostgreSQL and Prometheus datasources. Prometheus collects metrics; it does not store traffic events.
 
 The Doris client service is available inside the Compose network:
 
