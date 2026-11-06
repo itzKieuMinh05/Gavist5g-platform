@@ -1,6 +1,6 @@
 # Service configuration
 
-Runtime credentials belong in the local `.env`, created from `.env.example`.
+Non-secret settings are declared directly in `docker-compose.yml`. Runtime credentials belong in the ignored local `.env.credentials`, created from `.env.credentials.example`.
 
 ## Kafka
 
@@ -32,7 +32,7 @@ Grafana 11.0.0 is provisioned with PostgreSQL and Prometheus. Prometheus 2.54.1 
 
 - `tools`: Kafka UI, producer and Doris client.
 - `jobs`: one-shot HOT backfill and COLD batch jobs.
-- `analytics`: Grafana and Superset.
-- `monitoring`: Prometheus and exporters.
+
+Grafana, Superset, Prometheus, and exporters are part of the default stack. Upstream images are pulled; the project builds its custom images.
 
 Airflow, Trino, Iceberg, Hive Metastore, and MariaDB are not used by this architecture.

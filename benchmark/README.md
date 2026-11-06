@@ -13,7 +13,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-4. Confirm the dataset path and Kafka topic in `.env`. The official dataset currently contains 122 CSV files and about 913,987 rows; validate against the actual files before comparing results.
+4. Confirm the dataset path and Kafka topic in `docker-compose.yml`. The official dataset currently contains 122 CSV files and about 913,987 rows; validate against the actual files before comparing results.
 
 ## Measure producer/Kafka ingestion
 
@@ -55,7 +55,7 @@ docker compose exec postgres psql -U gavist5g -d gavist5g_warehouse -c "SELECT S
 docker compose stats --no-stream
 ```
 
-Replace connection values with those in `.env`. COLD totals can include prior datasets/replays if the Doris volume was already populated; HOT totals represent retained aggregate windows. Compare counts only after documenting that state. `docker compose stats --no-stream` provides a point-in-time memory/CPU snapshot; collect it during producer and batch runs for peak resource estimates.
+Replace connection values with those in `docker-compose.yml` and `.env.credentials`. COLD totals can include prior datasets/replays if the Doris volume was already populated; HOT totals represent retained aggregate windows. Compare counts only after documenting that state. `docker compose stats --no-stream` provides a point-in-time memory/CPU snapshot; collect it during producer and batch runs for peak resource estimates.
 
 ## Result template
 

@@ -3,7 +3,6 @@ import os
 from sqlalchemy.engine import URL
 from superset import db
 from superset.app import create_app
-from superset.models.core import Database
 
 
 def register_database(name, driver, host, port, database, username, password):
@@ -27,6 +26,8 @@ def register_database(name, driver, host, port, database, username, password):
 
 app = create_app()
 with app.app_context():
+    from superset.models.core import Database
+
     security_manager = app.appbuilder.sm
     username = os.getenv("SUPERSET_ADMIN_USERNAME", "admin")
     if security_manager.find_user(username=username) is None:
