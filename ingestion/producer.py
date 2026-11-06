@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+"""Replay normalized CSV traffic events to Kafka."""
+
 import argparse
 import csv
 import heapq
@@ -16,130 +18,117 @@ from dateutil import parser as date_parser
 from kafka import KafkaProducer
 
 
-DEFAULT_TIMESTAMP_KEYS = [
-    "timestamp",
-    "event_time",
-    "time",
-    "datetime",
-    "ts",
-    "record_time",
-    "eventTimestamp",
-]
-VIDEO_SERVICES = ("PrimeVideo", "YouTube", "Netflix", "Crave")
-GAMING_SERVICES = ("LOL", "TFT", "VAL")
+TIMESTAMP_COLUMNS = ("timestamp", "event_time", "time", "datetime", "ts", "record_time", "eventtimestamp")
+DATASET_CATEGORIES = {"video streaming", "online gaming"}
+SERVICE_NAMES = ("PrimeVideo", "YouTube", "Netflix", "Crave", "LOL", "TFT", "VAL")
+FLUSH_INTERVAL = 1_000
+PROGRESS_INTERVAL = 10_000
 
 
-def parse_timestamp(raw_value, timezone_name=None):
-    if raw_value is None or raw_value == "":
-        raise ValueError("Empty timestamp value")
+def parse_timestamp(value):
+    if value in (None, ""):
+        raise ValueError("Empty timestamp")
+    if isinstance(value, (int, float)):
+        epoch = value / 1000 if value > 1_000_000_000_000 else value
+        return datetime.fromtimestamp(epoch, timezone.utc)
 
-    if isinstance(raw_value, (int, float)):
-        if raw_value > 1_000_000_000_000:
-            raw_value = raw_value / 1000.0
-        return datetime.fromtimestamp(float(raw_value), tz=timezone.utc)
-
-    text = str(raw_value).strip()
+    text = str(value).strip()
     if text.endswith("Z"):
-        text = text[:-1] + "+00:00"
+        text = f"{text[:-1]}+00:00"
     try:
-        value = datetime.fromisoformat(text)
+        parsed = datetime.fromisoformat(text)
     except ValueError:
-        value = date_parser.parse(text)
-    if value.tzinfo is None:
-        value = value.replace(tzinfo=ZoneInfo(timezone_name or os.getenv("DATASET_TIMEZONE", "UTC")))
-    return value.astimezone(timezone.utc)
+        parsed = date_parser.parse(text)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=ZoneInfo(os.getenv("DATASET_TIMEZONE", "UTC")))
+    return parsed.astimezone(timezone.utc)
 
 
-def discover_timestamp_key(row):
-    keys = {str(key).strip().casefold(): key for key in row}
-    for candidate in DEFAULT_TIMESTAMP_KEYS:
-        key = keys.get(candidate.casefold())
-        if key is not None and row[key] not in (None, ""):
-            return key
-    return None
+def _dataset_parts(path, root):
+    parts = path.parts
+    for index, part in enumerate(parts[:-1]):
+        if part.casefold() in {"global", "local"} and parts[index + 1].casefold() in DATASET_CATEGORIES:
+            return parts[index:]
+    return path.relative_to(root).parts
 
 
-def infer_dataset_metadata(path, dataset_root):
-    relative = path.relative_to(dataset_root)
-    parts = relative.parts
+def _metadata(path, root):
+    parts = _dataset_parts(path, root)
     scope = parts[0] if parts and parts[0].casefold() in {"global", "local"} else ""
     category_index = next(
-        (index for index, part in enumerate(parts) if part.casefold() in {"video streaming", "online gaming"}),
+        (i for i, part in enumerate(parts) if part.casefold() in DATASET_CATEGORIES),
         None,
     )
     category = parts[category_index] if category_index is not None else ""
-    stem = re.sub(r"agg$", "", path.stem, flags=re.IGNORECASE)
-    services = VIDEO_SERVICES if category.casefold() == "video streaming" else GAMING_SERVICES
-
-    service_type = ""
-    if category_index is not None and category_index + 2 < len(parts):
-        service_type = parts[category_index + 1]
-    if not service_type:
-        service_type = next((name for name in services if stem.casefold().startswith(name.casefold())), "")
-    if not service_type:
-        service_type = stem
-    return scope, category, service_type
+    service = parts[category_index + 1] if category_index is not None and category_index + 2 < len(parts) else ""
+    if not service:
+        stem = re.sub(r"agg$", "", path.stem, flags=re.IGNORECASE)
+        service = next((name for name in SERVICE_NAMES if stem.casefold().startswith(name.casefold())), stem)
+    source_file = "/".join(parts)
+    return scope, category, service, source_file
 
 
-def iter_csv_rows(path, dataset_root):
-    scope, category, service_type = infer_dataset_metadata(path, dataset_root)
-    with path.open("r", encoding="utf-8-sig", newline="") as source:
+def _column(row, columns, name, fallback=None):
+    value = row.get(columns.get(name.casefold(), ""))
+    return fallback if value in (None, "") else value
+
+
+def _csv_rows(path, root):
+    scope, category, service, source_file = _metadata(path, root)
+    with path.open(encoding="utf-8-sig", newline="") as source:
         reader = csv.DictReader(source)
-        first_row = next(reader, None)
-        if first_row is None:
+        if not reader.fieldnames:
             return
-        timestamp_key = discover_timestamp_key(first_row)
-        if timestamp_key is None:
-            print(f"Skipping CSV without a recognized timestamp column: {path}", file=sys.stderr)
-            return
-
+        columns = {str(name).strip().casefold(): str(name).strip() for name in reader.fieldnames}
+        timestamp_column = next((columns[name] for name in TIMESTAMP_COLUMNS if name in columns), None)
         previous_time = None
-        for sequence, raw_row in enumerate(itertools.chain((first_row,), reader)):
-            row = {
-                str(key).strip(): value.strip() if isinstance(value, str) else value
-                for key, value in raw_row.items()
-                if key is not None
-            }
-            key = discover_timestamp_key(row)
-            if key is None:
-                continue
-            event_time = parse_timestamp(row[key])
-            if previous_time is not None and event_time < previous_time:
-                raise ValueError(f"Timestamps are not sorted in {path} at CSV row {sequence + 2}")
-            previous_time = event_time
 
-            normalized = {name.casefold(): name for name in row}
+        for sequence, raw in enumerate(reader):
+            row = {str(key).strip(): value.strip() if isinstance(value, str) else value
+                   for key, value in raw.items() if key is not None}
+            if raw.get(None):
+                row["_extra_columns"] = raw[None]
+            ingest_error, event_time = "", None
+            timestamp = row.get(timestamp_column) if timestamp_column else None
+            if not timestamp_column:
+                ingest_error = "missing_timestamp_column"
+            elif not timestamp:
+                ingest_error = "missing_timestamp"
+            else:
+                try:
+                    event_time = parse_timestamp(timestamp)
+                except (OverflowError, TypeError, ValueError):
+                    ingest_error = "invalid_timestamp"
+            if event_time:
+                if previous_time and event_time < previous_time:
+                    raise ValueError(f"Timestamps are not sorted in {path} at row {sequence + 2}")
+                previous_time = event_time
 
-            def value(name):
-                column = normalized.get(name.casefold())
-                return row.get(column) if column else None
-
-            volume = value("traffic_volume") or value("Length")
-            latency = value("latency_ms") or value("ARTT")
-            source_ip = value("source_ip") or value("Source")
-            destination_ip = value("destination_ip") or value("Destination")
+            event_time_text = event_time.isoformat() if event_time else ""
             row.update(
                 {
-                    "timestamp": event_time.isoformat(),
-                    "event_time": event_time.isoformat(),
-                    "_timestamp": event_time.isoformat(),
+                    "event_time": event_time_text,
                     "dataset_scope": scope,
                     "service_category": category,
-                    "service_type": value("service_type") or service_type,
-                    "traffic_volume": volume,
-                    "latency_ms": latency,
-                    "protocol": value("protocol") or "",
-                    "connection": value("connection") or "",
-                    "org": value("org") or "",
-                    "city": value("city") or "",
-                    "region": value("region") or "",
-                    "country": value("country") or "",
-                    "longitude": value("longitude") or "",
-                    "latitude": value("latitude") or "",
-                    "source_ip": source_ip or "",
-                    "destination_ip": destination_ip or "",
-                    "source_file": path.relative_to(dataset_root).as_posix(),
+                    "service_type": _column(row, columns, "service_type", service),
+                    "traffic_volume": _column(row, columns, "traffic_volume", _column(row, columns, "length", "")),
+                    "latency_ms": _column(row, columns, "latency_ms", _column(row, columns, "artt", "")),
+                    "protocol": _column(row, columns, "protocol", ""),
+                    "connection": _column(row, columns, "connection", ""),
+                    "org": _column(row, columns, "org", ""),
+                    "city": _column(row, columns, "city", ""),
+                    "region": _column(row, columns, "region", ""),
+                    "country": _column(row, columns, "country", ""),
+                    "longitude": _column(row, columns, "longitude", ""),
+                    "latitude": _column(row, columns, "latitude", ""),
+                    "source_ip": _column(row, columns, "source_ip", _column(row, columns, "source", "")),
+                    "destination_ip": _column(
+                        row, columns, "destination_ip", _column(row, columns, "destination", "")
+                    ),
+                    "source_file": source_file,
                     "sequence": sequence,
+                    "ingest_error": ingest_error,
+                    "_sort_time": event_time or previous_time or datetime.min.replace(tzinfo=timezone.utc),
                 }
             )
             yield row
@@ -148,111 +137,103 @@ def iter_csv_rows(path, dataset_root):
 def load_rows(dataset_dir):
     root = Path(dataset_dir).resolve()
     if root.is_file():
-        if root.suffix.casefold() != ".csv":
-            raise ValueError(f"Dataset file must be a CSV: {root}")
-        dataset_root = root.parent
-        files = [root]
+        if root.suffix.lower() != ".csv":
+            raise ValueError(f"Expected a CSV file: {root}")
+        files, dataset_root = [root], root.parent
     elif root.is_dir():
-        dataset_root = root
-        files = sorted(root.rglob("*.csv"))
+        files, dataset_root = sorted(root.rglob("*.csv")), root
     else:
         raise FileNotFoundError(f"Dataset path does not exist: {root}")
-    iterators = [iter_csv_rows(path, dataset_root) for path in files]
-    return heapq.merge(*iterators, key=lambda row: row["_timestamp"])
+    return heapq.merge(*(_csv_rows(path, dataset_root) for path in files), key=lambda row: row["_sort_time"])
 
 
 def build_producer(bootstrap_servers):
     return KafkaProducer(
-        bootstrap_servers=bootstrap_servers.split(","),
-        value_serializer=lambda value: json.dumps(value, default=str).encode("utf-8"),
-        key_serializer=lambda value: str(value).encode("utf-8") if value is not None else None,
+        bootstrap_servers=[server.strip() for server in bootstrap_servers.split(",")],
+        value_serializer=lambda value: json.dumps(value, default=str).encode(),
+        key_serializer=lambda value: value.encode() if value else None,
         acks="all",
         retries=3,
         linger_ms=25,
     )
 
 
-def emit_stream(dataset_dir, topic, bootstrap_servers, replay_speed=1.0, interval_ms=0, limit=0):
-    if replay_speed < 0:
-        raise ValueError("Replay speed must be zero (unpaced) or a positive multiplier")
-    if interval_ms < 0:
-        raise ValueError("Replay interval must not be negative")
-    if limit < 0:
-        raise ValueError("Record limit must not be negative")
+def _flush(producer, pending):
+    producer.flush()
+    for future in pending:
+        if future is not None:
+            future.get(timeout=60)
+    sent = len(pending)
+    pending.clear()
+    return sent
+
+
+def emit_stream(dataset_dir, topic, bootstrap_servers, replay_speed=0, interval_ms=0, limit=0):
+    if replay_speed < 0 or interval_ms < 0 or limit < 0:
+        raise ValueError("Replay speed, interval, and limit must not be negative")
 
     rows = load_rows(dataset_dir)
-    first_row = next(rows, None)
-    if first_row is None:
-        print(f"No valid CSV records found in {dataset_dir}; skipping Kafka replay.")
+    first = next(rows, None)
+    if first is None:
+        print(f"No CSV rows found in {dataset_dir}")
         return
 
-    supplier = build_producer(bootstrap_servers)
-    first_ts = parse_timestamp(first_row["_timestamp"])
-    last_timestamp = first_row["_timestamp"]
-    start_real = time.monotonic()
-    total = 0
-
+    producer, pending = build_producer(bootstrap_servers), []
+    start_event, start_clock, sent, invalid_timestamps = None, None, 0, 0
+    last_event = None
     try:
-        for index, row in enumerate(heapq.merge((first_row,), rows, key=lambda item: item["_timestamp"])):
-            if limit and index >= limit:
+        for row in itertools.chain((first,), rows):
+            if limit and sent + len(pending) >= limit:
                 break
-            if replay_speed > 0:
-                event_time = parse_timestamp(row["_timestamp"])
-                elapsed = (event_time - first_ts).total_seconds() * 1000 / replay_speed
-                sleep_for = max(0.0, elapsed - ((time.monotonic() - start_real) * 1000))
-                if sleep_for > 0:
-                    time.sleep(sleep_for / 1000.0)
+            event_time = parse_timestamp(row["event_time"]) if row["event_time"] else None
+            if event_time:
+                if start_event is None:
+                    start_event, start_clock = event_time, time.monotonic()
+                if replay_speed:
+                    due = (event_time - start_event).total_seconds() / replay_speed
+                    time.sleep(max(0, due - (time.monotonic() - start_clock)))
+                last_event = event_time
 
-            payload = dict(row)
-            payload["sequence"] = index
+            payload = {key: value for key, value in row.items() if key != "_sort_time"}
             payload["event_id"] = f"{row['source_file']}:{row['sequence']}"
             payload["data_source"] = "historical_replay"
-            supplier.send(topic, key=payload["event_id"], value=payload)
-            total += 1
-            last_timestamp = row["_timestamp"]
-            if interval_ms > 0:
-                time.sleep(interval_ms / 1000.0)
-            if total % 1000 == 0:
-                supplier.flush()
-            if total % 10000 == 0:
-                print(f"Published {total} records to {topic}", flush=True)
+            pending.append(producer.send(topic, key=payload["event_id"], value=payload))
+            invalid_timestamps += bool(row["ingest_error"])
+            if interval_ms:
+                time.sleep(interval_ms / 1000)
+            if len(pending) >= FLUSH_INTERVAL:
+                sent += _flush(producer, pending)
+                if sent % PROGRESS_INTERVAL == 0:
+                    print(f"Kafka acknowledged {sent} records", flush=True)
 
-        supplier.flush()
-        print(
-            f"Successfully replayed {total} rows to topic {topic} "
-            f"between {first_ts.isoformat()} and {parse_timestamp(last_timestamp).isoformat()}"
-        )
+        sent += _flush(producer, pending)
+        time_range = f" ({start_event.isoformat()} to {last_event.isoformat()})" if start_event else ""
+        print(f"Published {sent} acknowledged records to {topic}{time_range}; invalid timestamps={invalid_timestamps}")
     finally:
-        supplier.close()
+        producer.close()
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Replay historical traffic CSV data into Kafka.")
+    parser = argparse.ArgumentParser(description="Publish CSV traffic events to Kafka.")
     parser.add_argument("--bootstrap-servers", default=os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092"))
     parser.add_argument("--topic", default=os.getenv("KAFKA_TOPIC", "gavist5g_traffic"))
     parser.add_argument("--dataset-dir", default=os.getenv("DATASET_DIR", "/data"))
-    parser.add_argument(
-        "--replay-speed",
-        type=float,
-        default=float(os.getenv("REPLAY_SPEED", "0")),
-        help="Event-time replay multiplier; 0 sends as fast as Kafka accepts events",
-    )
+    parser.add_argument("--replay-speed", type=float, default=float(os.getenv("REPLAY_SPEED", "0")))
     parser.add_argument("--interval-ms", type=float, default=float(os.getenv("REPLAY_INTERVAL_MS", "0")))
-    parser.add_argument("--limit", type=int, default=0, help="Maximum number of records to publish; 0 means no limit")
+    parser.add_argument("--limit", type=int, default=0)
     args = parser.parse_args()
-
     try:
         emit_stream(
             args.dataset_dir,
             args.topic,
             args.bootstrap_servers,
-            replay_speed=args.replay_speed,
-            interval_ms=args.interval_ms,
-            limit=args.limit,
+            args.replay_speed,
+            args.interval_ms,
+            args.limit,
         )
-    except Exception as exc:  # pragma: no cover
-        print(f"Producer failed: {exc}", file=sys.stderr)
-        raise SystemExit(1)
+    except Exception as error:
+        print(f"Producer failed: {error}", file=sys.stderr)
+        raise SystemExit(1) from error
 
 
 if __name__ == "__main__":

@@ -1,5 +1,33 @@
 CREATE DATABASE IF NOT EXISTS gavist5g_warehouse;
 
+CREATE TABLE IF NOT EXISTS gavist5g_warehouse.traffic_event_fact (
+    event_id VARCHAR(512) NOT NULL,
+    event_time DATETIME NOT NULL,
+    event_date DATE NOT NULL,
+    hour_bucket INT NOT NULL,
+    dataset_scope VARCHAR(16) NOT NULL,
+    service_category VARCHAR(64) NOT NULL,
+    service_type VARCHAR(64) NOT NULL,
+    country VARCHAR(64) NOT NULL,
+    region VARCHAR(128) NOT NULL,
+    city VARCHAR(128) NOT NULL,
+    protocol VARCHAR(32) NOT NULL,
+    connection VARCHAR(64) NOT NULL,
+    org VARCHAR(256) NOT NULL,
+    traffic_bytes DOUBLE NOT NULL,
+    latency_ms DOUBLE,
+    kafka_topic VARCHAR(128),
+    kafka_partition INT,
+    kafka_offset BIGINT,
+    kafka_timestamp DATETIME
+)
+UNIQUE KEY(event_id)
+DISTRIBUTED BY HASH(event_id) BUCKETS 4
+PROPERTIES (
+    "replication_num" = "1",
+    "enable_unique_key_merge_on_write" = "true"
+);
+
 CREATE TABLE IF NOT EXISTS gavist5g_warehouse.traffic_hourly (
     event_date DATE NOT NULL,
     hour_bucket INT NOT NULL,

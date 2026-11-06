@@ -5,10 +5,20 @@
 Nền tảng phát lại dữ liệu lưu lượng từ CSV qua Apache Kafka, sau đó xử lý luồng dữ liệu theo hai nhánh độc lập:
 
 - **Speed layer (lớp xử lý nhanh):** Spark Structured Streaming ghi dữ liệu tổng hợp gần thời gian thực vào PostgreSQL.
-- **Batch layer (lớp xử lý theo lô):** Spark Structured Streaming lưu sự kiện thô dưới dạng Parquet trong RustFS. Một Spark batch job riêng chuyển đổi dữ liệu và nạp các bảng tổng hợp lịch sử vào Apache Doris.
+- **Batch layer (lớp xử lý theo lô):** Spark Structured Streaming lưu sự kiện thô và Kafka lineage dưới dạng Parquet trong RustFS. Spark batch đọc các file raw chưa được commit, lưu detail fact và các bảng tổng hợp lịch sử trong Apache Doris.
 - **Dashboard và giám sát:** Apache Superset truy vấn PostgreSQL và Doris. Prometheus thu thập metrics của dịch vụ để Grafana hiển thị.
 
 PostgreSQL lưu dữ liệu HOT; RustFS lưu Parquet thô và đã xử lý; Doris phục vụ phân tích OLAP trên dữ liệu lịch sử. Metadata của Superset hiện dùng SQLite trên Docker volume bền vững, phù hợp cho một instance môi trường phát triển. Với production hoặc nhiều instance Superset, nên dùng một metadata database riêng.
+
+### Đây là Data Warehouse hay Lakehouse?
+
+Project hiện tại là kiến trúc kết hợp **data lake và data warehouse** theo Lambda Architecture, chưa phải lakehouse:
+
+- **RustFS + Parquet** là lớp lưu trữ dạng data lake: giữ sự kiện thô có Kafka lineage và dữ liệu Parquet đã xử lý, hỗ trợ replay, backfill và xử lý batch.
+- **Apache Doris** là data warehouse/OLAP: lưu detail fact theo `event_id` cùng các bảng tổng hợp hourly, daily và service.
+- **PostgreSQL** phục vụ các aggregate HOT gần thời gian thực.
+
+Parquet chỉ là định dạng file dạng cột, không tự nó biến hệ thống thành lakehouse. Lakehouse thường bổ sung định dạng bảng và metadata/catalog như Iceberg, Delta Lake hoặc Hudi để quản lý schema, snapshot/transaction và truy vấn bảng trên object storage. Các thành phần đó hiện chưa được triển khai trong project. RustFS được dùng vì cung cấp object storage tương thích S3 để lưu Parquet bền vững, tách raw history khỏi thời hạn lưu Kafka và làm nguồn cho batch/backfill.
 
 ## Kiến trúc
 
@@ -42,7 +52,7 @@ Prometheus -> metrics Kafka / Spark / Doris / hạ tầng -> Grafana
 - Docker Compose v2.
 - PowerShell trên Windows hoặc shell tương thích.
 - Khuyến nghị máy có 16 GB RAM, trong đó Docker được cấp khoảng 12–14 GB.
-- Các file CSV của dataset nằm trong thư mục trên máy chủ được cấu hình bởi `DATASET_HOST_DIR`.
+- Các file CSV mặc định nằm trong thư mục `data/` của project và được mount vào container tại `/data`.
 
 Stack mặc định khởi động cả dashboard và monitoring. Với máy 16 GB RAM, tránh chạy batch ETL cùng lúc với các workload ngốn nhiều bộ nhớ.
 
@@ -70,16 +80,15 @@ notepad .env.credentials
 
 `.env.credentials` chứa user, mật khẩu và secret key. Thay giá trị mẫu bằng thông tin riêng; các biến bí danh cho cùng một thông tin xác thực phải giữ cùng giá trị. File này được Git bỏ qua. Không ghi credential thật trực tiếp vào `docker-compose.yml` hoặc commit file credential.
 
-### 3. Build image và khởi động toàn bộ stack
+### 3. Build image và khởi động các dịch vụ nền để nạp dữ liệu
 
 ```powershell
 docker compose config --quiet
 docker compose --profile tools --profile jobs build
-docker compose up -d --build
-docker compose ps
+docker compose up -d kafka rustfs spark-master spark-worker
 ```
 
-Lệnh `build` build tất cả image tùy chỉnh của project, bao gồm Spark, Doris, Superset và producer. Grafana, Prometheus, Kafka, PostgreSQL, RustFS và exporter dùng image có sẵn nên Docker sẽ tải image khi cần, không build lại từ source. Lệnh `up` khởi động toàn bộ dịch vụ chạy nền, bao gồm Grafana, Superset, Prometheus và exporters.
+Lệnh `build` build các image tùy chỉnh của project, bao gồm Spark, Doris, Superset và producer. Lệnh `up` ở bước này chỉ khởi động Kafka, RustFS và Spark cần cho quá trình ingest. Chưa dùng `docker compose up -d` toàn bộ stack ở bước này vì lệnh đó cũng khởi động `cold-raw-stream` trước phần hướng dẫn nạp CSV bên dưới. Nếu dataset nằm ở thư mục khác, cập nhật bind mount `./data` của service `data-producer` trong `docker-compose.yml`.
 
 Producer, các job batch/backfill và Kafka UI vẫn dùng profile `tools`/`jobs` để tránh tự chạy ngoài ý muốn. Chạy riêng Kafka UI nếu cần:
 
@@ -95,43 +104,75 @@ docker compose logs --tail=80 hot-stream cold-raw-stream
 docker compose logs --tail=80 doris-fe doris-be doris-init
 ```
 
-### 4. Chạy smoke test pipeline
+### Kiểm thử riêng (tùy chọn)
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\test_pipeline.ps1
 ```
 
-Script kiểm tra cấu hình Compose và chạy thử hai nhánh HOT/COLD với sáu bản ghi mẫu cùng các tài nguyên test riêng. Hãy chạy khi không có replay hoặc benchmark khác đang sử dụng chung các Spark service.
+Script kiểm tra cấu hình Compose và chạy thử hai nhánh HOT/COLD với sáu bản ghi mẫu cùng các tài nguyên test riêng; script tự khởi động toàn bộ stack, bao gồm `cold-raw-stream`. Đây là luồng kiểm thử riêng, không chạy xen vào trình tự nạp CSV bên dưới. Nếu vừa chạy smoke test, hãy lưu ý stream có thể đang chạy sẵn; không cần khởi động lại nếu service còn hoạt động.
 
-## Xử lý dataset
+## Nạp CSV qua Kafka, COLD raw và data warehouse
 
-### 1. Chuẩn bị và phát lại các file CSV
+Thực hiện lần lượt các bước sau từ thư mục gốc project. Lần lượt này bắt đầu `cold-raw-stream` sau khi producer đã gửi dữ liệu; Kafka giữ message trong retention đã cấu hình để consumer có thể đọc từ đầu. Không để quá lâu trước khi khởi động stream. Nếu muốn consumer ghi RustFS đồng thời với lúc ingest, có thể khởi động `cold-raw-stream` trước producer; khi đó bỏ qua lệnh khởi động stream ở bước 2.
 
-Đặt các file CSV trong thư mục `DATASET_HOST_DIR` (mặc định `./data`), sau đó chạy:
+### 1. Phát các file CSV vào Kafka
+
+Đặt các file CSV trong thư mục dataset được mount vào producer (mặc định `./data`), sau đó chạy:
 
 ```powershell
 docker compose --profile tools run --rm data-producer
 ```
 
-Producer gửi sự kiện vào Kafka. Pipeline sử dụng các trường như `Time`, `Length` và `ARTT` làm thời gian sự kiện, lưu lượng và RTT; các chiều phân tích cùng payload thô được giữ lại cho các bước xử lý sau. Mỗi Spark consumer có checkpoint riêng và đọc cùng một luồng Kafka.
+Producer gửi sự kiện vào topic `gavist5g_traffic`. Producer chuẩn hóa các trường như `Time`, `Length` và `ARTT` thành thời gian sự kiện, lưu lượng và RTT, đồng thời in số bản ghi đã phát. Nếu muốn phát một file cụ thể hoặc giới hạn số dòng để thử, có thể ghi đè `DATASET_DIR` và dùng tùy chọn `--limit` của producer.
 
-### 2. Chờ nạp xong dữ liệu thô
-
-Chờ `cold-raw-stream` tiêu thụ xong các sự kiện được phát lại trước khi chạy batch. Nếu chạy batch quá sớm, dữ liệu lịch sử có thể chưa đầy đủ.
+Ví dụ phát riêng file `LOL8Agg.csv`:
 
 ```powershell
-docker compose logs -f hot-stream cold-raw-stream
+docker compose --profile tools run --rm -e "DATASET_DIR=/data/Local/Online Gaming/LOL/LOL8Agg.csv" data-producer
 ```
 
-### 3. Chạy xử lý batch dữ liệu lịch sử
+### 2. Khởi động consumer COLD raw
 
-Sau khi raw stream đã bắt kịp Kafka:
+```powershell
+docker compose up -d cold-raw-stream
+docker compose ps cold-raw-stream
+```
+
+Compose sẽ khởi động các dependency cần thiết. `cold-raw-stream` đọc Kafka bằng checkpoint riêng và ghi raw Parquet cùng event ID/Kafka lineage vào `s3a://gavist5g/raw/traffic/`.
+
+### 3. Chờ COLD raw bắt kịp Kafka
+
+Theo dõi log của raw consumer:
+
+```powershell
+docker compose logs -f cold-raw-stream
+```
+
+Đợi Spark query đã xử lý hết backlog của lần replay trong Spark UI (`http://localhost:8088`) trước khi chạy batch. Không chỉ dựa vào việc producer kết thúc: producer gửi vào Kafka, còn consumer có thể vẫn đang ghi dữ liệu xuống RustFS.
+
+### 4. Chạy batch để nạp aggregate vào Doris
+
+Sau khi raw consumer bắt kịp Kafka, chạy:
 
 ```powershell
 docker compose --profile jobs run --use-aliases --rm cold-batch
 ```
 
-Batch job đọc `s3a://<bucket>/raw/traffic`, loại sự kiện trùng theo `event_id`, ghi Parquet đã xử lý vào `processed/lambda-v1/traffic/`, rồi nạp các bảng `traffic_hourly`, `traffic_daily` và `service_summary` vào Doris. Hiện tại batch đọc toàn bộ raw prefix; hãy benchmark trước khi tăng quy mô dataset.
+Batch job chỉ đọc các file Parquet mới trong `s3a://gavist5g/raw/traffic`. Sau khi ghi valid detail events vào bảng Doris `traffic_event_fact` (Unique Key `event_id`), job đọc lại fact table và làm mới các tổng hợp `traffic_hourly`, `traffic_daily` và `service_summary`. File processed được lưu theo `batch_id`; record không hợp lệ tiếp tục được giữ trong raw và được sao chép vào vùng `quarantine/`. Manifest trong `processed/lambda-v1/traffic/_manifests/` chỉ được ghi sau khi các bước Doris và Parquet hoàn tất, nên lần retry sẽ nạp lại những file chưa commit và upsert fact theo `event_id`.
+
+Chỉ chạy một `cold-batch` tại một thời điểm. Doris không có transaction bao trùm cả fact và ba aggregate tables: lỗi giữa chừng có thể khiến dashboard tạm thời thấy các bảng aggregate chưa đồng nhất; chạy lại batch sẽ dựng lại aggregate từ fact table. Dữ liệu được giả định là append-only: phát lại cùng `event_id` phải giữ nguyên nội dung. Nếu sửa nội dung hoặc đổi dimension/thời gian của event cũ, cần quy trình rebuild aggregate được kiểm soát để loại bỏ grain cũ; không tự động xóa dữ liệu lịch sử.
+
+Khi chuyển một Doris volume đã có dữ liệu từ phiên bản batch cũ sang mô hình fact này, hãy đối soát các aggregate cũ trước khi xem kết quả là chuẩn: job không xóa các aggregate key cũ không còn xuất hiện trong fact. Nếu cần loại bỏ chúng, thực hiện migration/rebuild riêng có backup và xác nhận rõ ràng; lệnh batch thông thường không truncate bảng.
+
+### 5. Khởi động dashboard và toàn bộ service còn lại
+
+```powershell
+docker compose up -d
+docker compose ps
+```
+
+Lệnh này khởi động HOT stream, Superset, Grafana, Prometheus và các exporter cùng những dịch vụ nền. HOT tự đọc Kafka theo checkpoint và ghi aggregate gần thời gian thực vào PostgreSQL. Với replay lịch sử tăng tốc, watermark có thể loại sự kiện cũ; sau khi COLD raw đã bắt kịp, dùng quy trình HOT backfill bên dưới nếu cần dựng lại đầy đủ lịch sử HOT.
 
 Khi phát lại dữ liệu lịch sử nhanh, watermark của streaming có thể bỏ sót một số sự kiện. Sau khi raw stream bắt kịp, tạm dừng HOT stream và chạy backfill từ RustFS:
 

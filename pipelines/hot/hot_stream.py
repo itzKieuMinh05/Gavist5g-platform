@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
+import argparse
 import os
 import sys
-import argparse
 from pathlib import Path
 
-from pyspark.sql.functions import avg, col, coalesce, concat_ws, count, from_json, sum as sum_value, to_timestamp, window
+from pyspark.sql.functions import coalesce, col, concat_ws
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from event_schema import EVENT_SCHEMA
 from postgres_sink import write_upserts
 from spark_session import create_spark
-from traffic_dimensions import TRAFFIC_DIMENSIONS, filter_official_dataset_events, normalize_traffic_dimensions
+from traffic_dimensions import TRAFFIC_DIMENSIONS
+from traffic_events import build_window_aggregates, parse_event_payload, valid_traffic_events
 
 
-def write_batch(batch_df, _batch_id, table, _once):
+def write_batch(batch_df, _batch_id, table):
     if batch_df.isEmpty():
         return
     write_upserts(
@@ -52,7 +52,7 @@ def main():
         .option("startingOffsets", "earliest" if args.once else args.starting_offsets)
         .load()
     )
-    events = (
+    kafka_events = (
         source.select(
             coalesce(
                 col("key").cast("string"),
@@ -63,44 +63,18 @@ def main():
                     col("offset").cast("string"),
                 ),
             ).alias("event_id"),
-            from_json(col("value").cast("string"), EVENT_SCHEMA).alias("event"),
+            col("value").cast("string").alias("raw_json"),
         )
-        .select("event_id", "event.*")
-        .withColumn("event_time", coalesce(to_timestamp("event_time"), to_timestamp("timestamp"), to_timestamp("Time"), to_timestamp("_timestamp")))
-        .withColumn("traffic_volume", col("traffic_volume").cast("double"))
-        .withColumn("latency_ms", col("latency_ms").cast("double"))
     )
-    events = normalize_traffic_dimensions(events)
-    events = (
-        filter_official_dataset_events(events)
-        .filter(
-            col("event_time").isNotNull()
-            & col("traffic_volume").isNotNull()
-            & (col("traffic_volume") >= 0)
-            & col("service_type").isNotNull()
-        )
-        .withWatermark("event_time", os.getenv("HOT_WATERMARK", "2 minutes"))
+    events = valid_traffic_events(parse_event_payload(kafka_events)).withWatermark(
+        "event_time", os.getenv("HOT_WATERMARK", "2 minutes")
     )
     if not args.once:
         events = events.dropDuplicatesWithinWatermark(["event_id"])
-    aggregates = events.groupBy(
-        window(col("event_time"), os.getenv("HOT_WINDOW", "1 minute")),
-        *[col(dimension) for dimension in TRAFFIC_DIMENSIONS],
-    ).agg(
-        sum_value("traffic_volume").alias("traffic_bytes"),
-        avg("latency_ms").alias("avg_rtt_ms"),
-        count("*").alias("event_count"),
-    ).select(
-        col("window.start").alias("window_start"),
-        col("window.end").alias("window_end"),
-        *TRAFFIC_DIMENSIONS,
-        "traffic_bytes",
-        "avg_rtt_ms",
-        "event_count",
-    )
+    aggregates = build_window_aggregates(events, os.getenv("HOT_WINDOW", "1 minute"))
     writer = (
         aggregates.writeStream.outputMode("update" if args.once else "append")
-        .foreachBatch(lambda batch_df, batch_id: write_batch(batch_df, batch_id, args.table, args.once))
+        .foreachBatch(lambda batch_df, batch_id: write_batch(batch_df, batch_id, args.table))
         .option("checkpointLocation", args.checkpoint)
     )
     writer = writer.trigger(availableNow=True) if args.once else writer.trigger(

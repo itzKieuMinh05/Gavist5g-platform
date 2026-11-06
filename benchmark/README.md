@@ -4,7 +4,7 @@ This runbook measures full-dataset Kafka ingestion and COLD batch ETL on the loc
 
 ## Preparation
 
-1. Use a fresh dataset replay state; do not run the producer or another batch job concurrently.
+1. Use an isolated Compose project and a known RustFS/Doris state. Do not run the producer or another batch job concurrently; only one COLD batch may run at a time.
 2. Allocate about 14 GB to Docker on a 16 GB machine.
 3. Start services and confirm Kafka, both Spark jobs, PostgreSQL, RustFS, and Doris are healthy:
 
@@ -31,7 +31,7 @@ This measures CSV scan, normalization, and Kafka publication. The default `REPLA
 
 ## Wait for the cold consumer
 
-The raw Spark stream must finish consuming the replay before timing the batch. Inspect the Spark application and Kafka consumer progress in the Spark UI (`http://localhost:8088`) and wait for backlog to clear. If the batch count is short, wait longer and rerun batch; deterministic event IDs and Doris Unique Keys make repeat processing logically idempotent.
+The raw Spark stream must finish consuming the replay before timing the batch. Inspect the Spark application and Kafka consumer progress in the Spark UI (`http://localhost:8088`) and wait for backlog to clear. The producer reports Kafka-acknowledged totals and per-file invalid-timestamp counts. Replaying a file produces stable event IDs; the COLD manifest skips already committed raw Parquet objects.
 
 ## Measure COLD batch
 
@@ -43,11 +43,11 @@ $timer.Stop()
 "Cold batch elapsed seconds: {0:N2}" -f $timer.Elapsed.TotalSeconds
 ```
 
-The measured time includes RustFS raw reads, normalization, deduplication, Parquet output, aggregation, and Doris JDBC writes. It rescans the full raw prefix, so report raw object size and whether it contains earlier replays.
+The measured time includes RustFS object listing and reads for uncommitted raw files, normalization, deduplication, processed/quarantine Parquet writes, incremental fact upserts, a full Doris fact-table read for aggregate refresh, and Doris JDBC writes. Report the count and size of newly processed raw objects separately from the total fact-table size: only raw files are incrementally selected, while aggregate refresh currently scans the full fact table.
 
 ## Reconcile outputs and resource use
 
-For a clean benchmark dataset, the Doris hourly aggregate count should equal the number of valid unique source events:
+For an isolated benchmark dataset, the Doris hourly aggregate count should equal the number of valid unique source events:
 
 ```powershell
 docker compose --profile tools run --rm doris-client --host=doris-fe --port=9030 --user=gavist5g --database=gavist5g_warehouse --execute "SELECT SUM(event_count) FROM traffic_hourly"
@@ -55,7 +55,7 @@ docker compose exec postgres psql -U gavist5g -d gavist5g_warehouse -c "SELECT S
 docker compose stats --no-stream
 ```
 
-Replace connection values with those in `docker-compose.yml` and `.env.credentials`. COLD totals can include prior datasets/replays if the Doris volume was already populated; HOT totals represent retained aggregate windows. Compare counts only after documenting that state. `docker compose stats --no-stream` provides a point-in-time memory/CPU snapshot; collect it during producer and batch runs for peak resource estimates.
+Replace connection values with those in `docker-compose.yml` and `.env.credentials`. COLD totals include all valid facts already in Doris, while HOT totals represent retained aggregate windows. Compare counts only after documenting that state. `docker compose stats --no-stream` provides a point-in-time memory/CPU snapshot; collect it during producer and batch runs for peak resource estimates.
 
 ## Result template
 
@@ -63,4 +63,4 @@ Replace connection values with those in `docker-compose.yml` and `.env.credentia
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | | | | | | | | | |
 
-For repeated comparisons, start from an isolated Compose project and clean Kafka/checkpoint/object-store/Doris state. Never delete the normal development volumes to reset a benchmark.
+For repeated comparisons, use a newly provisioned isolated Compose project and a new dataset prefix; do not delete the normal development volumes or mutate warehouse data as part of this runbook.

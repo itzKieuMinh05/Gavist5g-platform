@@ -24,5 +24,6 @@ EVENT_SCHEMA = StructType(
         StructField("latency_ms", StringType()),
         StructField("sequence", LongType()),
         StructField("source_file", StringType()),
+        StructField("ingest_error", StringType()),
     ]
 )

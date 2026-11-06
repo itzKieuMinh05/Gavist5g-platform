@@ -46,3 +46,9 @@ def write_doris(frame, table, suffix=""):
     target = _resolve_table(frame, table, suffix)
     frame.coalesce(1).write.format("jdbc").options(**_jdbc_options()).option("dbtable", target).mode("append").save()
     return target
+
+
+def read_doris(spark, table):
+    if not _TABLE_PATTERN.fullmatch(table):
+        raise ValueError(f"Invalid Doris table name: {table}")
+    return spark.read.format("jdbc").options(**_jdbc_options()).option("dbtable", table).load()

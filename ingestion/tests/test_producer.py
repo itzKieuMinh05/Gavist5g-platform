@@ -57,12 +57,18 @@ class FakeProducer:
 
     def send(self, topic, key, value):
         self.records.append((topic, key, value))
+        return FakeFuture()
 
     def flush(self):
         pass
 
     def close(self):
         self.closed = True
+
+
+class FakeFuture:
+    def get(self, timeout):
+        return None
 
 
 class ProducerTests(unittest.TestCase):
@@ -107,11 +113,28 @@ class ProducerTests(unittest.TestCase):
         self.assertEqual(len(fake.records), 1)
         self.assertEqual(fake.records[0][0], "test-topic")
         self.assertEqual(fake.records[0][1], "Global/Video Streaming/YouTubeTampereAgg.csv:0")
-        self.assertEqual(fake.records[0][2]["timestamp"], "2024-08-18T12:40:08+00:00")
+        self.assertEqual(fake.records[0][2]["event_time"], "2024-08-18T12:40:08+00:00")
         self.assertEqual(fake.records[0][2]["event_id"], fake.records[0][1])
         self.assertEqual(fake.records[0][2]["sequence"], 0)
         self.assertTrue(fake.closed)
         sleep.assert_not_called()
+
+    def test_single_file_replay_keeps_stable_identity_and_dataset_dimensions(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            csv_path = root / "Global" / "Online Gaming" / "LOL" / "LOL8Agg.csv"
+            write_csv(csv_path, [make_row("not-a-timestamp")])
+
+            from_directory = list(producer.load_rows(root))
+            from_file = list(producer.load_rows(csv_path))
+
+        self.assertEqual(from_directory[0]["source_file"], from_file[0]["source_file"])
+        self.assertEqual(from_file[0]["source_file"], "Global/Online Gaming/LOL/LOL8Agg.csv")
+        self.assertEqual(from_file[0]["dataset_scope"], "Global")
+        self.assertEqual(from_file[0]["service_category"], "Online Gaming")
+        self.assertEqual(from_file[0]["service_type"], "LOL")
+        self.assertEqual(from_file[0]["ingest_error"], "invalid_timestamp")
+        self.assertEqual(from_file[0]["event_time"], "")
 
 
 if __name__ == "__main__":

@@ -1,12 +1,12 @@
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")
 
-if (-not (Test-Path ".env")) {
-    throw "Missing .env. Copy .env.example to .env and set local credentials first."
+if (-not (Test-Path ".env.credentials")) {
+    throw "Missing .env.credentials. Copy .env.credentials.example to .env.credentials and set local credentials first."
 }
 
 $settings = @{}
-Get-Content ".env" | ForEach-Object {
+Get-Content ".env.credentials" | ForEach-Object {
     if ($_ -match '^([^#=]+)=(.*)$') {
         $settings[$matches[1].Trim()] = $matches[2].Trim()
     }
