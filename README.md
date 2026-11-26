@@ -112,6 +112,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\test_pipeline.ps1
 
 Script kiểm tra cấu hình Compose và chạy thử hai nhánh HOT/COLD với sáu bản ghi mẫu cùng các tài nguyên test riêng; script tự khởi động toàn bộ stack, bao gồm `cold-raw-stream`. Đây là luồng kiểm thử riêng, không chạy xen vào trình tự nạp CSV bên dưới. Nếu vừa chạy smoke test, hãy lưu ý stream có thể đang chạy sẵn; không cần khởi động lại nếu service còn hoạt động.
 
+Nếu chỉ cần kiểm thử nhánh HOT (Kafka -> Spark -> PostgreSQL -> Grafana) mà không chạy COLD, dùng các script trong mục [Kiểm thử HOT path, giám sát và benchmark](#kiểm-thử-hot-path-giám-sát-và-benchmark).
+
 ## Nạp CSV qua Kafka, COLD raw và data warehouse
 
 Thực hiện lần lượt các bước sau từ thư mục gốc project. Lần lượt này bắt đầu `cold-raw-stream` sau khi producer đã gửi dữ liệu; Kafka giữ message trong retention đã cấu hình để consumer có thể đọc từ đầu. Không để quá lâu trước khi khởi động stream. Nếu muốn consumer ghi RustFS đồng thời với lúc ingest, có thể khởi động `cold-raw-stream` trước producer; khi đó bỏ qua lệnh khởi động stream ở bước 2.
@@ -220,9 +222,143 @@ spark.stop()
 
 Bộ nhớ driver/executor của Spark, Kafka connector và cấu hình network được đặt trong Docker Compose và `spark-submit`.
 
+## Kiểm thử HOT path, giám sát và benchmark
+
+Thư mục `scripts/` có hai script PowerShell để chạy và đánh giá riêng nhánh HOT (Kafka -> `hot-stream` -> bảng PostgreSQL `hot.traffic_minute_agg` -> Grafana). Cả hai chỉ khởi động các dịch vụ HOT cần thiết, không chạy `cold-raw-stream` hay Doris, và tự tìm thư mục gốc project (thư mục chứa `docker-compose.yml`) nên có thể chạy từ bất kỳ thư mục nào trong project.
+
+| Script | Mục đích |
+|---|---|
+| [`scripts/test_hot_path.ps1`](./scripts/test_hot_path.ps1) | Kiểm thử nhanh HOT path từ đầu đến cuối: khởi động dịch vụ, gửi dữ liệu mẫu, kiểm tra dữ liệu trong PostgreSQL và Grafana |
+| [`scripts/run_hot_path_with_benchmark_and_monitoring.ps1`](./scripts/run_hot_path_with_benchmark_and_monitoring.ps1) | Chạy HOT path, đồng thời đo benchmark và thực hiện các kiểm tra giám sát; lưu kết quả vào `benchmark/results/` |
+
+**Điều kiện:** Docker Desktop chạy Linux containers, đã tạo `.env.credentials` và đã build image (bước 3 của mục [Bắt đầu](#bắt-đầu)). Script đọc `POSTGRES_USER` và `POSTGRES_DB` từ `.env.credentials` (mặc định `gavist5g` và `gavist5g_warehouse`); script benchmark còn đọc `GRAFANA_ADMIN_USER` và `GRAFANA_ADMIN_PASSWORD`. Nếu tên biến hoặc giá trị khác, truyền qua các tham số `-PgUser`, `-PgDb`, `-GrafanaUser`, `-GrafanaPassword`. Các ví dụ dưới đây dùng `-ExecutionPolicy Bypass` để tránh việc PowerShell chặn script chưa ký.
+
+Cả hai script không dừng dịch vụ sau khi chạy xong. Dùng `docker compose down` khi không cần nữa.
+
+### Kiểm thử nhanh: `test_hot_path.ps1`
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\test_hot_path.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\test_hot_path.ps1 -Limit 5000
+powershell -ExecutionPolicy Bypass -File .\scripts\test_hot_path.ps1 -SkipProducer
+```
+
+Script thực hiện lần lượt:
+
+1. Kiểm tra Docker (Linux containers), file `.env.credentials` và `docker compose config`.
+2. Khởi động `hot-stream` và `grafana` cùng các dependency (Kafka, Spark, PostgreSQL), chờ các dịch vụ `healthy` và kiểm tra `hot-stream` không bị OOM hoặc restart.
+3. Gửi `--limit` bản ghi vào Kafka bằng `data-producer`.
+4. Chờ cho đến khi số dòng trong `hot.traffic_minute_agg` ổn định.
+5. In tổng số dòng, tóm tắt theo từng cửa sổ thời gian, một số dòng mẫu và tổng số sự kiện đã tổng hợp.
+6. Kiểm tra Grafana và in khoảng thời gian UTC tuyệt đối để chọn trong time picker.
+
+Script kết thúc với exit code `0` nếu đạt và `1` nếu có lỗi.
+
+| Tham số | Mặc định | Ý nghĩa |
+|---|---|---|
+| `-Limit` | `2000` | Số bản ghi producer gửi (`--limit`) |
+| `-TimeoutSeconds` | `120` | Thời gian tối đa chờ dữ liệu xuất hiện trong PostgreSQL |
+| `-PgUser`, `-PgDb` | đọc từ `.env.credentials` | User và database PostgreSQL |
+| `-SkipProducer` | tắt | Không gửi dữ liệu, chỉ kiểm tra dữ liệu đang có |
+| `-CleanStart` | tắt | Chạy `docker compose down -v` trước khi test (hỏi xác nhận) |
+
+> **Cảnh báo:** `-CleanStart` xóa vĩnh viễn toàn bộ named volume của project (Kafka, PostgreSQL, RustFS, Doris, Superset, Grafana/Prometheus và Spark checkpoint), giống cảnh báo ở mục [Dữ liệu bền vững và xử lý sự cố](#dữ-liệu-bền-vững-và-xử-lý-sự-cố). Không dùng nếu bạn đang giữ dữ liệu cần thiết.
+
+**Vì sao cần `-CleanStart` khi chạy lại?** Producer luôn phát lại từ đầu dataset, nên `--limit 2000` lần thứ hai gửi đúng 2000 bản ghi cũ. Watermark của `hot-stream` đã vượt qua thời gian của các sự kiện này, nên chúng bị loại như dữ liệu đến muộn và không có dòng mới nào được ghi. Script sẽ cảnh báo khi gặp tình huống này. Để lặp lại bài test với cùng dữ liệu, dùng `-CleanStart`, hoặc dùng `-Limit` lớn hơn để có thêm sự kiện mới.
+
+### Chạy kèm benchmark và giám sát: `run_hot_path_with_benchmark_and_monitoring.ps1`
+
+```powershell
+# Chạy sạch từ đầu (khuyến nghị cho benchmark)
+powershell -ExecutionPolicy Bypass -File .\scripts\run_hot_path_with_benchmark_and_monitoring.ps1 -CleanStart
+
+# Tăng tải
+powershell -ExecutionPolicy Bypass -File .\scripts\run_hot_path_with_benchmark_and_monitoring.ps1 -CleanStart -Limit 10000
+
+# Chỉ giám sát và đo truy vấn trên stack đang chạy, không gửi dữ liệu
+powershell -ExecutionPolicy Bypass -File .\scripts\run_hot_path_with_benchmark_and_monitoring.ps1 -MonitoringOnly
+```
+
+Ngoài `hot-stream` và `grafana`, script khởi động thêm `prometheus`, `kafka-exporter` và `cadvisor` (khoảng 0,9 GB giới hạn bộ nhớ cho ba dịch vụ này). `node-exporter` không được khởi động.
+
+**Kiểm tra giám sát**
+
+| Kiểm tra | Nội dung | Mức |
+|---|---|---|
+| Sức khỏe dịch vụ | `postgres`, `kafka`, `spark-master`, `spark-worker`, `grafana`, `prometheus` phải `healthy`; `kafka-exporter`, `cadvisor` phải chạy | FAIL (dịch vụ lõi) / WARN (exporter) |
+| `hot-stream` | Không restart và không bị OOM-kill trong lúc chạy | FAIL / WARN |
+| Prometheus targets | Liệt kê target `up` và `down`; target của dịch vụ không chạy trong bài test (Doris, `node-exporter`, `cold-raw-stream`) được bỏ qua | WARN |
+| Kafka offsets | Topic tăng đúng bằng số bản ghi producer báo (đọc trực tiếp từ kafka-exporter) | WARN |
+| Captured events | Tỷ lệ bản ghi đã vào PostgreSQL; phần thiếu phải khớp với watermark | WARN nếu không giải thích được |
+| Ghi PostgreSQL | Số insert và update trên `hot.traffic_minute_agg` | INFO |
+| Spark theo kịp | Thời gian batch lớn nhất so với chu kỳ trigger (`-SparkTriggerSeconds`, mặc định 10 giây) | WARN |
+| Bộ nhớ | Đỉnh bộ nhớ từ 85% giới hạn của container trở lên (nguy cơ OOM) | WARN |
+| Grafana datasource | Health của datasource PostgreSQL và Prometheus qua Grafana API | WARN |
+
+**Chỉ số benchmark**
+
+| Nhóm | Chỉ số |
+|---|---|
+| Producer | Thời gian chạy (gồm thời gian khởi động container) và tốc độ bản ghi/giây |
+| Độ trễ nạp | Thời gian đến dòng đầu tiên, đến 50% và 95% số sự kiện, đến khi hoàn tất (tính từ lúc producer bắt đầu); throughput end-to-end (sự kiện/giây) |
+| Spark | Số micro-batch có dữ liệu, thời gian trigger trung bình và lớn nhất, tốc độ xử lý đỉnh (rows/giây), phân tích từ log `hot-stream` |
+| Truy vấn PostgreSQL | 5 truy vấn mẫu; median và max của `-QueryRepeats` lần chạy (thời gian thực thi phía server qua `EXPLAIN ANALYZE`) và kích thước bảng |
+| Tài nguyên | CPU và bộ nhớ đỉnh của từng container, lấy mẫu liên tục bằng `docker stats` chạy nền |
+
+**Kết quả được lưu tại `benchmark/results/`:**
+
+- `hot_path_<yyyyMMdd_HHmmss>.json`: toàn bộ chi tiết một lần chạy, gồm chỉ số, kiểm tra, truy vấn, tài nguyên đỉnh và các mẫu theo thời gian.
+- `hot_path_results.csv`: mỗi lần chạy thêm một dòng để so sánh giữa các lần (không ghi dòng khi dùng `-MonitoringOnly`).
+- Cuối lần chạy, script in sẵn một dòng bảng markdown để dán vào `benchmark/README.md`.
+
+| Tham số | Mặc định | Ý nghĩa |
+|---|---|---|
+| `-Limit` | `2000` | Số bản ghi producer gửi (`--limit`) |
+| `-CleanStart` | tắt | Chạy `docker compose down -v` trước (hỏi xác nhận; xóa toàn bộ volume như cảnh báo ở trên) |
+| `-MonitoringOnly` | tắt | Chỉ chạy kiểm tra giám sát và đo truy vấn, không gửi dữ liệu |
+| `-TimeoutSeconds` | `240` | Thời gian tối đa chờ dữ liệu |
+| `-PollSeconds` | `1` | Chu kỳ truy vấn PostgreSQL khi đo độ trễ nạp |
+| `-SettleSeconds` | `20` | Số giây không đổi để coi là đã nạp xong |
+| `-QueryRepeats` | `5` | Số lần lặp mỗi truy vấn đo độ trễ |
+| `-SparkTriggerSeconds` | `10` | Chu kỳ trigger để so sánh với thời gian batch (khớp `SPARK_PROCESSING_INTERVAL`) |
+| `-WatermarkMinutes` | `2` | Watermark để giải thích phần sự kiện chưa được ghi (khớp `HOT_WATERMARK`) |
+| `-PgUser`, `-PgDb` | đọc từ `.env.credentials` | User và database PostgreSQL |
+| `-GrafanaUser`, `-GrafanaPassword` | đọc từ `.env.credentials` | Tài khoản Grafana để kiểm tra datasource |
+| `-PrometheusUrl`, `-GrafanaUrl`, `-KafkaExporterUrl` | `http://localhost:9090`, `:3000`, `:9308` | Địa chỉ các dịch vụ giám sát |
+| `-Topic` | `gavist5g_traffic` | Topic Kafka dùng để kiểm tra offset |
+
+**Để benchmark đáng tin cậy:** giữ nguyên cấu hình CPU/RAM của Docker, không chạy tác vụ nặng khác, dùng `-CleanStart` cho mỗi lần chạy và lặp lại ít nhất ba lần rồi lấy median từ file CSV. Để xem khả năng mở rộng, chạy với `-Limit` 2000, 10000 và 50000.
+
+### Đọc kết quả đúng cách
+
+- **Tỷ lệ captured dưới 100% là bình thường.** Cửa sổ mới nhất chỉ được ghi sau khi watermark (`HOT_WATERMARK`, mặc định 2 phút) vượt qua, nên phần sự kiện cuối chưa xuất hiện trong PostgreSQL. Script so sánh cửa sổ mới nhất đã ghi với watermark; chỉ cảnh báo khi khoảng thiếu không khớp.
+- **Với một micro-batch duy nhất, các mốc 50%, 95% và hoàn tất bằng nhau.** Khi đó throughput end-to-end chủ yếu phản ánh độ trễ cố định (chu kỳ trigger cộng thời gian batch), không phải năng lực xử lý. Hãy dùng số liệu Spark (thời gian trigger, rows/giây) hoặc tăng `-Limit` để có nhiều batch.
+- **Cảnh báo `spark-keeps-up` chỉ đáng tin khi có nhiều batch.** Batch đầu tiên sau khi khởi động lạnh có thể vượt 10 giây mà stream vẫn theo kịp. Stream chỉ thật sự bị tụt khi thời gian batch liên tục vượt chu kỳ trigger.
+- **Độ trễ truy vấn dưới một mili giây là bình thường với bảng nhỏ.** Dùng `-Limit` lớn hơn để các số liệu này có ý nghĩa.
+- **Không có consumer-group lag cho HOT.** Spark Structured Streaming lưu offset trong checkpoint thay vì commit vào consumer group Kafka, nên kafka-exporter không báo lag cho `hot-stream`. Script kiểm tra số bản ghi trong topic và tốc độ xử lý của Spark thay thế.
+- **Time picker của Grafana.** Dữ liệu mang timestamp lịch sử của dataset, nên chọn khoảng thời gian tuyệt đối theo múi giờ UTC (script in sẵn khoảng này); mặc định "Last 6 hours" sẽ không hiển thị dữ liệu.
+
+Kết quả tham chiếu với `-CleanStart -Limit 2000` trên dataset mặc định (máy 12 CPU, 7,6 GiB RAM cấp cho Docker): 183 dòng và 1.759 sự kiện trong `hot.traffic_minute_agg` (87,95% số bản ghi đã gửi, phần còn lại nằm trong các cửa sổ chưa đóng), 183 insert và 0 update, topic Kafka tăng đúng 2.000 bản ghi, `hot-stream` dùng đỉnh khoảng 516 MiB trên giới hạn 768 MiB. Các chỉ số thời gian dao động giữa các lần chạy, nên hãy lấy median của nhiều lần.
+
+### Kiểm tra thủ công từng bước
+
+Nếu muốn tự chạy từng bước thay vì dùng script:
+
+```powershell
+docker compose up -d hot-stream grafana
+docker compose logs --tail=80 hot-stream
+docker compose --profile tools run --rm data-producer producer.py --limit 2000
+docker compose exec postgres psql -U gavist5g -d gavist5g_warehouse -c "SELECT count(*) FROM hot.traffic_minute_agg;"
+docker compose exec postgres psql -U gavist5g -d gavist5g_warehouse -c "SELECT window_start, count(*) AS rows, sum(event_count) AS events FROM hot.traffic_minute_agg GROUP BY 1 ORDER BY 1;"
+```
+
+Khi truyền tham số cho producer, ghi rõ `producer.py` vì lệnh mặc định của service là `[producer.py]` và sẽ bị thay thế. Sau khi có dữ liệu, mở Grafana tại `http://localhost:3000`, kiểm tra datasource PostgreSQL ở **Connections > Data sources** rồi chọn khoảng thời gian tuyệt đối khớp với dữ liệu.
+
 ## Benchmark
 
 Thực hiện theo hướng dẫn tại [`benchmark/README.md`](./benchmark/README.md). Để kết quả có thể so sánh, hãy dùng cùng dataset và cùng cấu hình tài nguyên Docker; ghi lại thời gian chạy producer, thời gian Spark batch, số dòng và mức sử dụng tài nguyên cao nhất.
+
+Với nhánh HOT, script [`scripts/run_hot_path_with_benchmark_and_monitoring.ps1`](./scripts/run_hot_path_with_benchmark_and_monitoring.ps1) tự động đo các chỉ số này và lưu vào `benchmark/results/` (xem [Kiểm thử HOT path, giám sát và benchmark](#kiểm-thử-hot-path-giám-sát-và-benchmark)).
 
 ## Dữ liệu bền vững và xử lý sự cố
 
@@ -264,7 +400,11 @@ infrastructure/superset/           Superset image và cấu hình
 infrastructure/grafana/            Cấu hình datasource và dashboard Grafana
 infrastructure/prometheus/         Cấu hình scrape Prometheus
 scripts/test_pipeline.ps1          Smoke test pipeline với tài nguyên riêng
+scripts/test_hot_path.ps1          Kiểm thử nhanh nhánh HOT
+scripts/run_hot_path_with_benchmark_and_monitoring.ps1
+                                   Chạy HOT path kèm benchmark và giám sát
 benchmark/                         Hướng dẫn benchmark
+benchmark/results/                 Kết quả benchmark tự động (JSON, CSV)
 docs/                              Tài liệu kiến trúc và triển khai
 docker-compose.yml                 Dịch vụ, profile và persistent volume
 .env.credentials.example           File mẫu thông tin xác thực cục bộ
