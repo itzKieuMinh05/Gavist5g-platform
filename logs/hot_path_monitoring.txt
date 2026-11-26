@@ -1,0 +1,1138 @@
+
+C:\Gavist5g-platform-main>powershell -ExecutionPolicy Bypass -File ./scripts/run_hot_path_with_monitoring.ps1 -CleanStart -Limit 10000
+Project root: C:\Gavist5g-platform-main
+
+=== [0] Prerequisites ===
+Docker resources: 12 CPUs, 7.6 GiB RAM
+Postgres user/db: gavist5g / gavist5g_warehouse
+
+-CleanStart runs 'docker compose down -v' and DELETES ALL volumes of this project
+(Postgres, Kafka, RustFS, Doris, Spark checkpoints, Grafana/Prometheus data, ...).
+Type 'yes' to continue: yes
+[+] down 17/17
+ ✔ Container gavist5g-hot-stream-1      Removed                                                                                                         1.3s
+ ✔ Container gavist5g-kafka-exporter    Removed                                                                                                         1.0s
+ ✔ Container gavist5g-prometheus        Removed                                                                                                         1.0s
+ ✔ Container gavist5g-grafana           Removed                                                                                                         0.6s
+ ✔ Container gavist5g-cadvisor          Removed                                                                                                         0.8s
+ ✔ Container gavist5g-kafka-init-1      Removed                                                                                                         0.1s
+ ✔ Container gavist5g-spark-worker-1    Removed                                                                                                         1.0s
+ ✔ Container gavist5g-postgres-schema-1 Removed                                                                                                         0.1s
+ ✔ Container gavist5g-kafka             Removed                                                                                                         1.4s
+ ✔ Container gavist5g-postgres          Removed                                                                                                         0.6s
+ ✔ Container gavist5g-spark-master      Removed                                                                                                         1.2s
+ ✔ Network gavist5g_bigdata             Removed                                                                                                         0.6s
+ ✔ Volume gavist5g_grafana_data         Removed                                                                                                         0.0s
+ ✔ Volume gavist5g_kafka_data           Removed                                                                                                         0.1s
+ ✔ Volume gavist5g_prometheus_data      Removed                                                                                                         0.3s
+ ✔ Volume gavist5g_postgres_data        Removed                                                                                                         0.3s
+ ✔ Volume gavist5g_spark_checkpoints    Removed                                                                                                         0.3s
+
+=== [1] Start HOT path and monitoring services ===
+[+] up 17/17
+ ✔ Network gavist5g_bigdata             Created                                                                                                         0.1s
+ ✔ Volume gavist5g_grafana_data         Created                                                                                                         0.0s
+ ✔ Volume gavist5g_kafka_data           Created                                                                                                         0.0s
+ ✔ Volume gavist5g_postgres_data        Created                                                                                                         0.0s
+ ✔ Volume gavist5g_prometheus_data      Created                                                                                                         0.0s
+ ✔ Volume gavist5g_spark_checkpoints    Created                                                                                                         0.0s
+ ✔ Container gavist5g-kafka             Healthy                                                                                                        28.9s
+ ✔ Container gavist5g-postgres          Healthy                                                                                                        28.9s
+ ✔ Container gavist5g-cadvisor          Started                                                                                                         4.5s
+ ✔ Container gavist5g-prometheus        Started                                                                                                         5.0s
+ ✔ Container gavist5g-spark-master      Healthy                                                                                                        28.9s
+ ✔ Container gavist5g-spark-worker-1    Healthy                                                                                                        28.6s
+ ✔ Container gavist5g-kafka-exporter    Started                                                                                                        27.7s
+ ✔ Container gavist5g-kafka-init-1      Exited                                                                                                         31.3s
+ ✔ Container gavist5g-postgres-schema-1 Exited                                                                                                         28.5s
+ ✔ Container gavist5g-grafana           Started                                                                                                        13.6s
+ ✔ Container gavist5g-hot-stream-1      Started                                                                                                        31.5s
+
+=== [2] Wait for services to be healthy ===
+[OK]   service:postgres - healthy
+[OK]   service:kafka - healthy
+[OK]   service:spark-master - healthy
+[OK]   service:spark-worker - healthy
+[OK]   service:grafana - healthy
+[OK]   service:prometheus - healthy
+[OK]   service:kafka-exporter - running
+[OK]   service:cadvisor - healthy
+[OK]   hot-stream - running
+
+=== [3] Baselines and Prometheus targets ===
+Baseline: 0 rows, 0 events in hot.traffic_minute_agg
+[INFO] prometheus - 6 target(s) up, 1 down, 4 skipped (service not running in this test)
+         up    cadvisor  http://cadvisor:8080/metrics
+         up    grafana  http://grafana:3000/metrics
+         up    kafka  http://kafka-exporter:9308/metrics
+         up    prometheus  http://localhost:9090/metrics
+         up    spark-master  http://spark-master:8088/metrics/master/prometheus
+         up    spark-worker  http://spark-worker:8089/metrics/worker/prometheus
+         skip  doris-be  http://doris-be:8040/metrics
+         skip  doris-fe  http://doris-fe:8030/metrics
+         skip  node-exporter  http://node-exporter:9100/metrics
+         skip  spark-applications  http://cold-raw-stream:4040/metrics/applications/prometheus
+         DOWN  spark-applications  http://hot-stream:4040/metrics/applications/prometheus  Get "http://hot-stream:4040/metrics/applications/prometheus": dial tcp 172.29.0.137:4040: connect: connection refused
+[WARN] prometheus-targets - 1 target(s) of running services are down (jobs: spark-applications)
+
+=== [4] Benchmark run: producer (--limit 10000) and ingest timeline ===
+Polling Postgres every ~1 s (settle = 20 s without change, timeout = 240 s)...
+  t=  49.2s  rows=1055  events=9255
+
+Producer output:
+Kafka acknowledged 10000 records
+Published 10000 acknowledged records to gavist5g_traffic (2024-05-10T10:57:45+00:00 to 2024-05-10T12:14:02+00:00); invalid timestamps=0
+ Container gavist5g-kafka Running
+ Container gavist5g-kafka Waiting
+ Container gavist5g-kafka Healthy
+ Container gavist5g-kafka-init-1 Starting
+ Container gavist5g-kafka-init-1 Started
+ Container gavist5g-kafka Waiting
+ Container gavist5g-kafka-init-1 Waiting
+ Container gavist5g-kafka Healthy
+ Container gavist5g-kafka-init-1 Exited
+ Container gavist5g-data-producer-run-310aa344e499 Creating
+ Container gavist5g-data-producer-run-310aa344e499 Created
+
+
+=== [5] Monitoring checks ===
+[OK]   hot-stream - no restarts / OOM during the run
+[OK]   kafka-offsets - topic grew by 10000, equals records published
+[OK]   captured-events - 92.6 % in Postgres; the rest sits in windows still open behind the 2-minute watermark (newest written window ends 12:12:00 UTC, watermark is at 12:12:02 UTC)
+[INFO] postgres-writes - hot.traffic_minute_agg: 1055 inserts, 0 updates during this run
+[INFO] spark-batches - 1 micro-batch(es) with data, 10,000 input rows, avg trigger 11,224 ms, max 11,224 ms, peak 890.9 rows/s
+[WARN] spark-keeps-up - slowest batch took 11,224 ms, longer than the 10 s trigger: the stream falls behind at this load
+
+Peak resources during the run (docker stats samples):
+
+Service        PeakCpuPct PeakMemMiB LimitMiB MemPctOfLimit
+-------        ---------- ---------- -------- -------------
+spark-worker       502.21      752.5     2048         36.74
+hot-stream         273.07      527.3      768         68.66
+kafka               258.4      442.3      768         57.59
+spark-master        34.57      222.4      512         43.44
+grafana              26.7       51.8      384         13.49
+postgres            68.64      35.79      512          6.99
+prometheus          25.34      33.31      512          6.51
+cadvisor            19.16      23.81      256           9.3
+kafka-exporter       4.59        8.2      128           6.4
+[OK]   grafana-datasource:PostgreSQL Hot Analytics - grafana-postgresql-datasource healthy
+[OK]   grafana-datasource:Prometheus - prometheus healthy
+
+=== [6] Postgres query latency (median of 5 runs, server-side) ===
+
+Query             MedianMs MaxMs Runs
+-----             -------- ----- ----
+count_all             0.13  0.24    5
+traffic_by_minute     0.46  5.54    5
+top_countries         0.57  0.84    5
+top_services_rtt      0.59  2.45    5
+last_5_minutes         1.1  4.01    5
+Table size (with indexes): 424 kB   (small tables give sub-millisecond results; use a larger -Limit for meaningful numbers)
+
+=== [7] Benchmark summary ===
+
+Metric                                       Value Unit
+------                                       ----- ----
+Records published                            10000 records
+Producer duration (incl. container start)    31.31 s
+Producer rate                               319.35 records/s
+Events aggregated in Postgres                 9255 events
+Captured                                     92.55 %
+Time to first row                            49.16 s from producer start
+Time to 50 % of events                       49.16 s
+Time to 95 % of events                       49.16 s
+Time to completion                           49.16 s
+End-to-end ingest throughput                188.25 events/s
+Spark batches with data                          1 batches
+Spark avg trigger time                       11224 ms
+Spark max trigger time                       11224 ms
+Spark peak processed rate                   890.95 rows/s
+Postgres inserts / updates                1055 / 0 rows
+
+Checks:
+
+Status Check                                       Detail
+------ -----                                       ------
+OK     service:postgres                            healthy
+OK     service:kafka                               healthy
+OK     service:spark-master                        healthy
+OK     service:spark-worker                        healthy
+OK     service:grafana                             healthy
+OK     service:prometheus                          healthy
+OK     service:kafka-exporter                      running
+OK     service:cadvisor                            healthy
+OK     hot-stream                                  running
+INFO   prometheus                                  6 target(s) up, 1 down, 4 skipped (service not running in this test)
+WARN   prometheus-targets                          1 target(s) of running services are down (jobs: spark-applications)
+OK     hot-stream                                  no restarts / OOM during the run
+OK     kafka-offsets                               topic grew by 10000, equals records published
+OK     captured-events                             92.6 % in Postgres; the rest sits in windows still open behind the 2-minute watermark (newest written
+                                                   window ends 12:12:00 UTC, watermark is at 12:12:02 UTC)
+INFO   postgres-writes                             hot.traffic_minute_agg: 1055 inserts, 0 updates during this run
+INFO   spark-batches                               1 micro-batch(es) with data, 10,000 input rows, avg trigger 11,224 ms, max 11,224 ms, peak 890.9 rows/s
+WARN   spark-keeps-up                              slowest batch took 11,224 ms, longer than the 10 s trigger: the stream falls behind at this load
+OK     grafana-datasource:PostgreSQL Hot Analytics grafana-postgresql-datasource healthy
+OK     grafana-datasource:Prometheus               prometheus healthy
+
+Results saved:
+  C:\Gavist5g-platform-main\benchmark\results\hot_path_20261126_143243.json
+  C:\Gavist5g-platform-main\benchmark\results\hot_path_results.csv  (one row per run; compare runs here)
+
+Markdown summary (paste into benchmark/README.md):
+| Limit | Docker CPU/RAM | Producer (s) | First row (s) | 95 % (s) | Complete (s) | Events/s | Captured % | Spark max trigger (ms) | hot-stream peak mem (MiB) |
+|---|---|---|---|---|---|---|---|---|---|
+| 10000 | 12 CPU / 7.6 GiB | 31.31 | 49.16 | 49.16 | 49.16 | 188.25 | 92.55 | 11224 | 527.3 |
+
+Grafana: http://localhost:3000  |  Prometheus: http://localhost:9090  (use an absolute UTC time range matching the event dates in the data)
+
+FINISHED (2 warning(s)).
+
+C:\Gavist5g-platform-main>powershell -ExecutionPolicy Bypass -File ./scripts/run_hot_path_with_monitoring.ps1 -CleanStart -Limit 10000
+Project root: C:\Gavist5g-platform-main
+
+=== [0] Prerequisites ===
+Docker resources: 12 CPUs, 7.6 GiB RAM
+Postgres user/db: gavist5g / gavist5g_warehouse
+
+-CleanStart runs 'docker compose down -v' and DELETES ALL volumes of this project
+(Postgres, Kafka, RustFS, Doris, Spark checkpoints, Grafana/Prometheus data, ...).
+Type 'yes' to continue: yes
+[+] down 17/17
+ ✔ Container gavist5g-grafana           Removed                                                                                                         1.0s
+ ✔ Container gavist5g-hot-stream-1      Removed                                                                                                         1.5s
+ ✔ Container gavist5g-kafka-exporter    Removed                                                                                                         1.0s
+ ✔ Container gavist5g-prometheus        Removed                                                                                                         1.5s
+ ✔ Container gavist5g-cadvisor          Removed                                                                                                         0.8s
+ ✔ Container gavist5g-kafka-init-1      Removed                                                                                                         0.2s
+ ✔ Container gavist5g-postgres-schema-1 Removed                                                                                                         0.2s
+ ✔ Container gavist5g-spark-worker-1    Removed                                                                                                         1.6s
+ ✔ Container gavist5g-kafka             Removed                                                                                                         2.6s
+ ✔ Container gavist5g-postgres          Removed                                                                                                         1.0s
+ ✔ Container gavist5g-spark-master      Removed                                                                                                         1.0s
+ ✔ Volume gavist5g_postgres_data        Removed                                                                                                         0.2s
+ ✔ Volume gavist5g_grafana_data         Removed                                                                                                         0.0s
+ ✔ Network gavist5g_bigdata             Removed                                                                                                         0.5s
+ ✔ Volume gavist5g_spark_checkpoints    Removed                                                                                                         0.0s
+ ✔ Volume gavist5g_prometheus_data      Removed                                                                                                         0.2s
+ ✔ Volume gavist5g_kafka_data           Removed                                                                                                         0.2s
+
+=== [1] Start HOT path and monitoring services ===
+[+] up 17/17
+ ✔ Volume gavist5g_kafka_data           Created                                                                                                         0.0s
+ ✔ Volume gavist5g_prometheus_data      Created                                                                                                         0.0s
+ ✔ Volume gavist5g_spark_checkpoints    Created                                                                                                         0.1s
+ ✔ Network gavist5g_bigdata             Created                                                                                                         0.2s
+ ✔ Volume gavist5g_grafana_data         Created                                                                                                         0.1s
+ ✔ Volume gavist5g_postgres_data        Created                                                                                                         0.0s
+ ✔ Container gavist5g-prometheus        Started                                                                                                         2.8s
+ ✔ Container gavist5g-cadvisor          Started                                                                                                         3.3s
+ ✔ Container gavist5g-kafka             Healthy                                                                                                        30.0s
+ ✔ Container gavist5g-spark-master      Healthy                                                                                                        30.0s
+ ✔ Container gavist5g-postgres          Healthy                                                                                                        30.0s
+ ✔ Container gavist5g-kafka-exporter    Started                                                                                                        29.0s
+ ✔ Container gavist5g-kafka-init-1      Exited                                                                                                         30.7s
+ ✔ Container gavist5g-spark-worker-1    Healthy                                                                                                        31.2s
+ ✔ Container gavist5g-postgres-schema-1 Exited                                                                                                         29.7s
+ ✔ Container gavist5g-grafana           Started                                                                                                         8.0s
+ ✔ Container gavist5g-hot-stream-1      Started                                                                                                        31.1s
+
+=== [2] Wait for services to be healthy ===
+[OK]   service:postgres - healthy
+[OK]   service:kafka - healthy
+[OK]   service:spark-master - healthy
+[OK]   service:spark-worker - healthy
+[OK]   service:grafana - healthy
+[OK]   service:prometheus - healthy
+[OK]   service:kafka-exporter - running
+[OK]   service:cadvisor - healthy
+[OK]   hot-stream - running
+
+=== [3] Baselines and Prometheus targets ===
+Baseline: 0 rows, 0 events in hot.traffic_minute_agg
+[INFO] prometheus - 7 target(s) up, 0 down, 4 skipped (service not running in this test)
+         up    cadvisor  http://cadvisor:8080/metrics
+         up    grafana  http://grafana:3000/metrics
+         up    kafka  http://kafka-exporter:9308/metrics
+         up    prometheus  http://localhost:9090/metrics
+         up    spark-applications  http://hot-stream:4040/metrics/applications/prometheus
+         up    spark-master  http://spark-master:8088/metrics/master/prometheus
+         up    spark-worker  http://spark-worker:8089/metrics/worker/prometheus
+         skip  doris-be  http://doris-be:8040/metrics
+         skip  doris-fe  http://doris-fe:8030/metrics
+         skip  node-exporter  http://node-exporter:9100/metrics
+         skip  spark-applications  http://cold-raw-stream:4040/metrics/applications/prometheus
+[OK]   prometheus-targets - all targets of running services are up
+
+=== [4] Benchmark run: producer (--limit 10000) and ingest timeline ===
+Polling Postgres every ~1 s (settle = 20 s without change, timeout = 240 s)...
+  t=  19.9s  rows=1055  events=9255
+
+Producer output:
+Kafka acknowledged 10000 records
+Published 10000 acknowledged records to gavist5g_traffic (2024-05-10T10:57:45+00:00 to 2024-05-10T12:14:02+00:00); invalid timestamps=0
+ Container gavist5g-kafka Running
+ Container gavist5g-kafka Waiting
+ Container gavist5g-kafka Healthy
+ Container gavist5g-kafka-init-1 Starting
+ Container gavist5g-kafka-init-1 Started
+ Container gavist5g-kafka Waiting
+ Container gavist5g-kafka-init-1 Waiting
+ Container gavist5g-kafka Healthy
+ Container gavist5g-kafka-init-1 Exited
+ Container gavist5g-data-producer-run-a3131f3c3a20 Creating
+ Container gavist5g-data-producer-run-a3131f3c3a20 Created
+
+
+=== [5] Monitoring checks ===
+[OK]   hot-stream - no restarts / OOM during the run
+[OK]   kafka-offsets - topic grew by 10000, equals records published
+[OK]   captured-events - 92.6 % in Postgres; the rest sits in windows still open behind the 2-minute watermark (newest written window ends 12:12:00 UTC, watermark is at 12:12:02 UTC)
+[INFO] postgres-writes - hot.traffic_minute_agg: 1055 inserts, 0 updates during this run
+[INFO] spark-batches - 1 micro-batch(es) with data, 10,000 input rows, avg trigger 7,320 ms, max 7,320 ms, peak 1,366.1 rows/s
+[OK]   spark-keeps-up - all batches finished within the 10 s trigger
+
+Peak resources during the run (docker stats samples):
+
+Service        PeakCpuPct PeakMemMiB LimitMiB MemPctOfLimit
+-------        ---------- ---------- -------- -------------
+spark-worker       351.91      748.8     2048         36.56
+hot-stream         161.39      525.6      768         68.44
+kafka              159.56      401.8      768         52.32
+spark-master        12.48      237.9      512         46.46
+grafana               6.3      54.82      384         14.28
+postgres             8.87      37.54      512          7.33
+prometheus           3.65      30.54      512          5.96
+cadvisor             2.13      21.84      256          8.53
+kafka-exporter       1.11       7.62      128          5.95
+[OK]   grafana-datasource:PostgreSQL Hot Analytics - grafana-postgresql-datasource healthy
+[OK]   grafana-datasource:Prometheus - prometheus healthy
+
+=== [6] Postgres query latency (median of 5 runs, server-side) ===
+
+Query             MedianMs MaxMs Runs
+-----             -------- ----- ----
+count_all             0.13  0.14    5
+traffic_by_minute     0.27  0.32    5
+top_countries         0.29  1.77    5
+top_services_rtt      0.29  0.32    5
+last_5_minutes        0.13  0.13    5
+Table size (with indexes): 432 kB   (small tables give sub-millisecond results; use a larger -Limit for meaningful numbers)
+
+=== [7] Benchmark summary ===
+
+Metric                                       Value Unit
+------                                       ----- ----
+Records published                            10000 records
+Producer duration (incl. container start)     6.63 s
+Producer rate                               1508.8 records/s
+Events aggregated in Postgres                 9255 events
+Captured                                     92.55 %
+Time to first row                            19.86 s from producer start
+Time to 50 % of events                       19.86 s
+Time to 95 % of events                       19.86 s
+Time to completion                           19.86 s
+End-to-end ingest throughput                465.97 events/s
+Spark batches with data                          1 batches
+Spark avg trigger time                        7320 ms
+Spark max trigger time                        7320 ms
+Spark peak processed rate                  1366.12 rows/s
+Postgres inserts / updates                1055 / 0 rows
+
+Checks:
+
+Status Check                                       Detail
+------ -----                                       ------
+OK     service:postgres                            healthy
+OK     service:kafka                               healthy
+OK     service:spark-master                        healthy
+OK     service:spark-worker                        healthy
+OK     service:grafana                             healthy
+OK     service:prometheus                          healthy
+OK     service:kafka-exporter                      running
+OK     service:cadvisor                            healthy
+OK     hot-stream                                  running
+INFO   prometheus                                  7 target(s) up, 0 down, 4 skipped (service not running in this test)
+OK     prometheus-targets                          all targets of running services are up
+OK     hot-stream                                  no restarts / OOM during the run
+OK     kafka-offsets                               topic grew by 10000, equals records published
+OK     captured-events                             92.6 % in Postgres; the rest sits in windows still open behind the 2-minute watermark (newest written
+                                                   window ends 12:12:00 UTC, watermark is at 12:12:02 UTC)
+INFO   postgres-writes                             hot.traffic_minute_agg: 1055 inserts, 0 updates during this run
+INFO   spark-batches                               1 micro-batch(es) with data, 10,000 input rows, avg trigger 7,320 ms, max 7,320 ms, peak 1,366.1 rows/s
+OK     spark-keeps-up                              all batches finished within the 10 s trigger
+OK     grafana-datasource:PostgreSQL Hot Analytics grafana-postgresql-datasource healthy
+OK     grafana-datasource:Prometheus               prometheus healthy
+
+Results saved:
+  C:\Gavist5g-platform-main\benchmark\results\hot_path_20261126_161503.json
+  C:\Gavist5g-platform-main\benchmark\results\hot_path_results.csv  (one row per run; compare runs here)
+
+Markdown summary (paste into benchmark/README.md):
+| Limit | Docker CPU/RAM | Producer (s) | First row (s) | 95 % (s) | Complete (s) | Events/s | Captured % | Spark max trigger (ms) | hot-stream peak mem (MiB) |
+|---|---|---|---|---|---|---|---|---|---|
+| 10000 | 12 CPU / 7.6 GiB | 6.63 | 19.86 | 19.86 | 19.86 | 465.97 | 92.55 | 7320 | 525.6 |
+
+Grafana: http://localhost:3000  |  Prometheus: http://localhost:9090  (use an absolute UTC time range matching the event dates in the data)
+
+FINISHED (0 warning(s)).
+
+C:\Gavist5g-platform-main>powershell -ExecutionPolicy Bypass -File ./scripts/run_hot_path_with_monitoring.ps1 -CleanStart -Limit 10000
+Project root: C:\Gavist5g-platform-main
+
+=== [0] Prerequisites ===
+Docker resources: 12 CPUs, 7.6 GiB RAM
+Postgres user/db: gavist5g / gavist5g_warehouse
+
+-CleanStart runs 'docker compose down -v' and DELETES ALL volumes of this project
+(Postgres, Kafka, RustFS, Doris, Spark checkpoints, Grafana/Prometheus data, ...).
+Type 'yes' to continue: yes
+[+] down 17/17
+ ✔ Container gavist5g-hot-stream-1      Removed                                                                                                         1.0s
+ ✔ Container gavist5g-cadvisor          Removed                                                                                                         0.7s
+ ✔ Container gavist5g-prometheus        Removed                                                                                                         0.7s
+ ✔ Container gavist5g-kafka-exporter    Removed                                                                                                         0.8s
+ ✔ Container gavist5g-grafana           Removed                                                                                                         1.0s
+ ✔ Container gavist5g-postgres-schema-1 Removed                                                                                                         0.1s
+ ✔ Container gavist5g-spark-worker-1    Removed                                                                                                         0.8s
+ ✔ Container gavist5g-kafka-init-1      Removed                                                                                                         0.1s
+ ✔ Container gavist5g-postgres          Removed                                                                                                         0.6s
+ ✔ Container gavist5g-kafka             Removed                                                                                                         1.6s
+ ✔ Container gavist5g-spark-master      Removed                                                                                                         1.0s
+ ✔ Volume gavist5g_spark_checkpoints    Removed                                                                                                         0.0s
+ ✔ Volume gavist5g_kafka_data           Removed                                                                                                         0.1s
+ ✔ Volume gavist5g_grafana_data         Removed                                                                                                         0.0s
+ ✔ Network gavist5g_bigdata             Removed                                                                                                         0.4s
+ ✔ Volume gavist5g_postgres_data        Removed                                                                                                         0.1s
+ ✔ Volume gavist5g_prometheus_data      Removed                                                                                                         0.0s
+
+=== [1] Start HOT path and monitoring services ===
+[+] up 17/17
+ ✔ Network gavist5g_bigdata             Created                                                                                                         0.1s
+ ✔ Volume gavist5g_grafana_data         Created                                                                                                         0.0s
+ ✔ Volume gavist5g_kafka_data           Created                                                                                                         0.1s
+ ✔ Volume gavist5g_postgres_data        Created                                                                                                         0.0s
+ ✔ Volume gavist5g_prometheus_data      Created                                                                                                         0.1s
+ ✔ Volume gavist5g_spark_checkpoints    Created                                                                                                         0.1s
+ ✔ Container gavist5g-prometheus        Started                                                                                                         2.2s
+ ✔ Container gavist5g-postgres          Healthy                                                                                                        15.2s
+ ✔ Container gavist5g-cadvisor          Started                                                                                                         1.6s
+ ✔ Container gavist5g-spark-master      Healthy                                                                                                        15.2s
+ ✔ Container gavist5g-kafka             Healthy                                                                                                        15.2s
+ ✔ Container gavist5g-kafka-init-1      Exited                                                                                                         16.4s
+ ✔ Container gavist5g-kafka-exporter    Started                                                                                                        14.8s
+ ✔ Container gavist5g-postgres-schema-1 Exited                                                                                                         14.9s
+ ✔ Container gavist5g-grafana           Started                                                                                                         8.9s
+ ✔ Container gavist5g-spark-worker-1    Healthy                                                                                                        14.9s
+ ✔ Container gavist5g-hot-stream-1      Started                                                                                                        16.1s
+
+=== [2] Wait for services to be healthy ===
+[OK]   service:postgres - healthy
+[OK]   service:kafka - healthy
+[OK]   service:spark-master - healthy
+[OK]   service:spark-worker - healthy
+[OK]   service:grafana - healthy
+[OK]   service:prometheus - healthy
+[OK]   service:kafka-exporter - running
+[OK]   service:cadvisor - healthy
+[OK]   hot-stream - running
+
+=== [3] Baselines and Prometheus targets ===
+Baseline: 0 rows, 0 events in hot.traffic_minute_agg
+[INFO] prometheus - 7 target(s) up, 0 down, 4 skipped (service not running in this test)
+         up    cadvisor  http://cadvisor:8080/metrics
+         up    grafana  http://grafana:3000/metrics
+         up    kafka  http://kafka-exporter:9308/metrics
+         up    prometheus  http://localhost:9090/metrics
+         up    spark-applications  http://hot-stream:4040/metrics/applications/prometheus
+         up    spark-master  http://spark-master:8088/metrics/master/prometheus
+         up    spark-worker  http://spark-worker:8089/metrics/worker/prometheus
+         skip  doris-be  http://doris-be:8040/metrics
+         skip  doris-fe  http://doris-fe:8030/metrics
+         skip  node-exporter  http://node-exporter:9100/metrics
+         skip  spark-applications  http://cold-raw-stream:4040/metrics/applications/prometheus
+[OK]   prometheus-targets - all targets of running services are up
+
+=== [4] Benchmark run: producer (--limit 10000) and ingest timeline ===
+Polling Postgres every ~1 s (settle = 20 s without change, timeout = 240 s)...
+  t=  19.8s  rows=1055  events=9255
+
+Producer output:
+Kafka acknowledged 10000 records
+Published 10000 acknowledged records to gavist5g_traffic (2024-05-10T10:57:45+00:00 to 2024-05-10T12:14:02+00:00); invalid timestamps=0
+ Container gavist5g-kafka Running
+ Container gavist5g-kafka Waiting
+ Container gavist5g-kafka Healthy
+ Container gavist5g-kafka-init-1 Starting
+ Container gavist5g-kafka-init-1 Started
+ Container gavist5g-kafka-init-1 Waiting
+ Container gavist5g-kafka Waiting
+ Container gavist5g-kafka Healthy
+ Container gavist5g-kafka-init-1 Exited
+ Container gavist5g-data-producer-run-66d643055d76 Creating
+ Container gavist5g-data-producer-run-66d643055d76 Created
+
+
+=== [5] Monitoring checks ===
+[OK]   hot-stream - no restarts / OOM during the run
+[OK]   kafka-offsets - topic grew by 10000, equals records published
+[OK]   captured-events - 92.6 % in Postgres; the rest sits in windows still open behind the 2-minute watermark (newest written window ends 12:12:00 UTC, watermark is at 12:12:02 UTC)
+[INFO] postgres-writes - hot.traffic_minute_agg: 1055 inserts, 0 updates during this run
+[INFO] spark-batches - 1 micro-batch(es) with data, 10,000 input rows, avg trigger 7,069 ms, max 7,069 ms, peak 1,414.6 rows/s
+[OK]   spark-keeps-up - all batches finished within the 10 s trigger
+
+Peak resources during the run (docker stats samples):
+
+Service        PeakCpuPct PeakMemMiB LimitMiB MemPctOfLimit
+-------        ---------- ---------- -------- -------------
+spark-worker       439.19      720.5     2048         35.18
+hot-stream         139.14      529.3      768         68.92
+kafka              170.72      444.3      768         57.85
+spark-master        17.23      211.9      512         41.39
+grafana              2.46      51.39      384         13.38
+postgres            16.42      34.85      512          6.81
+prometheus           3.71      30.64      512          5.98
+cadvisor             8.74      20.96      256          8.19
+kafka-exporter       1.15       6.86      128          5.36
+[OK]   grafana-datasource:PostgreSQL Hot Analytics - grafana-postgresql-datasource healthy
+[OK]   grafana-datasource:Prometheus - prometheus healthy
+
+=== [6] Postgres query latency (median of 5 runs, server-side) ===
+
+Query             MedianMs MaxMs Runs
+-----             -------- ----- ----
+count_all             0.17  1.13    5
+traffic_by_minute     0.46  1.27    5
+top_countries         0.38  1.25    5
+top_services_rtt      0.33  0.52    5
+last_5_minutes        0.14  0.26    5
+Table size (with indexes): 432 kB   (small tables give sub-millisecond results; use a larger -Limit for meaningful numbers)
+
+=== [7] Benchmark summary ===
+
+Metric                                       Value Unit
+------                                       ----- ----
+Records published                            10000 records
+Producer duration (incl. container start)     6.66 s
+Producer rate                              1500.73 records/s
+Events aggregated in Postgres                 9255 events
+Captured                                     92.55 %
+Time to first row                            19.83 s from producer start
+Time to 50 % of events                       19.83 s
+Time to 95 % of events                       19.83 s
+Time to completion                           19.83 s
+End-to-end ingest throughput                466.64 events/s
+Spark batches with data                          1 batches
+Spark avg trigger time                        7069 ms
+Spark max trigger time                        7069 ms
+Spark peak processed rate                  1414.63 rows/s
+Postgres inserts / updates                1055 / 0 rows
+
+Checks:
+
+Status Check                                       Detail
+------ -----                                       ------
+OK     service:postgres                            healthy
+OK     service:kafka                               healthy
+OK     service:spark-master                        healthy
+OK     service:spark-worker                        healthy
+OK     service:grafana                             healthy
+OK     service:prometheus                          healthy
+OK     service:kafka-exporter                      running
+OK     service:cadvisor                            healthy
+OK     hot-stream                                  running
+INFO   prometheus                                  7 target(s) up, 0 down, 4 skipped (service not running in this test)
+OK     prometheus-targets                          all targets of running services are up
+OK     hot-stream                                  no restarts / OOM during the run
+OK     kafka-offsets                               topic grew by 10000, equals records published
+OK     captured-events                             92.6 % in Postgres; the rest sits in windows still open behind the 2-minute watermark (newest written
+                                                   window ends 12:12:00 UTC, watermark is at 12:12:02 UTC)
+INFO   postgres-writes                             hot.traffic_minute_agg: 1055 inserts, 0 updates during this run
+INFO   spark-batches                               1 micro-batch(es) with data, 10,000 input rows, avg trigger 7,069 ms, max 7,069 ms, peak 1,414.6 rows/s
+OK     spark-keeps-up                              all batches finished within the 10 s trigger
+OK     grafana-datasource:PostgreSQL Hot Analytics grafana-postgresql-datasource healthy
+OK     grafana-datasource:Prometheus               prometheus healthy
+
+Results saved:
+  C:\Gavist5g-platform-main\benchmark\results\hot_path_20261126_162101.json
+  C:\Gavist5g-platform-main\benchmark\results\hot_path_results.csv  (one row per run; compare runs here)
+
+Markdown summary (paste into benchmark/README.md):
+| Limit | Docker CPU/RAM | Producer (s) | First row (s) | 95 % (s) | Complete (s) | Events/s | Captured % | Spark max trigger (ms) | hot-stream peak mem (MiB) |
+|---|---|---|---|---|---|---|---|---|---|
+| 10000 | 12 CPU / 7.6 GiB | 6.66 | 19.83 | 19.83 | 19.83 | 466.64 | 92.55 | 7069 | 529.3 |
+
+Grafana: http://localhost:3000  |  Prometheus: http://localhost:9090  (use an absolute UTC time range matching the event dates in the data)
+
+FINISHED (0 warning(s)).
+
+C:\Gavist5g-platform-main>powershell -ExecutionPolicy Bypass -File ./scripts/run_hot_path_with_monitoring.ps1 -CleanStart -Limit 10000
+Project root: C:\Gavist5g-platform-main
+
+=== [0] Prerequisites ===
+Docker resources: 12 CPUs, 7.6 GiB RAM
+Postgres user/db: gavist5g / gavist5g_warehouse
+
+-CleanStart runs 'docker compose down -v' and DELETES ALL volumes of this project
+(Postgres, Kafka, RustFS, Doris, Spark checkpoints, Grafana/Prometheus data, ...).
+Type 'yes' to continue: yes
+[+] down 17/17
+ ✔ Container gavist5g-prometheus        Removed                                                                                                         0.7s
+ ✔ Container gavist5g-kafka-exporter    Removed                                                                                                         0.5s
+ ✔ Container gavist5g-hot-stream-1      Removed                                                                                                         1.5s
+ ✔ Container gavist5g-grafana           Removed                                                                                                         0.9s
+ ✔ Container gavist5g-cadvisor          Removed                                                                                                         0.9s
+ ✔ Container gavist5g-postgres-schema-1 Removed                                                                                                         0.3s
+ ✔ Container gavist5g-spark-worker-1    Removed                                                                                                         1.9s
+ ✔ Container gavist5g-kafka-init-1      Removed                                                                                                         0.3s
+ ✔ Container gavist5g-kafka             Removed                                                                                                         2.6s
+ ✔ Container gavist5g-postgres          Removed                                                                                                         1.0s
+ ✔ Container gavist5g-spark-master      Removed                                                                                                         1.2s
+ ✔ Volume gavist5g_spark_checkpoints    Removed                                                                                                         0.2s
+ ✔ Volume gavist5g_prometheus_data      Removed                                                                                                         0.1s
+ ✔ Network gavist5g_bigdata             Removed                                                                                                         0.6s
+ ✔ Volume gavist5g_grafana_data         Removed                                                                                                         0.0s
+ ✔ Volume gavist5g_kafka_data           Removed                                                                                                         0.2s
+ ✔ Volume gavist5g_postgres_data        Removed                                                                                                         0.2s
+
+=== [1] Start HOT path and monitoring services ===
+[+] up 17/17
+ ✔ Volume gavist5g_spark_checkpoints    Created                                                                                                         0.1s
+ ✔ Volume gavist5g_postgres_data        Created                                                                                                         0.1s
+ ✔ Volume gavist5g_kafka_data           Created                                                                                                         0.1s
+ ✔ Volume gavist5g_prometheus_data      Created                                                                                                         0.1s
+ ✔ Network gavist5g_bigdata             Created                                                                                                         0.1s
+ ✔ Volume gavist5g_grafana_data         Created                                                                                                         0.1s
+ ✔ Container gavist5g-spark-master      Healthy                                                                                                        19.4s
+ ✔ Container gavist5g-prometheus        Started                                                                                                         1.9s
+ ✔ Container gavist5g-kafka             Healthy                                                                                                        19.4s
+ ✔ Container gavist5g-cadvisor          Started                                                                                                         2.3s
+ ✔ Container gavist5g-postgres          Healthy                                                                                                        19.4s
+ ✔ Container gavist5g-spark-worker-1    Healthy                                                                                                        20.5s
+ ✔ Container gavist5g-postgres-schema-1 Exited                                                                                                         19.0s
+ ✔ Container gavist5g-grafana           Started                                                                                                         8.5s
+ ✔ Container gavist5g-kafka-exporter    Started                                                                                                        18.2s
+ ✔ Container gavist5g-kafka-init-1      Exited                                                                                                         20.5s
+ ✔ Container gavist5g-hot-stream-1      Started                                                                                                        20.5s
+
+=== [2] Wait for services to be healthy ===
+[OK]   service:postgres - healthy
+[OK]   service:kafka - healthy
+[OK]   service:spark-master - healthy
+[OK]   service:spark-worker - healthy
+[OK]   service:grafana - healthy
+[OK]   service:prometheus - healthy
+[OK]   service:kafka-exporter - running
+[OK]   service:cadvisor - healthy
+[OK]   hot-stream - running
+
+=== [3] Baselines and Prometheus targets ===
+Baseline: 0 rows, 0 events in hot.traffic_minute_agg
+[INFO] prometheus - 7 target(s) up, 0 down, 4 skipped (service not running in this test)
+         up    cadvisor  http://cadvisor:8080/metrics
+         up    grafana  http://grafana:3000/metrics
+         up    kafka  http://kafka-exporter:9308/metrics
+         up    prometheus  http://localhost:9090/metrics
+         up    spark-applications  http://hot-stream:4040/metrics/applications/prometheus
+         up    spark-master  http://spark-master:8088/metrics/master/prometheus
+         up    spark-worker  http://spark-worker:8089/metrics/worker/prometheus
+         skip  doris-be  http://doris-be:8040/metrics
+         skip  doris-fe  http://doris-fe:8030/metrics
+         skip  node-exporter  http://node-exporter:9100/metrics
+         skip  spark-applications  http://cold-raw-stream:4040/metrics/applications/prometheus
+[OK]   prometheus-targets - all targets of running services are up
+
+=== [4] Benchmark run: producer (--limit 10000) and ingest timeline ===
+Polling Postgres every ~1 s (settle = 20 s without change, timeout = 240 s)...
+  t=  24.9s  rows=584  events=4741
+  t=  32.3s  rows=1055  events=9255
+
+Producer output:
+Kafka acknowledged 10000 records
+Published 10000 acknowledged records to gavist5g_traffic (2024-05-10T10:57:45+00:00 to 2024-05-10T12:14:02+00:00); invalid timestamps=0
+ Container gavist5g-kafka Running
+ Container gavist5g-kafka Waiting
+ Container gavist5g-kafka Healthy
+ Container gavist5g-kafka-init-1 Starting
+ Container gavist5g-kafka-init-1 Started
+ Container gavist5g-kafka Waiting
+ Container gavist5g-kafka-init-1 Waiting
+ Container gavist5g-kafka Healthy
+ Container gavist5g-kafka-init-1 Exited
+ Container gavist5g-data-producer-run-e60237f7f3b5 Creating
+ Container gavist5g-data-producer-run-e60237f7f3b5 Created
+
+
+=== [5] Monitoring checks ===
+[OK]   hot-stream - no restarts / OOM during the run
+[OK]   kafka-offsets - topic grew by 10000, equals records published
+[OK]   captured-events - 92.6 % in Postgres; the rest sits in windows still open behind the 2-minute watermark (newest written window ends 12:12:00 UTC, watermark is at 12:12:02 UTC)
+[INFO] postgres-writes - hot.traffic_minute_agg: 1055 inserts, 0 updates during this run
+[INFO] spark-batches - 2 micro-batch(es) with data, 10,000 input rows, avg trigger 6,773 ms, max 7,527 ms, peak 850.3 rows/s
+[OK]   spark-keeps-up - all batches finished within the 10 s trigger
+
+Peak resources during the run (docker stats samples):
+
+Service        PeakCpuPct PeakMemMiB LimitMiB MemPctOfLimit
+-------        ---------- ---------- -------- -------------
+spark-worker       438.84      802.8     2048          39.2
+hot-stream         187.54        532      768         69.27
+kafka                 205      442.3      768         57.59
+spark-master        14.24      229.2      512         44.77
+grafana              7.49      58.26      384         15.17
+postgres            17.91      37.62      512          7.35
+prometheus           6.62      30.78      512          6.01
+cadvisor            11.24      21.26      256           8.3
+kafka-exporter       1.91       7.61      128          5.94
+[OK]   grafana-datasource:PostgreSQL Hot Analytics - grafana-postgresql-datasource healthy
+[OK]   grafana-datasource:Prometheus - prometheus healthy
+
+=== [6] Postgres query latency (median of 5 runs, server-side) ===
+
+Query             MedianMs MaxMs Runs
+-----             -------- ----- ----
+count_all              0.3  0.46    5
+traffic_by_minute     0.47  1.23    5
+top_countries         0.48  1.94    5
+top_services_rtt         1  2.02    5
+last_5_minutes        0.22  0.36    5
+Table size (with indexes): 432 kB   (small tables give sub-millisecond results; use a larger -Limit for meaningful numbers)
+
+=== [7] Benchmark summary ===
+
+Metric                                       Value Unit
+------                                       ----- ----
+Records published                            10000 records
+Producer duration (incl. container start)     12.5 s
+Producer rate                               799.84 records/s
+Events aggregated in Postgres                 9255 events
+Captured                                     92.55 %
+Time to first row                            24.87 s from producer start
+Time to 50 % of events                       24.87 s
+Time to 95 % of events                       32.32 s
+Time to completion                           32.32 s
+End-to-end ingest throughput                286.38 events/s
+Spark batches with data                          2 batches
+Spark avg trigger time                        6773 ms
+Spark max trigger time                        7527 ms
+Spark peak processed rate                   850.31 rows/s
+Postgres inserts / updates                1055 / 0 rows
+
+Checks:
+
+Status Check                                       Detail
+------ -----                                       ------
+OK     service:postgres                            healthy
+OK     service:kafka                               healthy
+OK     service:spark-master                        healthy
+OK     service:spark-worker                        healthy
+OK     service:grafana                             healthy
+OK     service:prometheus                          healthy
+OK     service:kafka-exporter                      running
+OK     service:cadvisor                            healthy
+OK     hot-stream                                  running
+INFO   prometheus                                  7 target(s) up, 0 down, 4 skipped (service not running in this test)
+OK     prometheus-targets                          all targets of running services are up
+OK     hot-stream                                  no restarts / OOM during the run
+OK     kafka-offsets                               topic grew by 10000, equals records published
+OK     captured-events                             92.6 % in Postgres; the rest sits in windows still open behind the 2-minute watermark (newest written
+                                                   window ends 12:12:00 UTC, watermark is at 12:12:02 UTC)
+INFO   postgres-writes                             hot.traffic_minute_agg: 1055 inserts, 0 updates during this run
+INFO   spark-batches                               2 micro-batch(es) with data, 10,000 input rows, avg trigger 6,773 ms, max 7,527 ms, peak 850.3 rows/s
+OK     spark-keeps-up                              all batches finished within the 10 s trigger
+OK     grafana-datasource:PostgreSQL Hot Analytics grafana-postgresql-datasource healthy
+OK     grafana-datasource:Prometheus               prometheus healthy
+
+Results saved:
+  C:\Gavist5g-platform-main\benchmark\results\hot_path_20261126_163035.json
+  C:\Gavist5g-platform-main\benchmark\results\hot_path_results.csv  (one row per run; compare runs here)
+
+Markdown summary (paste into benchmark/README.md):
+| Limit | Docker CPU/RAM | Producer (s) | First row (s) | 95 % (s) | Complete (s) | Events/s | Captured % | Spark max trigger (ms) | hot-stream peak mem (MiB) |
+|---|---|---|---|---|---|---|---|---|---|
+| 10000 | 12 CPU / 7.6 GiB | 12.5 | 24.87 | 32.32 | 32.32 | 286.38 | 92.55 | 7527 | 532 |
+
+Grafana: http://localhost:3000  |  Prometheus: http://localhost:9090  (use an absolute UTC time range matching the event dates in the data)
+
+FINISHED (0 warning(s)).
+
+C:\Gavist5g-platform-main>powershell -ExecutionPolicy Bypass -File ./scripts/run_hot_path_with_monitoring.ps1 -CleanStart -Limit 10000
+Project root: C:\Gavist5g-platform-main
+
+=== [0] Prerequisites ===
+Docker resources: 12 CPUs, 7.6 GiB RAM
+Postgres user/db: gavist5g / gavist5g_warehouse
+
+-CleanStart runs 'docker compose down -v' and DELETES ALL volumes of this project
+(Postgres, Kafka, RustFS, Doris, Spark checkpoints, Grafana/Prometheus data, ...).
+Type 'yes' to continue: yes
+[+] down 17/17
+ ✔ Container gavist5g-kafka-exporter    Removed                                                                                                         0.5s
+ ✔ Container gavist5g-grafana           Removed                                                                                                         0.9s
+ ✔ Container gavist5g-prometheus        Removed                                                                                                         0.8s
+ ✔ Container gavist5g-hot-stream-1      Removed                                                                                                         1.0s
+ ✔ Container gavist5g-cadvisor          Removed                                                                                                         0.7s
+ ✔ Container gavist5g-postgres-schema-1 Removed                                                                                                         0.1s
+ ✔ Container gavist5g-kafka-init-1      Removed                                                                                                         0.1s
+ ✔ Container gavist5g-spark-worker-1    Removed                                                                                                         0.9s
+ ✔ Container gavist5g-kafka             Removed                                                                                                         1.5s
+ ✔ Container gavist5g-postgres          Removed                                                                                                         0.5s
+ ✔ Container gavist5g-spark-master      Removed                                                                                                         0.9s
+ ✔ Network gavist5g_bigdata             Removed                                                                                                         0.4s
+ ✔ Volume gavist5g_prometheus_data      Removed                                                                                                         0.1s
+ ✔ Volume gavist5g_postgres_data        Removed                                                                                                         0.1s
+ ✔ Volume gavist5g_spark_checkpoints    Removed                                                                                                         0.1s
+ ✔ Volume gavist5g_kafka_data           Removed                                                                                                         0.1s
+ ✔ Volume gavist5g_grafana_data         Removed                                                                                                         0.1s
+
+=== [1] Start HOT path and monitoring services ===
+[+] up 17/17
+ ✔ Network gavist5g_bigdata             Created                                                                                                         0.0s
+ ✔ Volume gavist5g_grafana_data         Created                                                                                                         0.0s
+ ✔ Volume gavist5g_prometheus_data      Created                                                                                                         0.0s
+ ✔ Volume gavist5g_spark_checkpoints    Created                                                                                                         0.0s
+ ✔ Volume gavist5g_kafka_data           Created                                                                                                         0.0s
+ ✔ Volume gavist5g_postgres_data        Created                                                                                                         0.0s
+ ✔ Container gavist5g-cadvisor          Started                                                                                                         2.8s
+ ✔ Container gavist5g-kafka             Healthy                                                                                                        28.4s
+ ✔ Container gavist5g-prometheus        Started                                                                                                         1.6s
+ ✔ Container gavist5g-postgres          Healthy                                                                                                        28.4s
+ ✔ Container gavist5g-spark-master      Healthy                                                                                                        28.4s
+ ✔ Container gavist5g-kafka-exporter    Started                                                                                                        27.3s
+ ✔ Container gavist5g-kafka-init-1      Exited                                                                                                         30.4s
+ ✔ Container gavist5g-grafana           Started                                                                                                        10.1s
+ ✔ Container gavist5g-postgres-schema-1 Exited                                                                                                         28.2s
+ ✔ Container gavist5g-spark-worker-1    Healthy                                                                                                        28.1s
+ ✔ Container gavist5g-hot-stream-1      Started                                                                                                        30.2s
+
+=== [2] Wait for services to be healthy ===
+[OK]   service:postgres - healthy
+[OK]   service:kafka - healthy
+[OK]   service:spark-master - healthy
+[OK]   service:spark-worker - healthy
+[OK]   service:grafana - healthy
+[OK]   service:prometheus - healthy
+[OK]   service:kafka-exporter - running
+[OK]   service:cadvisor - healthy
+[OK]   hot-stream - running
+
+=== [3] Baselines and Prometheus targets ===
+Baseline: 0 rows, 0 events in hot.traffic_minute_agg
+[INFO] prometheus - 7 target(s) up, 0 down, 4 skipped (service not running in this test)
+         up    cadvisor  http://cadvisor:8080/metrics
+         up    grafana  http://grafana:3000/metrics
+         up    kafka  http://kafka-exporter:9308/metrics
+         up    prometheus  http://localhost:9090/metrics
+         up    spark-applications  http://hot-stream:4040/metrics/applications/prometheus
+         up    spark-master  http://spark-master:8088/metrics/master/prometheus
+         up    spark-worker  http://spark-worker:8089/metrics/worker/prometheus
+         skip  doris-be  http://doris-be:8040/metrics
+         skip  doris-fe  http://doris-fe:8030/metrics
+         skip  node-exporter  http://node-exporter:9100/metrics
+         skip  spark-applications  http://cold-raw-stream:4040/metrics/applications/prometheus
+[OK]   prometheus-targets - all targets of running services are up
+
+=== [4] Benchmark run: producer (--limit 10000) and ingest timeline ===
+Polling Postgres every ~1 s (settle = 20 s without change, timeout = 240 s)...
+  t=  47.6s  rows=1055  events=9255
+
+Producer output:
+Kafka acknowledged 10000 records
+Published 10000 acknowledged records to gavist5g_traffic (2024-05-10T10:57:45+00:00 to 2024-05-10T12:14:02+00:00); invalid timestamps=0
+ Container gavist5g-kafka Running
+ Container gavist5g-kafka Waiting
+ Container gavist5g-kafka Healthy
+ Container gavist5g-kafka-init-1 Starting
+ Container gavist5g-kafka-init-1 Started
+ Container gavist5g-kafka Waiting
+ Container gavist5g-kafka-init-1 Waiting
+ Container gavist5g-kafka Healthy
+ Container gavist5g-kafka-init-1 Exited
+ Container gavist5g-data-producer-run-87a53996361c Creating
+ Container gavist5g-data-producer-run-87a53996361c Created
+
+
+=== [5] Monitoring checks ===
+[OK]   hot-stream - no restarts / OOM during the run
+[OK]   kafka-offsets - topic grew by 10000, equals records published
+[OK]   captured-events - 92.6 % in Postgres; the rest sits in windows still open behind the 2-minute watermark (newest written window ends 12:12:00 UTC, watermark is at 12:12:02 UTC)
+[INFO] postgres-writes - hot.traffic_minute_agg: 1055 inserts, 0 updates during this run
+[INFO] spark-batches - 1 micro-batch(es) with data, 10,000 input rows, avg trigger 20,997 ms, max 20,997 ms, peak 476.3 rows/s
+[WARN] spark-keeps-up - slowest batch took 20,997 ms, longer than the 10 s trigger: the stream falls behind at this load
+
+Peak resources during the run (docker stats samples):
+
+Service        PeakCpuPct PeakMemMiB LimitMiB MemPctOfLimit
+-------        ---------- ---------- -------- -------------
+spark-worker       498.06      745.6     2048         36.41
+hot-stream         235.53      536.1      768          69.8
+kafka              256.37        446      768         58.07
+spark-master        36.78      219.2      512         42.81
+grafana             27.59      59.16      384         15.41
+postgres            44.59      38.51      512          7.52
+prometheus          20.43      31.98      512          6.25
+cadvisor            20.25      22.21      256          8.68
+kafka-exporter       3.58       8.96      128             7
+[OK]   grafana-datasource:PostgreSQL Hot Analytics - grafana-postgresql-datasource healthy
+[OK]   grafana-datasource:Prometheus - prometheus healthy
+
+=== [6] Postgres query latency (median of 5 runs, server-side) ===
+
+Query             MedianMs MaxMs Runs
+-----             -------- ----- ----
+count_all             0.18  0.29    5
+traffic_by_minute     0.42  1.49    5
+top_countries         0.46  0.97    5
+top_services_rtt      0.93  0.95    5
+last_5_minutes        0.26   0.5    5
+Table size (with indexes): 432 kB   (small tables give sub-millisecond results; use a larger -Limit for meaningful numbers)
+
+=== [7] Benchmark summary ===
+
+Metric                                       Value Unit
+------                                       ----- ----
+Records published                            10000 records
+Producer duration (incl. container start)    19.91 s
+Producer rate                                502.2 records/s
+Events aggregated in Postgres                 9255 events
+Captured                                     92.55 %
+Time to first row                            47.58 s from producer start
+Time to 50 % of events                       47.58 s
+Time to 95 % of events                       47.58 s
+Time to completion                           47.58 s
+End-to-end ingest throughput                194.51 events/s
+Spark batches with data                          1 batches
+Spark avg trigger time                       20997 ms
+Spark max trigger time                       20997 ms
+Spark peak processed rate                   476.26 rows/s
+Postgres inserts / updates                1055 / 0 rows
+
+Checks:
+
+Status Check                                       Detail
+------ -----                                       ------
+OK     service:postgres                            healthy
+OK     service:kafka                               healthy
+OK     service:spark-master                        healthy
+OK     service:spark-worker                        healthy
+OK     service:grafana                             healthy
+OK     service:prometheus                          healthy
+OK     service:kafka-exporter                      running
+OK     service:cadvisor                            healthy
+OK     hot-stream                                  running
+INFO   prometheus                                  7 target(s) up, 0 down, 4 skipped (service not running in this test)
+OK     prometheus-targets                          all targets of running services are up
+OK     hot-stream                                  no restarts / OOM during the run
+OK     kafka-offsets                               topic grew by 10000, equals records published
+OK     captured-events                             92.6 % in Postgres; the rest sits in windows still open behind the 2-minute watermark (newest written
+                                                   window ends 12:12:00 UTC, watermark is at 12:12:02 UTC)
+INFO   postgres-writes                             hot.traffic_minute_agg: 1055 inserts, 0 updates during this run
+INFO   spark-batches                               1 micro-batch(es) with data, 10,000 input rows, avg trigger 20,997 ms, max 20,997 ms, peak 476.3 rows/s
+WARN   spark-keeps-up                              slowest batch took 20,997 ms, longer than the 10 s trigger: the stream falls behind at this load
+OK     grafana-datasource:PostgreSQL Hot Analytics grafana-postgresql-datasource healthy
+OK     grafana-datasource:Prometheus               prometheus healthy
+
+Results saved:
+  C:\Gavist5g-platform-main\benchmark\results\hot_path_20261126_163721.json
+  C:\Gavist5g-platform-main\benchmark\results\hot_path_results.csv  (one row per run; compare runs here)
+
+Markdown summary (paste into benchmark/README.md):
+| Limit | Docker CPU/RAM | Producer (s) | First row (s) | 95 % (s) | Complete (s) | Events/s | Captured % | Spark max trigger (ms) | hot-stream peak mem (MiB) |
+|---|---|---|---|---|---|---|---|---|---|
+| 10000 | 12 CPU / 7.6 GiB | 19.91 | 47.58 | 47.58 | 47.58 | 194.51 | 92.55 | 20997 | 536.1 |
+
+Grafana: http://localhost:3000  |  Prometheus: http://localhost:9090  (use an absolute UTC time range matching the event dates in the data)
+
+FINISHED (1 warning(s)).
+
+C:\Gavist5g-platform-main>powershell -ExecutionPolicy Bypass -File ./scripts/run_hot_path_with_monitoring.ps1 -CleanStart -Limit 10000
+Project root: C:\Gavist5g-platform-main
+
+=== [0] Prerequisites ===
+Docker resources: 12 CPUs, 7.6 GiB RAM
+Postgres user/db: gavist5g / gavist5g_warehouse
+
+-CleanStart runs 'docker compose down -v' and DELETES ALL volumes of this project
+(Postgres, Kafka, RustFS, Doris, Spark checkpoints, Grafana/Prometheus data, ...).
+Type 'yes' to continue: yes
+[+] down 17/17
+ ✔ Container gavist5g-prometheus        Removed                                                                                                         0.8s
+ ✔ Container gavist5g-cadvisor          Removed                                                                                                         0.9s
+ ✔ Container gavist5g-grafana           Removed                                                                                                         0.6s
+ ✔ Container gavist5g-hot-stream-1      Removed                                                                                                         1.0s
+ ✔ Container gavist5g-kafka-exporter    Removed                                                                                                         0.4s
+ ✔ Container gavist5g-kafka-init-1      Removed                                                                                                         0.1s
+ ✔ Container gavist5g-postgres-schema-1 Removed                                                                                                         0.1s
+ ✔ Container gavist5g-spark-worker-1    Removed                                                                                                         0.7s
+ ✔ Container gavist5g-postgres          Removed                                                                                                         0.4s
+ ✔ Container gavist5g-kafka             Removed                                                                                                         1.2s
+ ✔ Container gavist5g-spark-master      Removed                                                                                                         0.8s
+ ✔ Volume gavist5g_kafka_data           Removed                                                                                                         0.0s
+ ✔ Volume gavist5g_spark_checkpoints    Removed                                                                                                         0.0s
+ ✔ Network gavist5g_bigdata             Removed                                                                                                         0.4s
+ ✔ Volume gavist5g_grafana_data         Removed                                                                                                         0.0s
+ ✔ Volume gavist5g_prometheus_data      Removed                                                                                                         0.0s
+ ✔ Volume gavist5g_postgres_data        Removed                                                                                                         0.1s
+
+=== [1] Start HOT path and monitoring services ===
+[+] up 17/17
+ ✔ Volume gavist5g_postgres_data        Created                                                                                                         0.0s
+ ✔ Volume gavist5g_prometheus_data      Created                                                                                                         0.0s
+ ✔ Volume gavist5g_spark_checkpoints    Created                                                                                                         0.0s
+ ✔ Volume gavist5g_grafana_data         Created                                                                                                         0.0s
+ ✔ Network gavist5g_bigdata             Created                                                                                                         0.1s
+ ✔ Volume gavist5g_kafka_data           Created                                                                                                         0.0s
+ ✔ Container gavist5g-spark-master      Healthy                                                                                                        25.6s
+ ✔ Container gavist5g-cadvisor          Started                                                                                                         1.6s
+ ✔ Container gavist5g-kafka             Healthy                                                                                                        25.6s
+ ✔ Container gavist5g-prometheus        Started                                                                                                         2.1s
+ ✔ Container gavist5g-postgres          Healthy                                                                                                        25.6s
+ ✔ Container gavist5g-spark-worker-1    Healthy                                                                                                        25.4s
+ ✔ Container gavist5g-grafana           Started                                                                                                         9.3s
+ ✔ Container gavist5g-postgres-schema-1 Exited                                                                                                         25.3s
+ ✔ Container gavist5g-kafka-exporter    Started                                                                                                        24.5s
+ ✔ Container gavist5g-kafka-init-1      Exited                                                                                                         27.0s
+ ✔ Container gavist5g-hot-stream-1      Started                                                                                                        27.2s
+
+=== [2] Wait for services to be healthy ===
+[OK]   service:postgres - healthy
+[OK]   service:kafka - healthy
+[OK]   service:spark-master - healthy
+[OK]   service:spark-worker - healthy
+[OK]   service:grafana - healthy
+[OK]   service:prometheus - healthy
+[OK]   service:kafka-exporter - running
+[OK]   service:cadvisor - healthy
+[OK]   hot-stream - running
+
+=== [3] Baselines and Prometheus targets ===
+Baseline: 0 rows, 0 events in hot.traffic_minute_agg
+[INFO] prometheus - 6 target(s) up, 1 down, 4 skipped (service not running in this test)
+         up    cadvisor  http://cadvisor:8080/metrics
+         up    grafana  http://grafana:3000/metrics
+         up    kafka  http://kafka-exporter:9308/metrics
+         up    prometheus  http://localhost:9090/metrics
+         up    spark-master  http://spark-master:8088/metrics/master/prometheus
+         up    spark-worker  http://spark-worker:8089/metrics/worker/prometheus
+         skip  doris-be  http://doris-be:8040/metrics
+         skip  doris-fe  http://doris-fe:8030/metrics
+         skip  node-exporter  http://node-exporter:9100/metrics
+         skip  spark-applications  http://cold-raw-stream:4040/metrics/applications/prometheus
+         DOWN  spark-applications  http://hot-stream:4040/metrics/applications/prometheus  Get "http://hot-stream:4040/metrics/applications/prometheus": dial tcp 172.29.0.137:4040: connect: connection refused
+[WARN] prometheus-targets - 1 target(s) of running services are down (jobs: spark-applications)
+
+=== [4] Benchmark run: producer (--limit 10000) and ingest timeline ===
+Polling Postgres every ~1 s (settle = 20 s without change, timeout = 240 s)...
+  t=  29.9s  rows=602  events=4892
+  t=  35.4s  rows=1055  events=9255
+
+Producer output:
+Kafka acknowledged 10000 records
+Published 10000 acknowledged records to gavist5g_traffic (2024-05-10T10:57:45+00:00 to 2024-05-10T12:14:02+00:00); invalid timestamps=0
+ Container gavist5g-kafka Running
+ Container gavist5g-kafka Waiting
+ Container gavist5g-kafka Healthy
+ Container gavist5g-kafka-init-1 Starting
+ Container gavist5g-kafka-init-1 Started
+ Container gavist5g-kafka-init-1 Waiting
+ Container gavist5g-kafka Waiting
+ Container gavist5g-kafka Healthy
+ Container gavist5g-kafka-init-1 Exited
+ Container gavist5g-data-producer-run-0ccb49af67ea Creating
+ Container gavist5g-data-producer-run-0ccb49af67ea Created
+
+
+=== [5] Monitoring checks ===
+[OK]   hot-stream - no restarts / OOM during the run
+[OK]   kafka-offsets - topic grew by 10000, equals records published
+[OK]   captured-events - 92.6 % in Postgres; the rest sits in windows still open behind the 2-minute watermark (newest written window ends 12:12:00 UTC, watermark is at 12:12:02 UTC)
+[INFO] postgres-writes - hot.traffic_minute_agg: 1055 inserts, 0 updates during this run
+[INFO] spark-batches - 2 micro-batch(es) with data, 10,000 input rows, avg trigger 9,636 ms, max 11,663 ms, peak 647.0 rows/s
+[WARN] spark-keeps-up - slowest batch took 11,663 ms, longer than the 10 s trigger: the stream falls behind at this load
+
+Peak resources during the run (docker stats samples):
+
+Service        PeakCpuPct PeakMemMiB LimitMiB MemPctOfLimit
+-------        ---------- ---------- -------- -------------
+spark-worker       476.68      804.1     2048         39.26
+hot-stream         228.57      528.6      768         68.83
+kafka              262.19      444.7      768          57.9
+spark-master        26.47      214.5      512         41.89
+grafana              9.32      56.75      384         14.78
+postgres            24.22      37.39      512           7.3
+prometheus           9.97      33.67      512          6.58
+cadvisor            13.22      22.42      256          8.76
+kafka-exporter       3.83        8.3      128          6.48
+[OK]   grafana-datasource:PostgreSQL Hot Analytics - grafana-postgresql-datasource healthy
+[OK]   grafana-datasource:Prometheus - prometheus healthy
+
+=== [6] Postgres query latency (median of 5 runs, server-side) ===
+
+Query             MedianMs MaxMs Runs
+-----             -------- ----- ----
+count_all             0.27  0.57    5
+traffic_by_minute     0.44  0.53    5
+top_countries         0.36  1.24    5
+top_services_rtt      0.41  1.79    5
+last_5_minutes         0.2  0.31    5
+Table size (with indexes): 432 kB   (small tables give sub-millisecond results; use a larger -Limit for meaningful numbers)
+
+=== [7] Benchmark summary ===
+
+Metric                                       Value Unit
+------                                       ----- ----
+Records published                            10000 records
+Producer duration (incl. container start)    15.42 s
+Producer rate                               648.61 records/s
+Events aggregated in Postgres                 9255 events
+Captured                                     92.55 %
+Time to first row                            29.93 s from producer start
+Time to 50 % of events                       29.93 s
+Time to 95 % of events                       35.45 s
+Time to completion                           35.45 s
+End-to-end ingest throughput                 261.1 events/s
+Spark batches with data                          2 batches
+Spark avg trigger time                        9636 ms
+Spark max trigger time                       11663 ms
+Spark peak processed rate                      647 rows/s
+Postgres inserts / updates                1055 / 0 rows
+
+Checks:
+
+Status Check                                       Detail
+------ -----                                       ------
+OK     service:postgres                            healthy
+OK     service:kafka                               healthy
+OK     service:spark-master                        healthy
+OK     service:spark-worker                        healthy
+OK     service:grafana                             healthy
+OK     service:prometheus                          healthy
+OK     service:kafka-exporter                      running
+OK     service:cadvisor                            healthy
+OK     hot-stream                                  running
+INFO   prometheus                                  6 target(s) up, 1 down, 4 skipped (service not running in this test)
+WARN   prometheus-targets                          1 target(s) of running services are down (jobs: spark-applications)
+OK     hot-stream                                  no restarts / OOM during the run
+OK     kafka-offsets                               topic grew by 10000, equals records published
+OK     captured-events                             92.6 % in Postgres; the rest sits in windows still open behind the 2-minute watermark (newest written
+                                                   window ends 12:12:00 UTC, watermark is at 12:12:02 UTC)
+INFO   postgres-writes                             hot.traffic_minute_agg: 1055 inserts, 0 updates during this run
+INFO   spark-batches                               2 micro-batch(es) with data, 10,000 input rows, avg trigger 9,636 ms, max 11,663 ms, peak 647.0 rows/s
+WARN   spark-keeps-up                              slowest batch took 11,663 ms, longer than the 10 s trigger: the stream falls behind at this load
+OK     grafana-datasource:PostgreSQL Hot Analytics grafana-postgresql-datasource healthy
+OK     grafana-datasource:Prometheus               prometheus healthy
+
+Results saved:
+  C:\Gavist5g-platform-main\benchmark\results\hot_path_20261126_165640.json
+  C:\Gavist5g-platform-main\benchmark\results\hot_path_results.csv  (one row per run; compare runs here)
+
+Markdown summary (paste into benchmark/README.md):
+| Limit | Docker CPU/RAM | Producer (s) | First row (s) | 95 % (s) | Complete (s) | Events/s | Captured % | Spark max trigger (ms) | hot-stream peak mem (MiB) |
+|---|---|---|---|---|---|---|---|---|---|
+| 10000 | 12 CPU / 7.6 GiB | 15.42 | 29.93 | 35.45 | 35.45 | 261.1 | 92.55 | 11663 | 528.6 |
+
+Grafana: http://localhost:3000  |  Prometheus: http://localhost:9090  (use an absolute UTC time range matching the event dates in the data)
+
+FINISHED (2 warning(s)).
+
+C:\Gavist5g-platform-main

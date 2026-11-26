@@ -1,0 +1,602 @@
+﻿{
+    "timestamp":  "2026-11-26T19:22:58",
+    "environment":  {
+                        "dockerCpus":  "12",
+                        "dockerMemGiB":  7.6,
+                        "limit":  100000,
+                        "cleanStart":  true,
+                        "monitoringOnly":  false
+                    },
+    "metrics":  [
+                    {
+                        "Metric":  "Records published",
+                        "Value":  100000,
+                        "Unit":  "records"
+                    },
+                    {
+                        "Metric":  "Producer duration (incl. container start)",
+                        "Value":  73.21,
+                        "Unit":  "s"
+                    },
+                    {
+                        "Metric":  "Producer rate",
+                        "Value":  1366,
+                        "Unit":  "records/s"
+                    },
+                    {
+                        "Metric":  "Events aggregated in Postgres",
+                        "Value":  99751,
+                        "Unit":  "events"
+                    },
+                    {
+                        "Metric":  "Captured",
+                        "Value":  99.75,
+                        "Unit":  "%"
+                    },
+                    {
+                        "Metric":  "Time to first row",
+                        "Value":  48.12,
+                        "Unit":  "s from producer start"
+                    },
+                    {
+                        "Metric":  "Time to 50 % of events",
+                        "Value":  64.75,
+                        "Unit":  "s"
+                    },
+                    {
+                        "Metric":  "Time to 95 % of events",
+                        "Value":  87.21,
+                        "Unit":  "s"
+                    },
+                    {
+                        "Metric":  "Time to completion",
+                        "Value":  87.21,
+                        "Unit":  "s"
+                    },
+                    {
+                        "Metric":  "End-to-end ingest throughput",
+                        "Value":  1143.86,
+                        "Unit":  "events/s"
+                    },
+                    {
+                        "Metric":  "Spark batches with data",
+                        "Value":  6,
+                        "Unit":  "batches"
+                    },
+                    {
+                        "Metric":  "Spark avg trigger time",
+                        "Value":  9871.33,
+                        "Unit":  "ms"
+                    },
+                    {
+                        "Metric":  "Spark max trigger time",
+                        "Value":  18173,
+                        "Unit":  "ms"
+                    },
+                    {
+                        "Metric":  "Spark peak processed rate",
+                        "Value":  2483.42,
+                        "Unit":  "rows/s"
+                    },
+                    {
+                        "Metric":  "Postgres inserts / updates",
+                        "Value":  "7095 / 0",
+                        "Unit":  "rows"
+                    }
+                ],
+    "spark":  {
+                  "Batches":  6,
+                  "InputRows":  100000,
+                  "AvgTriggerMs":  9871.3333333333339,
+                  "MaxTriggerMs":  18173,
+                  "AvgRowsPerSec":  1964.1563653330768,
+                  "PeakRowsPerSec":  2483.4166288050887
+              },
+    "queries":  [
+                    {
+                        "Query":  "count_all",
+                        "MedianMs":  1.16,
+                        "MaxMs":  1.76,
+                        "Runs":  5
+                    },
+                    {
+                        "Query":  "traffic_by_minute",
+                        "MedianMs":  1.83,
+                        "MaxMs":  2.56,
+                        "Runs":  5
+                    },
+                    {
+                        "Query":  "top_countries",
+                        "MedianMs":  1.78,
+                        "MaxMs":  1.94,
+                        "Runs":  5
+                    },
+                    {
+                        "Query":  "top_services_rtt",
+                        "MedianMs":  2.61,
+                        "MaxMs":  4.1,
+                        "Runs":  5
+                    },
+                    {
+                        "Query":  "last_5_minutes",
+                        "MedianMs":  0.25,
+                        "MaxMs":  0.4,
+                        "Runs":  5
+                    }
+                ],
+    "peakResources":  [
+                          {
+                              "Service":  "grafana",
+                              "PeakCpuPct":  13.05,
+                              "PeakMemMiB":  61.7,
+                              "LimitMiB":  384
+                          },
+                          {
+                              "Service":  "hot-stream",
+                              "PeakCpuPct":  276.79,
+                              "PeakMemMiB":  568.2,
+                              "LimitMiB":  768
+                          },
+                          {
+                              "Service":  "kafka",
+                              "PeakCpuPct":  267.22,
+                              "PeakMemMiB":  518.9,
+                              "LimitMiB":  768
+                          },
+                          {
+                              "Service":  "postgres",
+                              "PeakCpuPct":  39.49,
+                              "PeakMemMiB":  40,
+                              "LimitMiB":  512
+                          },
+                          {
+                              "Service":  "kafka-exporter",
+                              "PeakCpuPct":  2.44,
+                              "PeakMemMiB":  8.848,
+                              "LimitMiB":  128
+                          },
+                          {
+                              "Service":  "prometheus",
+                              "PeakCpuPct":  15.13,
+                              "PeakMemMiB":  32.84,
+                              "LimitMiB":  512
+                          },
+                          {
+                              "Service":  "spark-worker",
+                              "PeakCpuPct":  488.67,
+                              "PeakMemMiB":  863.6,
+                              "LimitMiB":  2048
+                          },
+                          {
+                              "Service":  "cadvisor",
+                              "PeakCpuPct":  14.38,
+                              "PeakMemMiB":  24.84,
+                              "LimitMiB":  256
+                          },
+                          {
+                              "Service":  "spark-master",
+                              "PeakCpuPct":  26.91,
+                              "PeakMemMiB":  230.7,
+                              "LimitMiB":  512
+                          }
+                      ],
+    "checks":  [
+                   {
+                       "Status":  "OK",
+                       "Check":  "service:postgres",
+                       "Detail":  "healthy"
+                   },
+                   {
+                       "Status":  "OK",
+                       "Check":  "service:kafka",
+                       "Detail":  "healthy"
+                   },
+                   {
+                       "Status":  "OK",
+                       "Check":  "service:spark-master",
+                       "Detail":  "healthy"
+                   },
+                   {
+                       "Status":  "OK",
+                       "Check":  "service:spark-worker",
+                       "Detail":  "healthy"
+                   },
+                   {
+                       "Status":  "OK",
+                       "Check":  "service:grafana",
+                       "Detail":  "healthy"
+                   },
+                   {
+                       "Status":  "OK",
+                       "Check":  "service:prometheus",
+                       "Detail":  "healthy"
+                   },
+                   {
+                       "Status":  "OK",
+                       "Check":  "service:kafka-exporter",
+                       "Detail":  "running"
+                   },
+                   {
+                       "Status":  "OK",
+                       "Check":  "service:cadvisor",
+                       "Detail":  "healthy"
+                   },
+                   {
+                       "Status":  "OK",
+                       "Check":  "hot-stream",
+                       "Detail":  "running"
+                   },
+                   {
+                       "Status":  "INFO",
+                       "Check":  "prometheus",
+                       "Detail":  "6 target(s) up, 1 down, 4 skipped (service not running in this test)"
+                   },
+                   {
+                       "Status":  "WARN",
+                       "Check":  "prometheus-targets",
+                       "Detail":  "1 target(s) of running services are down (jobs: spark-applications)"
+                   },
+                   {
+                       "Status":  "OK",
+                       "Check":  "hot-stream",
+                       "Detail":  "no restarts / OOM during the run"
+                   },
+                   {
+                       "Status":  "OK",
+                       "Check":  "kafka-offsets",
+                       "Detail":  "topic grew by 100000, equals records published"
+                   },
+                   {
+                       "Status":  "OK",
+                       "Check":  "captured-events",
+                       "Detail":  "99.8 % of published records are in Postgres"
+                   },
+                   {
+                       "Status":  "INFO",
+                       "Check":  "postgres-writes",
+                       "Detail":  "hot.traffic_minute_agg: 7095 inserts, 0 updates during this run"
+                   },
+                   {
+                       "Status":  "INFO",
+                       "Check":  "spark-batches",
+                       "Detail":  "6 micro-batch(es) with data, 100,000 input rows, avg trigger 9,871 ms, max 18,173 ms, peak 2,483.4 rows/s"
+                   },
+                   {
+                       "Status":  "WARN",
+                       "Check":  "spark-keeps-up",
+                       "Detail":  "slowest batch took 18,173 ms, longer than the 10 s trigger: the stream falls behind at this load"
+                   },
+                   {
+                       "Status":  "OK",
+                       "Check":  "grafana-datasource:PostgreSQL Hot Analytics",
+                       "Detail":  "grafana-postgresql-datasource healthy"
+                   },
+                   {
+                       "Status":  "OK",
+                       "Check":  "grafana-datasource:Prometheus",
+                       "Detail":  "prometheus healthy"
+                   }
+               ],
+    "samples":  [
+                    {
+                        "T":  0.08,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  1.81,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  3.75,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  5.49,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  7.24,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  9.32,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  11.01,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  13.13,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  15.25,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  17.25,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  19.11,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  20.87,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  22.76,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  24.57,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  26.46,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  28.34,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  30.43,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  32.53,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  34.75,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  36.71,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  38.57,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  40.43,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  42.27,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  44.17,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  46.08,
+                        "Rows":  0,
+                        "Events":  0
+                    },
+                    {
+                        "T":  48.12,
+                        "Rows":  975,
+                        "Events":  7744
+                    },
+                    {
+                        "T":  50.38,
+                        "Rows":  975,
+                        "Events":  7744
+                    },
+                    {
+                        "T":  52.19,
+                        "Rows":  975,
+                        "Events":  7744
+                    },
+                    {
+                        "T":  53.97,
+                        "Rows":  975,
+                        "Events":  7744
+                    },
+                    {
+                        "T":  55.68,
+                        "Rows":  975,
+                        "Events":  7744
+                    },
+                    {
+                        "T":  57.33,
+                        "Rows":  4736,
+                        "Events":  32964
+                    },
+                    {
+                        "T":  59.11,
+                        "Rows":  4736,
+                        "Events":  32964
+                    },
+                    {
+                        "T":  60.75,
+                        "Rows":  4736,
+                        "Events":  32964
+                    },
+                    {
+                        "T":  62.66,
+                        "Rows":  4736,
+                        "Events":  32964
+                    },
+                    {
+                        "T":  64.75,
+                        "Rows":  5073,
+                        "Events":  52394
+                    },
+                    {
+                        "T":  66.39,
+                        "Rows":  5073,
+                        "Events":  52394
+                    },
+                    {
+                        "T":  68.1,
+                        "Rows":  5073,
+                        "Events":  52394
+                    },
+                    {
+                        "T":  70.07,
+                        "Rows":  5073,
+                        "Events":  52394
+                    },
+                    {
+                        "T":  71.94,
+                        "Rows":  6171,
+                        "Events":  68808
+                    },
+                    {
+                        "T":  73.46,
+                        "Rows":  6171,
+                        "Events":  68808
+                    },
+                    {
+                        "T":  74.91,
+                        "Rows":  6171,
+                        "Events":  68808
+                    },
+                    {
+                        "T":  76.31,
+                        "Rows":  6171,
+                        "Events":  68808
+                    },
+                    {
+                        "T":  78.06,
+                        "Rows":  6171,
+                        "Events":  68808
+                    },
+                    {
+                        "T":  79.83,
+                        "Rows":  6171,
+                        "Events":  68808
+                    },
+                    {
+                        "T":  81.18,
+                        "Rows":  6171,
+                        "Events":  68808
+                    },
+                    {
+                        "T":  82.75,
+                        "Rows":  6768,
+                        "Events":  83285
+                    },
+                    {
+                        "T":  84.16,
+                        "Rows":  6768,
+                        "Events":  83285
+                    },
+                    {
+                        "T":  85.54,
+                        "Rows":  6768,
+                        "Events":  83285
+                    },
+                    {
+                        "T":  87.21,
+                        "Rows":  7095,
+                        "Events":  99751
+                    },
+                    {
+                        "T":  88.85,
+                        "Rows":  7095,
+                        "Events":  99751
+                    },
+                    {
+                        "T":  90.39,
+                        "Rows":  7095,
+                        "Events":  99751
+                    },
+                    {
+                        "T":  91.8,
+                        "Rows":  7095,
+                        "Events":  99751
+                    },
+                    {
+                        "T":  93.19,
+                        "Rows":  7095,
+                        "Events":  99751
+                    },
+                    {
+                        "T":  94.54,
+                        "Rows":  7095,
+                        "Events":  99751
+                    },
+                    {
+                        "T":  95.89,
+                        "Rows":  7095,
+                        "Events":  99751
+                    },
+                    {
+                        "T":  97.22,
+                        "Rows":  7095,
+                        "Events":  99751
+                    },
+                    {
+                        "T":  98.54,
+                        "Rows":  7095,
+                        "Events":  99751
+                    },
+                    {
+                        "T":  99.92,
+                        "Rows":  7095,
+                        "Events":  99751
+                    },
+                    {
+                        "T":  101.27,
+                        "Rows":  7095,
+                        "Events":  99751
+                    },
+                    {
+                        "T":  102.83,
+                        "Rows":  7095,
+                        "Events":  99751
+                    },
+                    {
+                        "T":  104.26,
+                        "Rows":  7095,
+                        "Events":  99751
+                    },
+                    {
+                        "T":  105.58,
+                        "Rows":  7095,
+                        "Events":  99751
+                    },
+                    {
+                        "T":  106.95,
+                        "Rows":  7095,
+                        "Events":  99751
+                    },
+                    {
+                        "T":  108.33,
+                        "Rows":  7095,
+                        "Events":  99751
+                    }
+                ]
+}
