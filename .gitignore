@@ -21,3 +21,5 @@ dist/
 /volumes/
 /data/
 *.csv
+.venv/
+.cold_ml_last_state.txt

@@ -78,7 +78,10 @@ def _validated_events(raw):
 
 
 def _refresh_aggregates(spark, fact_table, suffix):
-    fact = read_doris(spark, fact_table).persist(StorageLevel.MEMORY_AND_DISK)
+    fact = read_doris(spark, fact_table)
+    for dimension in TRAFFIC_DIMENSIONS:
+        fact = fact.withColumn(dimension, trim(col(dimension)))
+    fact = fact.persist(StorageLevel.MEMORY_AND_DISK)
     metrics = [
         sum_value("traffic_bytes").alias("traffic_bytes"),
         avg("latency_ms").alias("avg_rtt_ms"),
@@ -107,7 +110,7 @@ def main():
         "--processed-path",
         default=os.getenv("RUSTFS_PROCESSED_PATH", f"s3a://{bucket}/processed/lambda-v1/traffic"),
     )
-    parser.add_argument("--table-suffix", default="")
+    parser.add_argument("--table-suffix", default="", help="Write to pre-created Doris tables with this suffix.")
     args = parser.parse_args()
     if not re.fullmatch(r"[a-z0-9_]*", args.table_suffix):
         parser.error("--table-suffix may contain only lowercase letters, digits, and underscores")

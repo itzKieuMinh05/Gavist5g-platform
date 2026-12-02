@@ -420,7 +420,7 @@ services:
       RUSTFS_BUCKET: gavist5g
       RUSTFS_RAW_PATH: s3a://gavist5g/raw/traffic
       RUSTFS_PROCESSED_PATH: s3a://gavist5g/processed/lambda-v1/traffic
-      DORIS_JDBC_URL: jdbc:mysql://doris-fe:9030/gavist5g_warehouse?useSSL=false
+      DORIS_JDBC_URL: jdbc:mysql://doris-fe:9030/gavist5g_warehouse?useSSL=false&rewriteBatchedStatements=true
     command:
       - /bin/bash
       - -lc
@@ -600,9 +600,11 @@ services:
     depends_on:
       doris-init:
         condition: service_completed_successfully
-    environment:
-      MYSQL_PWD: ""
-    entrypoint: ["mysql"]
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - 'export MYSQL_PWD="$${MYSQL_PWD:-$$DORIS_PASSWORD}"; exec mysql "$$@"'
+      - mysql
     networks: [bigdata]
     <<: *local-credentials
 
@@ -654,6 +656,7 @@ services:
     volumes:
       - superset_home:/app/superset_home
       - ./infrastructure/superset/config:/etc/superset:ro
+      - ./dashboards/superset:/etc/superset-dashboards:ro
     networks: [bigdata]
     mem_limit: 768m
     <<: *local-credentials
@@ -675,6 +678,7 @@ services:
     volumes:
       - superset_home:/app/superset_home
       - ./infrastructure/superset/config:/etc/superset:ro
+      - ./dashboards/superset:/etc/superset-dashboards:ro
     command: [/bin/sh, -c, superset run -h 0.0.0.0 -p 8088 --with-threads]
     networks: [bigdata]
     mem_limit: 768m

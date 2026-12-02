@@ -12,7 +12,7 @@ def _jdbc_options():
         "user": os.environ["DORIS_USER"],
         "password": os.environ["DORIS_PASSWORD"],
         "driver": "com.mysql.cj.jdbc.Driver",
-        "batchsize": "1000",
+        "batchsize": "200",
         "numPartitions": "1",
     }
 

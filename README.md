@@ -51,10 +51,8 @@ Prometheus -> metrics Kafka / Spark / Doris / hạ tầng -> Grafana
 - Docker Desktop sử dụng Linux containers và WSL 2 trên Windows, hoặc Docker Engine trên Linux.
 - Docker Compose v2.
 - PowerShell trên Windows hoặc shell tương thích.
-- Khuyến nghị máy có 16 GB RAM, trong đó Docker được cấp khoảng 12–14 GB.
+- Khuyến nghị 16 GB RAM cho cấu hình chạy đồng thời pipeline, dashboard và monitoring, trong đó Docker được cấp khoảng 12–14 GB. Máy 8 GB có thể [chạy demo và nạp dữ liệu theo từng pha](#chạy-trên-máy-8-gb-ram).
 - Các file CSV mặc định nằm trong thư mục `data/` của project và được mount vào container tại `/data`.
-
-Stack mặc định khởi động cả dashboard và monitoring. Với máy 16 GB RAM, tránh chạy batch ETL cùng lúc với các workload ngốn nhiều bộ nhớ.
 
 ## Bắt đầu
 
@@ -81,6 +79,8 @@ notepad .env.credentials
 `.env.credentials` chứa user, mật khẩu và secret key. Thay giá trị mẫu bằng thông tin riêng; các biến bí danh cho cùng một thông tin xác thực phải giữ cùng giá trị. File này được Git bỏ qua. Không ghi credential thật trực tiếp vào `docker-compose.yml` hoặc commit file credential.
 
 ### 3. Build image và khởi động các dịch vụ nền để nạp dữ liệu
+
+Nếu dùng máy 8 GB RAM, chuyển sang [quy trình chạy từng pha](#chạy-trên-máy-8-gb-ram) sau khi cấu hình `.env.credentials`.
 
 ```powershell
 docker compose config --quiet
@@ -110,7 +110,84 @@ docker compose logs --tail=80 doris-fe doris-be doris-init
 powershell -ExecutionPolicy Bypass -File .\scripts\test_pipeline.ps1
 ```
 
-Script kiểm tra cấu hình Compose và chạy thử hai nhánh HOT/COLD với sáu bản ghi mẫu cùng các tài nguyên test riêng; script tự khởi động toàn bộ stack, bao gồm `cold-raw-stream`. Đây là luồng kiểm thử riêng, không chạy xen vào trình tự nạp CSV bên dưới. Nếu vừa chạy smoke test, hãy lưu ý stream có thể đang chạy sẵn; không cần khởi động lại nếu service còn hoạt động.
+Script khởi động các dịch vụ nền cần thiết và chạy hai nhánh HOT/COLD bằng các job Spark hữu hạn. Sáu bản ghi mẫu đi vào các bảng test có hậu tố riêng. Dùng quy trình nạp CSV bên dưới để chuẩn bị các bảng chính cho dashboard.
+
+## Chạy trên máy 8 GB RAM
+
+Mở Docker Desktop và chạy các lệnh PowerShell từ thư mục gốc project sau khi thiết lập `.env.credentials`. Chọn từng nhóm dịch vụ theo pha để dành RAM cho công việc đang làm.
+
+### Demo pipeline với sáu sự kiện
+
+Đặt dataset vào `data/` sao cho có file `data/Global/Video Streaming/YouTubeTampereAgg.csv`. Nếu trước đó đã bật toàn bộ stack, dừng dashboard, monitoring và các job stream liên tục trước khi demo.
+
+```powershell
+docker compose --profile tools stop superset grafana prometheus kafka-exporter node-exporter cadvisor kafka-ui hot-stream cold-raw-stream spark-worker
+docker compose --parallel 1 build spark-master doris-fe doris-be
+powershell -ExecutionPolicy Bypass -File .\scripts\test_pipeline.ps1
+```
+
+Kết quả mong đợi là `PASS: HOT=6, hourly=6, daily=6, service=6`. Dùng pha 1 bên dưới nếu cần dữ liệu trong các bảng Doris chính để làm giao diện hoặc chạy phân tích.
+
+### Pha 1. Nạp một lô tối đa 5.000 sự kiện vào Doris
+
+Luồng COLD đi từ CSV qua Kafka, rồi Spark ghi Parquet thô vào RustFS. Job Spark batch đọc Parquet để nạp bảng dữ kiện và làm mới các bảng tổng hợp trong Doris. Chạy lần lượt từng khối lệnh sau và chỉ chuyển bước khi lệnh trước hoàn tất thành công.
+
+**Nạp CSV vào Kafka và chờ Spark ghi raw Parquet.** Lệnh `--once` xử lý backlog có sẵn rồi tự thoát. Ví dụ dùng file YouTube của demo và checkpoint của luồng COLD chính.
+
+```powershell
+docker compose --profile tools stop superset grafana prometheus kafka-exporter node-exporter cadvisor kafka-ui hot-stream cold-raw-stream postgres spark-worker spark-master doris-be doris-fe
+docker compose --profile tools --parallel 1 build spark-master data-producer
+docker compose up -d --wait kafka rustfs
+docker compose run --rm -T kafka-init
+docker compose run --rm -T rustfs-init
+docker compose --profile tools run --rm -T --no-deps -e "DATASET_DIR=/data/Global/Video Streaming/YouTubeTampereAgg.csv" data-producer producer.py --limit 5000
+docker compose --profile jobs run --rm -T --no-deps cold-raw-test /opt/spark/bin/spark-submit --master 'local[1]' --driver-memory 512m /opt/spark-apps/cold/raw_stream.py --once --checkpoint /tmp/spark-checkpoints/cold-raw-v1
+```
+
+**Ghi vào Doris.** Sau khi job raw thoát thành công, dừng Kafka và chạy batch local. Batch cần Doris và RustFS.
+
+```powershell
+docker compose stop kafka
+docker compose --parallel 1 build doris-fe doris-be
+docker compose up -d --wait rustfs doris-fe doris-be
+docker compose run --rm -T doris-init
+docker compose --profile jobs run --rm -T --no-deps cold-batch /opt/spark/bin/spark-submit --master 'local[1]' --driver-memory 512m /opt/spark-apps/cold/batch_to_warehouse.py
+```
+
+Chờ dòng `Committed ... valid=..., quarantined=..., files=...`. Nếu job báo `No unprocessed raw files.`, các file hiện có đã được xử lý. Kiểm tra bảng chính trong Doris với cấu hình mặc định sau.
+
+```powershell
+docker compose --profile tools run --rm -T --no-deps doris-client --host=doris-fe --port=9030 --user=gavist5g --database=gavist5g_warehouse --execute "SELECT COUNT(*) AS event_count, MIN(event_time) AS first_event, MAX(event_time) AS last_event FROM traffic_event_fact"
+```
+
+Thay user và database nếu cấu hình cục bộ khác mặc định. `--limit 5000` giới hạn số bản ghi gửi trong lần chạy producer. Số hàng trong fact có thể khác 5.000 do dữ liệu có sẵn, bản ghi không hợp lệ hoặc sự kiện phát lại trùng `event_id`. Đây là lô khởi đầu để dựng dashboard và thử thuật toán. Khi cần thêm dữ liệu hoặc phân tích nhiều loại lưu lượng, chọn thêm file CSV và chạy lại pha 1.
+
+### Pha 2. Bật riêng Superset và làm phân tích AI
+
+Sau khi xác nhận có dữ liệu trong Doris, dừng các dịch vụ ingest và bật Superset.
+
+```powershell
+docker compose --profile tools stop hot-stream cold-raw-stream kafka kafka-ui spark-worker spark-master rustfs grafana prometheus kafka-exporter node-exporter cadvisor
+docker compose build superset-init
+docker compose up -d --wait superset
+docker compose ps superset doris-fe doris-be postgres
+```
+
+Compose hiện tự bật PostgreSQL, Doris và các service khởi tạo mà Superset phụ thuộc. Dữ liệu Doris và metadata Superset vẫn nằm trong named volumes khi dừng container. Giữ các volume đó để tiếp tục công việc ở lần sau.
+
+1. Mở [Superset](http://localhost:8085), đăng nhập bằng thông tin quản trị trong `.env.credentials` và chọn datasource **GAVIST 5G COLD Apache Doris**.
+2. Dùng `traffic_hourly`, `traffic_daily` và `service_summary` để dựng biểu đồ lịch sử. Dùng `traffic_event_fact` nếu cần truy vấn đến từng sự kiện.
+3. Chạy thuật toán trong Python hoặc notebook riêng. Từ Windows, kết nối Doris bằng giao thức MySQL qua `localhost:9030` và đọc các cột phù hợp từ `traffic_event_fact` hoặc bảng tổng hợp theo giờ. Ví dụ, dùng `event_time`, `traffic_bytes` và `latency_ms` để tìm các giờ có độ trễ bất thường.
+4. Để hiển thị kết quả AI, tạo bảng kết quả riêng trong Doris với quyền phù hợp, ghi kết quả từ Python, rồi đăng ký bảng đó làm dataset Superset. Ví dụ, lưu mốc thời gian, nhóm dịch vụ, điểm bất thường và phiên bản mô hình để vẽ cùng biểu đồ RTT.
+
+Nếu chuyển từ Superset sang xem riêng dashboard Grafana và số liệu Prometheus, dừng Superset và Doris để giảm tải. Prometheus chỉ có số liệu từ những dịch vụ và exporter đang chạy.
+
+```powershell
+docker compose stop superset doris-be doris-fe
+docker compose up -d grafana prometheus
+```
+
+Mở [Grafana](http://localhost:3000). Dashboard HOT đọc dữ liệu đã lưu trong PostgreSQL. Muốn HOT cập nhật trực tiếp, cần chạy thêm pipeline HOT.
 
 Nếu chỉ cần kiểm thử nhánh HOT (Kafka -> Spark -> PostgreSQL -> Grafana) mà không chạy COLD, dùng các script trong mục [Kiểm thử HOT path, giám sát và benchmark](#kiểm-thử-hot-path-giám-sát-và-benchmark).
 
