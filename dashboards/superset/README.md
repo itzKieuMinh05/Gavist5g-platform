@@ -9,7 +9,7 @@ Build realtime dashboards from the HOT minute aggregates and historical OLAP das
 
 ## Dashboard COLD & Hybrid AI (tự động cài sẵn khi khởi động Superset)
 
-File [`gavist5g_cold_ai_dashboard.zip`](./gavist5g_cold_ai_dashboard.zip) chứa trọn bộ Dashboard **GAVIST 5G · Lưu lượng mạng COLD & Kết quả AI** (8 biểu đồ + 6 dataset Apache Doris đã cấu hình sẵn cột tính `event_hour` và `cluster_label`, đã ẩn mật khẩu kết nối bằng `XXXXXXXXXX`).
+File [`gavist5g_cold_ai_dashboard.zip`](./gavist5g_cold_ai_dashboard.zip) chứa trọn bộ Dashboard **GAVIST 5G · Lưu lượng mạng COLD & Kết quả AI** (9 biểu đồ + 7 dataset Apache Doris phủ đủ cả 3 bảng tổng hợp COLD `service_summary`, `traffic_daily`, `traffic_hourly` và 4 bảng AI, cấu hình sẵn cột tính `day_label`, `event_hour`, `cluster_label`, đã ẩn mật khẩu kết nối bằng `XXXXXXXXXX`).
 
 Khi chạy `docker compose up -d`, service `superset-init` ([configure_databases.py](../../infrastructure/superset/config/configure_databases.py)) sẽ **tự động import** file zip này vào Superset nếu Dashboard chưa tồn tại và tự gắn đúng kết nối **GAVIST 5G COLD Apache Doris** theo `.env.credentials` của máy — các thành viên **không cần bấm Import tay hay nhập lại mật khẩu Doris**.
 
@@ -25,7 +25,7 @@ Khi chạy `docker compose up -d`, service `superset-init` ([configure_databases
   python .\scripts\run_cold_ml.py
   docker compose up -d --wait superset
   ```
-- Mở Superset tại `http://localhost:8085`, đăng nhập theo `.env.credentials`, chọn dashboard **GAVIST 5G · Lưu lượng mạng COLD & Kết quả AI** — toàn bộ 8 biểu đồ sẽ tự động hiển thị dữ liệu mới nhất (`run_id = 'latest'`).
+- Mở Superset tại `http://localhost:8085`, đăng nhập theo `.env.credentials`, chọn dashboard **GAVIST 5G · Lưu lượng mạng COLD & Kết quả AI** — toàn bộ 9 biểu đồ sẽ tự động hiển thị dữ liệu mới nhất (`run_id = 'latest'`).
 
 ### Import thủ công (dự phòng khi cần khôi phục hoặc ghi đè Dashboard)
 
@@ -33,18 +33,19 @@ Nếu đã từng chỉnh/xóa Dashboard và muốn nạp lại bản chuẩn:
 1. Vào **Dashboards** → bấm nút **Import** (góc phải trên) → chọn `dashboards/superset/gavist5g_cold_ai_dashboard.zip`.
 2. Nếu Superset hỏi mật khẩu cho **GAVIST 5G COLD Apache Doris**, nhập đúng `DORIS_PASSWORD` trong `.env.credentials`.
 
-### Danh sách 8 biểu đồ trong Dashboard
+### Danh sách 9 biểu đồ trong Dashboard
 
 | Phần | Biểu đồ | Bảng Doris | Thiết lập chính |
 | --- | --- | --- | --- |
 | **COLD & QoS** | `1. Tổng lưu lượng theo dịch vụ (Bytes)` | `service_summary` | Horizontal Bar: `service_type` vs `SUM(traffic_bytes)`, chia màu `service_category` |
 | **COLD & QoS** | `2. Độ trễ trung bình & độ trễ đỉnh theo dịch vụ (RTT ms)` | `service_summary` | Horizontal Grouped Bar: `service_type` vs Weighted `AVG RTT (ms)` & `MAX(peak_rtt_ms)` |
-| **COLD & QoS** | `3. Biến động lưu lượng theo giờ` | `traffic_hourly` | Line Chart: cột tính `event_hour` vs `SUM(traffic_bytes)`, chia màu `service_category` |
-| **Hybrid AI** | `4. So sánh hiệu năng mô hình AI` | `ai_model_metrics` | Horizontal Grouped Bar (`run_id = 'latest'`): `model` vs `Accuracy`, `Macro F1`, `Fit Time (s)` |
-| **Hybrid AI** | `5. Phân bố cụm HDBSCAN & phát hiện ngoại lai (-1)` | `ai_cluster_summary` | Horizontal Stacked Bar (`run_id = 'latest'`): `cluster_label` × `label_name` vs `SUM(window_count)` |
-| **Hybrid AI** | `6a. Ma trận nhầm lẫn theo mô hình` | `ai_confusion_matrix` | Table (`run_id = 'latest'`): `model`, `actual_label`, `predicted_label`, `window_count` |
-| **Hybrid AI** | `6b. Đặc trưng băng thông & Burst Ratio từng cụm HDBSCAN` | `ai_cluster_summary` | Table (`run_id = 'latest'`): `cluster_label`, `label_name`, `window_count`, `avg_window_mbps`, `avg_burst_ratio` |
-| **Hybrid AI** | `6c. Chi tiết dự đoán phân loại trên cửa sổ 30 giây` | `ai_predictions` | Table (`run_id = 'latest'`, có tìm kiếm & phân trang): `model`, `session_id`, `window_start`, `actual_label`, `predicted_label`, `mean_mbps`, `max_mbps`, `burst_ratio` |
+| **COLD & QoS** | `3. Xu hướng lưu lượng theo ngày (traffic_daily)` | `traffic_daily` | Stacked Bar: cột tính `day_label` (`YYYY-MM-DD`) vs `SUM(traffic_bytes)`, chia màu `service_category` |
+| **COLD & QoS** | `4. Biến động lưu lượng theo giờ (traffic_hourly)` | `traffic_hourly` | Line Chart: cột tính `event_hour` vs `SUM(traffic_bytes)`, chia màu `service_category` |
+| **Hybrid AI** | `5. So sánh hiệu năng mô hình AI` | `ai_model_metrics` | Horizontal Grouped Bar (`run_id = 'latest'`): `model` vs `Accuracy`, `Macro F1`, `Fit Time (s)` |
+| **Hybrid AI** | `6. Phân bố cụm HDBSCAN & phát hiện ngoại lai (-1)` | `ai_cluster_summary` | Horizontal Stacked Bar (`run_id = 'latest'`): `cluster_label` × `label_name` vs `SUM(window_count)` |
+| **Hybrid AI** | `7a. Ma trận nhầm lẫn theo mô hình` | `ai_confusion_matrix` | Table (`run_id = 'latest'`): `model`, `actual_label`, `predicted_label`, `window_count` |
+| **Hybrid AI** | `7b. Đặc trưng băng thông & Burst Ratio từng cụm HDBSCAN` | `ai_cluster_summary` | Table (`run_id = 'latest'`): `cluster_label`, `label_name`, `window_count`, `avg_window_mbps`, `avg_burst_ratio` |
+| **Hybrid AI** | `7c. Chi tiết dự đoán phân loại trên cửa sổ 30 giây` | `ai_predictions` | Table (`run_id = 'latest'`, có tìm kiếm & phân trang): `model`, `session_id`, `window_start`, `actual_label`, `predicted_label`, `mean_mbps`, `max_mbps`, `burst_ratio` |
 
 ---
 
