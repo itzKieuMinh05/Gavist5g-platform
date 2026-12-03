@@ -1,0 +1,647 @@
+{
+  "timestamp": "2026-12-03T08:10:08",
+  "scope": "COLD serving & AI benchmark (Apache Doris OLAP + Hybrid HDBSCAN/RF + Superset 9-chart dashboard)",
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.5",
+    "host_cpu_count": 8,
+    "docker_cpus": 8,
+    "docker_mem_gib": 3.83,
+    "containers": [
+      {
+        "name": "gavist5g-superset",
+        "cpu_perc": "0.03%",
+        "mem_usage": "247.2MiB / 768MiB",
+        "mem_perc": "32.19%"
+      },
+      {
+        "name": "gavist5g-postgres",
+        "cpu_perc": "0.00%",
+        "mem_usage": "34.44MiB / 512MiB",
+        "mem_perc": "6.73%"
+      },
+      {
+        "name": "gavist5g-doris-be",
+        "cpu_perc": "36.90%",
+        "mem_usage": "1.014GiB / 3GiB",
+        "mem_perc": "33.80%"
+      },
+      {
+        "name": "gavist5g-doris-fe",
+        "cpu_perc": "89.18%",
+        "mem_usage": "1.285GiB / 2GiB",
+        "mem_perc": "64.27%"
+      }
+    ]
+  },
+  "dataset_profile": {
+    "fact_events": 228101,
+    "fact_traffic_bytes": 46458451946.0,
+    "fact_traffic_gb": 46.458,
+    "first_event_time": "2024-05-10 10:57:45",
+    "last_event_time": "2024-09-18 20:40:48",
+    "by_category": [
+      {
+        "service_category": "Video Streaming",
+        "events": 114774,
+        "event_share_pct": 50.32,
+        "traffic_gb": 45.544,
+        "bytes_share_pct": 98.03,
+        "avg_rtt_ms": 39.32,
+        "peak_rtt_ms": 315.0
+      },
+      {
+        "service_category": "Online Gaming",
+        "events": 113327,
+        "event_share_pct": 49.68,
+        "traffic_gb": 0.915,
+        "bytes_share_pct": 1.97,
+        "avg_rtt_ms": 96.52,
+        "peak_rtt_ms": 150.0
+      }
+    ],
+    "by_service": [
+      {
+        "service_type": "YouTube",
+        "service_category": "Video Streaming",
+        "events": 40073,
+        "traffic_mb": 33077.91,
+        "weighted_avg_rtt_ms": 34.92,
+        "peak_rtt_ms": 184.0
+      },
+      {
+        "service_type": "PrimeVideo",
+        "service_category": "Video Streaming",
+        "events": 66485,
+        "traffic_mb": 6327.22,
+        "weighted_avg_rtt_ms": 42.93,
+        "peak_rtt_ms": 315.0
+      },
+      {
+        "service_type": "Netflix",
+        "service_category": "Video Streaming",
+        "events": 8216,
+        "traffic_mb": 6138.78,
+        "weighted_avg_rtt_ms": 31.54,
+        "peak_rtt_ms": 51.0
+      },
+      {
+        "service_type": "LOL",
+        "service_category": "Online Gaming",
+        "events": 82947,
+        "traffic_mb": 592.5,
+        "weighted_avg_rtt_ms": 96.28,
+        "peak_rtt_ms": 133.0
+      },
+      {
+        "service_type": "VAL",
+        "service_category": "Online Gaming",
+        "events": 9413,
+        "traffic_mb": 199.24,
+        "weighted_avg_rtt_ms": 82.39,
+        "peak_rtt_ms": 150.0
+      },
+      {
+        "service_type": "TFT",
+        "service_category": "Online Gaming",
+        "events": 20967,
+        "traffic_mb": 122.8,
+        "weighted_avg_rtt_ms": 103.82,
+        "peak_rtt_ms": 135.0
+      }
+    ]
+  },
+  "reconciliation": {
+    "all_reconciled": true,
+    "fact_events": 228101,
+    "fact_traffic_bytes": 46458451946.0,
+    "aggregate_tables": {
+      "service_summary": {
+        "table_rows": 9,
+        "sum_event_count": 228101,
+        "sum_traffic_bytes": 46458451946.0,
+        "event_count_delta": 0,
+        "traffic_bytes_delta": 0.0,
+        "padded_rows": 0,
+        "reconciled": true
+      },
+      "traffic_daily": {
+        "table_rows": 556,
+        "sum_event_count": 228101,
+        "sum_traffic_bytes": 46458451946.0,
+        "event_count_delta": 0,
+        "traffic_bytes_delta": 0.0,
+        "padded_rows": 0,
+        "reconciled": true
+      },
+      "traffic_hourly": {
+        "table_rows": 1298,
+        "sum_event_count": 228101,
+        "sum_traffic_bytes": 46458451946.0,
+        "event_count_delta": 0,
+        "traffic_bytes_delta": 0.0,
+        "padded_rows": 0,
+        "reconciled": true
+      }
+    }
+  },
+  "doris_olap": {
+    "queries": {
+      "service_summary_from_fact": {
+        "kind": "fact_scan",
+        "result_rows": 6,
+        "runs": 10,
+        "mean_ms": 123.66,
+        "p50_ms": 126.5,
+        "p95_ms": 147.62,
+        "min_ms": 94.91,
+        "max_ms": 148.53
+      },
+      "service_summary_from_agg": {
+        "kind": "pre_aggregated",
+        "result_rows": 6,
+        "runs": 10,
+        "mean_ms": 103.66,
+        "p50_ms": 86.68,
+        "p95_ms": 172.42,
+        "min_ms": 72.06,
+        "max_ms": 178.6
+      },
+      "daily_trend_from_fact": {
+        "kind": "fact_scan",
+        "result_rows": 32,
+        "runs": 10,
+        "mean_ms": 113.82,
+        "p50_ms": 104.41,
+        "p95_ms": 154.47,
+        "min_ms": 91.29,
+        "max_ms": 156.8
+      },
+      "daily_trend_from_agg": {
+        "kind": "pre_aggregated",
+        "result_rows": 32,
+        "runs": 10,
+        "mean_ms": 108.82,
+        "p50_ms": 102.2,
+        "p95_ms": 147.11,
+        "min_ms": 89.37,
+        "max_ms": 151.33
+      },
+      "hourly_trend_from_fact": {
+        "kind": "fact_scan",
+        "result_rows": 105,
+        "runs": 10,
+        "mean_ms": 109.9,
+        "p50_ms": 99.4,
+        "p95_ms": 152.33,
+        "min_ms": 87.91,
+        "max_ms": 162.45
+      },
+      "hourly_trend_from_agg": {
+        "kind": "pre_aggregated",
+        "result_rows": 105,
+        "runs": 10,
+        "mean_ms": 80.54,
+        "p50_ms": 78.25,
+        "p95_ms": 97.39,
+        "min_ms": 68.09,
+        "max_ms": 98.37
+      },
+      "ai_latest_metrics_read": {
+        "kind": "ai_serving",
+        "result_rows": 2,
+        "runs": 10,
+        "mean_ms": 55.12,
+        "p50_ms": 49.65,
+        "p95_ms": 83.99,
+        "min_ms": 39.92,
+        "max_ms": 102.17
+      },
+      "ai_latest_cluster_summary_read": {
+        "kind": "ai_serving",
+        "result_rows": 6,
+        "runs": 10,
+        "mean_ms": 41.74,
+        "p50_ms": 40.03,
+        "p95_ms": 50.44,
+        "min_ms": 37.42,
+        "max_ms": 52.84
+      },
+      "ai_latest_predictions_page_read": {
+        "kind": "ai_serving",
+        "result_rows": 1000,
+        "runs": 10,
+        "mean_ms": 134.41,
+        "p50_ms": 132.24,
+        "p95_ms": 168.4,
+        "min_ms": 106.06,
+        "max_ms": 179.31
+      }
+    },
+    "olap_speedup": {
+      "service_summary": {
+        "fact_p50_ms": 126.5,
+        "agg_p50_ms": 86.68,
+        "speedup_x": 1.46
+      },
+      "traffic_daily": {
+        "fact_p50_ms": 104.41,
+        "agg_p50_ms": 102.2,
+        "speedup_x": 1.02
+      },
+      "traffic_hourly": {
+        "fact_p50_ms": 99.4,
+        "agg_p50_ms": 78.25,
+        "speedup_x": 1.27
+      }
+    }
+  },
+  "ml_benchmark": {
+    "total_windows_30s": 5081,
+    "train_windows": 3967,
+    "test_windows": 1114,
+    "total_sessions": 53,
+    "test_sessions": 11,
+    "class_balance": {
+      "Gaming": {
+        "windows": 3604,
+        "share_pct": 70.93
+      },
+      "Streaming": {
+        "windows": 1477,
+        "share_pct": 29.07
+      }
+    },
+    "window_extraction_from_doris": {
+      "runs": 3,
+      "mean_ms": 9300.43,
+      "p50_ms": 9273.06,
+      "p95_ms": 10045.43,
+      "min_ms": 8496.97,
+      "max_ms": 10131.25
+    },
+    "approved_hdbscan_rule_clusters": {
+      "2": {
+        "kind": "majority_label",
+        "labels": [
+          "Gaming"
+        ]
+      }
+    },
+    "hdbscan_outliers_all_windows": {
+      "count": 1114,
+      "share_pct": 21.92
+    },
+    "hybrid_routing_test": {
+      "random_forest": {
+        "windows": 482,
+        "share_pct": 43.27
+      },
+      "rf_from_outlier": {
+        "windows": 319,
+        "share_pct": 28.64
+      },
+      "majority_label": {
+        "windows": 313,
+        "share_pct": 28.1
+      }
+    },
+    "hybrid_routing_all": {
+      "majority_label": {
+        "windows": 2462,
+        "share_pct": 48.46
+      },
+      "random_forest": {
+        "windows": 1505,
+        "share_pct": 29.62
+      },
+      "rf_from_outlier": {
+        "windows": 1107,
+        "share_pct": 21.79
+      },
+      "unknown_outlier": {
+        "windows": 7,
+        "share_pct": 0.14
+      }
+    },
+    "models": {
+      "random_forest": {
+        "accuracy": 0.999102,
+        "macro_f1": 0.999087,
+        "per_class": {
+          "Gaming": {
+            "precision": 0.99841,
+            "recall": 1.0,
+            "f1": 0.999204,
+            "support": 628
+          },
+          "Streaming": {
+            "precision": 1.0,
+            "recall": 0.997942,
+            "f1": 0.99897,
+            "support": 486
+          }
+        },
+        "confusion_matrix": {
+          "Gaming_as_Gaming": 628,
+          "Gaming_as_Streaming": 0,
+          "Streaming_as_Gaming": 1,
+          "Streaming_as_Streaming": 485
+        },
+        "fit_latency": {
+          "runs": 5,
+          "mean_ms": 401.74,
+          "p50_ms": 388.05,
+          "p95_ms": 484.57,
+          "min_ms": 294.56,
+          "max_ms": 485.64
+        },
+        "predict_test_latency": {
+          "runs": 5,
+          "mean_ms": 16.59,
+          "p50_ms": 16.31,
+          "p95_ms": 18.91,
+          "min_ms": 14.8,
+          "max_ms": 19.38
+        },
+        "predict_all_latency": {
+          "runs": 5,
+          "mean_ms": 22.16,
+          "p50_ms": 20.67,
+          "p95_ms": 27.56,
+          "min_ms": 18.79,
+          "max_ms": 28.6
+        },
+        "inference_throughput_windows_per_sec": 245815.2
+      },
+      "hybrid_hdbscan_rf": {
+        "accuracy": 0.999102,
+        "macro_f1": 0.999087,
+        "per_class": {
+          "Gaming": {
+            "precision": 0.99841,
+            "recall": 1.0,
+            "f1": 0.999204,
+            "support": 628
+          },
+          "Streaming": {
+            "precision": 1.0,
+            "recall": 0.997942,
+            "f1": 0.99897,
+            "support": 486
+          }
+        },
+        "confusion_matrix": {
+          "Gaming_as_Gaming": 628,
+          "Gaming_as_Streaming": 0,
+          "Streaming_as_Gaming": 1,
+          "Streaming_as_Streaming": 485
+        },
+        "fit_latency": {
+          "runs": 5,
+          "mean_ms": 913.42,
+          "p50_ms": 862.91,
+          "p95_ms": 1084.97,
+          "min_ms": 814.3,
+          "max_ms": 1117.22
+        },
+        "predict_test_latency": {
+          "runs": 5,
+          "mean_ms": 150.54,
+          "p50_ms": 144.31,
+          "p95_ms": 199.81,
+          "min_ms": 119.52,
+          "max_ms": 211.95
+        },
+        "predict_all_latency": {
+          "runs": 5,
+          "mean_ms": 685.08,
+          "p50_ms": 667.74,
+          "p95_ms": 787.73,
+          "min_ms": 604.18,
+          "max_ms": 800.1
+        },
+        "inference_throughput_windows_per_sec": 7609.2
+      }
+    }
+  },
+  "superset_benchmark": {
+    "dashboard_id": 1,
+    "dashboard_title": "GAVIST 5G · Lưu lượng mạng COLD & Kết quả AI",
+    "chart_count": 9,
+    "all_succeeded": true,
+    "sum_uncached_p50_ms": 2864.41,
+    "max_uncached_p50_ms": 586.16,
+    "sum_cached_p50_ms": 2821.19,
+    "max_cached_p50_ms": 758.75,
+    "charts": [
+      {
+        "chart_id": 12,
+        "slice_name": "1. Tổng lưu lượng theo dịch vụ (Bytes)",
+        "viz_type": "echarts_timeseries_bar",
+        "status": "success",
+        "rows": 6,
+        "uncached": {
+          "runs": 3,
+          "mean_ms": 511.71,
+          "p50_ms": 310.97,
+          "p95_ms": 912.35,
+          "min_ms": 245.0,
+          "max_ms": 979.17
+        },
+        "cached": {
+          "runs": 3,
+          "mean_ms": 271.74,
+          "p50_ms": 246.93,
+          "p95_ms": 325.52,
+          "min_ms": 234.05,
+          "max_ms": 334.25
+        }
+      },
+      {
+        "chart_id": 13,
+        "slice_name": "2. Độ trễ trung bình & độ trễ đỉnh theo dịch vụ (RTT ms)",
+        "viz_type": "echarts_timeseries_bar",
+        "status": "success",
+        "rows": 6,
+        "uncached": {
+          "runs": 3,
+          "mean_ms": 267.66,
+          "p50_ms": 250.34,
+          "p95_ms": 299.57,
+          "min_ms": 247.61,
+          "max_ms": 305.04
+        },
+        "cached": {
+          "runs": 3,
+          "mean_ms": 266.39,
+          "p50_ms": 235.04,
+          "p95_ms": 328.57,
+          "min_ms": 225.16,
+          "max_ms": 338.96
+        }
+      },
+      {
+        "chart_id": 20,
+        "slice_name": "3. Xu hướng lưu lượng theo ngày (traffic_daily)",
+        "viz_type": "echarts_timeseries_bar",
+        "status": "success",
+        "rows": 32,
+        "uncached": {
+          "runs": 3,
+          "mean_ms": 293.17,
+          "p50_ms": 278.38,
+          "p95_ms": 360.21,
+          "min_ms": 231.83,
+          "max_ms": 369.3
+        },
+        "cached": {
+          "runs": 3,
+          "mean_ms": 246.52,
+          "p50_ms": 214.41,
+          "p95_ms": 319.47,
+          "min_ms": 193.99,
+          "max_ms": 331.14
+        }
+      },
+      {
+        "chart_id": 14,
+        "slice_name": "4. Biến động lưu lượng theo giờ (traffic_hourly)",
+        "viz_type": "echarts_timeseries_line",
+        "status": "success",
+        "rows": 105,
+        "uncached": {
+          "runs": 3,
+          "mean_ms": 279.62,
+          "p50_ms": 242.6,
+          "p95_ms": 379.5,
+          "min_ms": 201.55,
+          "max_ms": 394.72
+        },
+        "cached": {
+          "runs": 3,
+          "mean_ms": 268.38,
+          "p50_ms": 258.39,
+          "p95_ms": 307.11,
+          "min_ms": 234.24,
+          "max_ms": 312.53
+        }
+      },
+      {
+        "chart_id": 15,
+        "slice_name": "5. So sánh hiệu năng mô hình AI (Hybrid HDBSCAN+RF vs Random Forest)",
+        "viz_type": "echarts_timeseries_bar",
+        "status": "success",
+        "rows": 2,
+        "uncached": {
+          "runs": 3,
+          "mean_ms": 288.71,
+          "p50_ms": 269.13,
+          "p95_ms": 344.2,
+          "min_ms": 244.45,
+          "max_ms": 352.55
+        },
+        "cached": {
+          "runs": 3,
+          "mean_ms": 275.54,
+          "p50_ms": 292.94,
+          "p95_ms": 311.86,
+          "min_ms": 219.72,
+          "max_ms": 313.96
+        }
+      },
+      {
+        "chart_id": 16,
+        "slice_name": "6. Phân bố cụm HDBSCAN & phát hiện ngoại lai (-1)",
+        "viz_type": "echarts_timeseries_bar",
+        "status": "success",
+        "rows": 6,
+        "uncached": {
+          "runs": 3,
+          "mean_ms": 280.19,
+          "p50_ms": 316.41,
+          "p95_ms": 322.4,
+          "min_ms": 201.08,
+          "max_ms": 323.07
+        },
+        "cached": {
+          "runs": 3,
+          "mean_ms": 238.45,
+          "p50_ms": 234.31,
+          "p95_ms": 259.32,
+          "min_ms": 218.93,
+          "max_ms": 262.1
+        }
+      },
+      {
+        "chart_id": 17,
+        "slice_name": "7a. Ma trận nhầm lẫn theo mô hình (Confusion Matrix)",
+        "viz_type": "table",
+        "status": "success",
+        "rows": 8,
+        "uncached": {
+          "runs": 3,
+          "mean_ms": 290.79,
+          "p50_ms": 311.2,
+          "p95_ms": 321.25,
+          "min_ms": 238.79,
+          "max_ms": 322.37
+        },
+        "cached": {
+          "runs": 3,
+          "mean_ms": 275.21,
+          "p50_ms": 308.32,
+          "p95_ms": 314.94,
+          "min_ms": 201.62,
+          "max_ms": 315.68
+        }
+      },
+      {
+        "chart_id": 18,
+        "slice_name": "7b. Đặc trưng băng thông & Burst Ratio từng cụm HDBSCAN",
+        "viz_type": "table",
+        "status": "success",
+        "rows": 6,
+        "uncached": {
+          "runs": 3,
+          "mean_ms": 293.82,
+          "p50_ms": 299.22,
+          "p95_ms": 333.07,
+          "min_ms": 245.42,
+          "max_ms": 336.83
+        },
+        "cached": {
+          "runs": 3,
+          "mean_ms": 279.28,
+          "p50_ms": 272.1,
+          "p95_ms": 314.02,
+          "min_ms": 247.06,
+          "max_ms": 318.68
+        }
+      },
+      {
+        "chart_id": 19,
+        "slice_name": "7c. Chi tiết dự đoán phân loại trên cửa sổ 30 giây",
+        "viz_type": "table",
+        "status": "success",
+        "rows": 1000,
+        "uncached": {
+          "runs": 3,
+          "mean_ms": 598.18,
+          "p50_ms": 586.16,
+          "p95_ms": 734.69,
+          "min_ms": 457.2,
+          "max_ms": 751.19
+        },
+        "cached": {
+          "runs": 3,
+          "mean_ms": 790.41,
+          "p50_ms": 758.75,
+          "p95_ms": 845.78,
+          "min_ms": 757.01,
+          "max_ms": 855.45
+        }
+      }
+    ]
+  }
+}
