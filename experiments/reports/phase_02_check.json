@@ -1,0 +1,34 @@
+{
+  "phase": 2,
+  "verified_utc": "2026-12-20T12:11:31+00:00",
+  "status": "PASS",
+  "checks": {
+    "no_trajectory_pairs": true,
+    "safe_splits": true,
+    "coverage": true,
+    "controls": true,
+    "negative_control": true
+  },
+  "blockers": [],
+  "can_continue": true,
+  "outputs": {
+    "reports/leakage_audit.md": "e9797c0c1443af8823defa09c77f0a25cf0cfe7eeb74f5577a9f73c039e8162e",
+    "reports/evaluation_protocol.md": "707f2aa07635119fdc742dd7af7a0fbd15ebf72622ff5f82f948dae0504df9af",
+    "configs/split_lock.json": "015af911bc3496c8fb5e5697466139d10cc60070e08d029a023c3bce63f30962",
+    "data/seconds_development.parquet": "d294db61595ca405ade4d11a3f175ed4b56d4d3ef5f9511ded37b51591268652",
+    "data/seconds_test.parquet": "0ac9d7c38811f67e97ff6fcf17f9348be4c280db80d19c7396c1df4334d1a24c",
+    "results/split_manifest.csv": "81f496360e050d92ef1625e5802561ca7174c0eeafdcd2a881f502e0cbdf7172",
+    "results/split_class_coverage.csv": "35a682401cdc48a6774d896cfff364db9f1ef497d3afbe0064221a399588abc3",
+    "results/inner_folds.csv": "992b9b4e37b565359ac3cf5d2057a87a292b6389bfae45c0180d5a9d46834b0d",
+    "results/group_edges.csv": "43fd83ea2358387bafa573466b81b5193f8e97a2d29cc1e62c2cb75488c75a2a",
+    "results/capture_overlap.csv": "c7773a8950f346463561af2788a003e4b749e5b2321145aeeff1f0ee30ff7c85",
+    "results/window_duplicate_checks.csv": "7315a6473ba14408cca3eb03409f9f6323fc9700e5c6e64c531e3e80096d1496",
+    "results/leakage_checks.csv": "ccbbc69efb9e3613178454095dc397f5ce144fea0eca1314a43a12e417146813",
+    "results/leakage_controls.csv": "d5b9dcaa34d29305c95e2de2aafb4b768289ef540d8dbee682347d20af41a17e",
+    "results/leakage_control_folds.csv": "ea692375678b065a88dc8d32b5d7ca55feedce613760db6987d5f036e784abba",
+    "results/shortcut_probes.csv": "0c0fc4da407bb8c1b42437ec2e772c685739c5b9ab1a75638796d70ab61e298f",
+    "results/domain_baseline.csv": "952b370d06b30e780443a6e19962d6f8d5b697263dd3c9d7137ead7b6edfbe58",
+    "results/session_shuffle.csv": "fefed164e2b89b8184e429e9398bda2d139c8252fb8ddc309c4744e4f458b339",
+    "results/legacy_group_sensitivity.csv": "fab02ec29b84d8a5fabb6d3e1cebf335801006a154f17809870a4fe68ee1c81e"
+  }
+}

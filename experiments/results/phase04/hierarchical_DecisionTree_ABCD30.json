@@ -1,0 +1,469 @@
+{
+  "id": "hierarchical_DecisionTree_ABCD30",
+  "task": "hierarchical",
+  "name": "DecisionTree",
+  "bundle": "ABCD",
+  "width_s": 30,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio",
+    "median_mbps",
+    "min_mbps",
+    "p10_mbps",
+    "p25_mbps",
+    "p75_mbps",
+    "p90_mbps",
+    "iqr_mbps",
+    "cv_mbps",
+    "observed_zero_ratio",
+    "rtt_mean_ms",
+    "rtt_median_ms",
+    "rtt_std_ms",
+    "rtt_min_ms",
+    "rtt_max_ms",
+    "rtt_p95_ms",
+    "rtt_valid_seconds",
+    "mean_abs_delta_mbps",
+    "std_delta_mbps",
+    "p95_abs_delta_mbps",
+    "burst_fraction",
+    "active_fraction",
+    "adjacent_fraction",
+    "max_gap_seconds",
+    "max_active_run_seconds",
+    "switch_fraction",
+    "rtt_mean_abs_delta_ms"
+  ],
+  "fitted_n": 9416,
+  "groups": 76,
+  "fit_full_dev_s": 0.22191869999960545,
+  "serialized_bytes": 5531,
+  "artifact": "models/phase04/hierarchical_DecisionTree_ABCD30.joblib",
+  "sha256": "bcf6f95277b2f7721998d99fa9309c7e8d508a57b63fce1d16d1b7530716398f",
+  "oof": "evaluation/phase04/hierarchical_DecisionTree_ABCD30.parquet",
+  "oof_sha256": "c61d0c84bc791fdeed014c6a64a7c76f6ecd63148b445519080383fe546076b2",
+  "pooled": {
+    "accuracy": 0.8792480883602379,
+    "macro_f1": 0.8240269743328197
+  },
+  "config": {
+    "task": "hierarchical",
+    "name": "DecisionTree",
+    "params": {
+      "max_depth": 5,
+      "min_samples_leaf": 12,
+      "class_weight": "balanced"
+    },
+    "steps": {}
+  },
+  "outer": [
+    {
+      "task": "hierarchical",
+      "model": "DecisionTree",
+      "fold": 0,
+      "train_windows": 6938,
+      "val_windows": 2478,
+      "train_groups": 58,
+      "val_groups": 18,
+      "fit_s": 0.16213749999997162,
+      "predict_ms": 2.8162000003248977,
+      "us_per_window": 1.1364810332223154,
+      "train_accuracy": 0.9681464398962237,
+      "train_macro_f1": 0.9539951732710946,
+      "val_accuracy": 0.8151735270379338,
+      "val_macro_f1": 0.7177098623016367,
+      "gap": 0.23628531096945793,
+      "config": {
+        "task": "hierarchical",
+        "name": "DecisionTree",
+        "params": {
+          "max_depth": 5,
+          "min_samples_leaf": 12,
+          "class_weight": "balanced"
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "DecisionTree",
+      "fold": 1,
+      "train_windows": 7131,
+      "val_windows": 2285,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.1673399999999674,
+      "predict_ms": 3.012399999988702,
+      "us_per_window": 1.3183369803014013,
+      "train_accuracy": 0.9618566820922732,
+      "train_macro_f1": 0.9390163193842833,
+      "val_accuracy": 0.9032822757111597,
+      "val_macro_f1": 0.8808880659590759,
+      "gap": 0.05812825342520744,
+      "config": {
+        "task": "hierarchical",
+        "name": "DecisionTree",
+        "params": {
+          "max_depth": 5,
+          "min_samples_leaf": 12,
+          "class_weight": "balanced"
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "DecisionTree",
+      "fold": 2,
+      "train_windows": 7517,
+      "val_windows": 1899,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.18983819999994012,
+      "predict_ms": 2.644999999574793,
+      "us_per_window": 1.392838335742387,
+      "train_accuracy": 0.9823067713183451,
+      "train_macro_f1": 0.9643467892967321,
+      "val_accuracy": 0.8725645076355977,
+      "val_macro_f1": 0.8594741399349359,
+      "gap": 0.10487264936179619,
+      "config": {
+        "task": "hierarchical",
+        "name": "DecisionTree",
+        "params": {
+          "max_depth": 10,
+          "min_samples_leaf": 5,
+          "class_weight": "balanced"
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "DecisionTree",
+      "fold": 3,
+      "train_windows": 6662,
+      "val_windows": 2754,
+      "train_groups": 56,
+      "val_groups": 20,
+      "fit_s": 0.14929060000031313,
+      "predict_ms": 3.5597000000962,
+      "us_per_window": 1.292556281806899,
+      "train_accuracy": 0.9572200540378265,
+      "train_macro_f1": 0.9247193954998912,
+      "val_accuracy": 0.9215686274509803,
+      "val_macro_f1": 0.8610528739257391,
+      "gap": 0.06366652157415209,
+      "config": {
+        "task": "hierarchical",
+        "name": "DecisionTree",
+        "params": {
+          "max_depth": 5,
+          "min_samples_leaf": 12,
+          "class_weight": "balanced"
+        },
+        "steps": {}
+      }
+    }
+  ],
+  "inner": [
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.7140395823249159,
+      "rounds": {},
+      "fit_and_predict_s": 0.12062319999995452,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.6978069402359504,
+      "rounds": {},
+      "fit_and_predict_s": 0.14610679999987042,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.792454970120323,
+      "rounds": {},
+      "fit_and_predict_s": 0.09313070000007428,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.7766742859980225,
+      "rounds": {},
+      "fit_and_predict_s": 0.11462350000010701,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.9148642553308873,
+      "rounds": {},
+      "fit_and_predict_s": 0.10571729999992385,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.8854506487336019,
+      "rounds": {},
+      "fit_and_predict_s": 0.11740860000008979,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.7444248340848957,
+      "rounds": {},
+      "fit_and_predict_s": 0.11825820000012754,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.771860309027525,
+      "rounds": {},
+      "fit_and_predict_s": 0.18998180000016873,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.8511679367262824,
+      "rounds": {},
+      "fit_and_predict_s": 0.1428342999997767,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.872168118682695,
+      "rounds": {},
+      "fit_and_predict_s": 0.10925780000025043,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.9269636953604129,
+      "rounds": {},
+      "fit_and_predict_s": 0.13553189999993265,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.8115090582586163,
+      "rounds": {},
+      "fit_and_predict_s": 0.1370517000000291,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.8297275565587976,
+      "rounds": {},
+      "fit_and_predict_s": 0.11496129999977711,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.9193723020739502,
+      "rounds": {},
+      "fit_and_predict_s": 0.13322239999979502,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.8151273091769096,
+      "rounds": {},
+      "fit_and_predict_s": 0.12053100000002814,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.796638513432023,
+      "rounds": {},
+      "fit_and_predict_s": 0.1389017999999851,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.8232404694353563,
+      "rounds": {},
+      "fit_and_predict_s": 0.1286456000002545,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.7793321018120363,
+      "rounds": {},
+      "fit_and_predict_s": 0.13547509999989416,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.8942149028194157,
+      "rounds": {},
+      "fit_and_predict_s": 0.11713959999997314,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.9175478462872714,
+      "rounds": {},
+      "fit_and_predict_s": 0.14449169999988953,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.7421038738157643,
+      "rounds": {},
+      "fit_and_predict_s": 0.08656239999982063,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.6414913810277831,
+      "rounds": {},
+      "fit_and_predict_s": 0.09109480000006442,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.7872240552985552,
+      "rounds": {},
+      "fit_and_predict_s": 0.10017150000021502,
+      "n_fit": 4273,
+      "n_valid": 2389
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.8009325624597364,
+      "rounds": {},
+      "fit_and_predict_s": 0.12104219999991983,
+      "n_fit": 4273,
+      "n_valid": 2389
+    }
+  ],
+  "errors": [
+    {
+      "task": "hierarchical",
+      "model": "DecisionTree",
+      "fold": 0,
+      "windows": 2478,
+      "gate_errors": 2,
+      "child_errors_with_right_gate": 456,
+      "wrong_total": 458,
+      "oracle_correct": 2022,
+      "oracle_accuracy": 0.8159806295399515,
+      "oracle_f1": 0.7181278705476944,
+      "gate_cost_accuracy": 0.0008071025020177647
+    },
+    {
+      "task": "hierarchical",
+      "model": "DecisionTree",
+      "fold": 1,
+      "windows": 2285,
+      "gate_errors": 4,
+      "child_errors_with_right_gate": 217,
+      "wrong_total": 221,
+      "oracle_correct": 2067,
+      "oracle_accuracy": 0.9045951859956236,
+      "oracle_f1": 0.8828817221764701,
+      "gate_cost_accuracy": 0.0013129102844638973
+    },
+    {
+      "task": "hierarchical",
+      "model": "DecisionTree",
+      "fold": 2,
+      "windows": 1899,
+      "gate_errors": 6,
+      "child_errors_with_right_gate": 236,
+      "wrong_total": 242,
+      "oracle_correct": 1663,
+      "oracle_accuracy": 0.875724065297525,
+      "oracle_f1": 0.8616153790076766,
+      "gate_cost_accuracy": 0.003159557661927326
+    },
+    {
+      "task": "hierarchical",
+      "model": "DecisionTree",
+      "fold": 3,
+      "windows": 2754,
+      "gate_errors": 1,
+      "child_errors_with_right_gate": 215,
+      "wrong_total": 216,
+      "oracle_correct": 2538,
+      "oracle_accuracy": 0.9215686274509803,
+      "oracle_f1": 0.8611158162940529,
+      "gate_cost_accuracy": 0.0
+    }
+  ],
+  "routing": []
+}

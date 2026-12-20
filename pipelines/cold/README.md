@@ -16,4 +16,15 @@ Run the batch after the raw stream has caught up with Kafka:
 docker compose --profile jobs run --use-aliases --rm cold-batch
 ```
 
+For large backlogs or memory-constrained environments, pass `--max-files-per-batch 10` after the service name. The job processes bounded groups, refreshes aggregates once after all fact writes succeed, and commits manifests only after that refresh.
+
+For a fast local backlog load with a 4 GiB container limit (3 GiB Java heap, four CPU threads), use:
+
+```powershell
+docker compose -f docker-compose.yml -f compose.cold-load-4gb.override.yml --profile jobs run -d --no-deps --name gavist5g-cold-load cold-batch
+docker logs -f gavist5g-cold-load
+```
+
+Start this only when Doris and RustFS are healthy and no other cold batch is running. This override enables `DORIS_WRITE_MODE=stream_load` with a direct BE endpoint and 25,000 JSON rows per request. The default sink remains JDBC. Stream Load requires strict validation, zero filtered/unselected rows, an exact loaded-row count, and successful publication before aggregate refresh and manifest commits. A failed request or publish timeout leaves manifests uncommitted for an idempotent rerun. The processed Parquet, quarantine, Unique Key upserts, and complete-fact aggregate refresh remain the same.
+
 PostgreSQL is not used by this COLD pipeline.

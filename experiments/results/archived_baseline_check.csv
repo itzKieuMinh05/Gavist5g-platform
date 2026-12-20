@@ -1,0 +1,3 @@
+source,model,windows,correct,accuracy,macro_f1,Gaming_as_Gaming,Gaming_as_Streaming,Streaming_as_Gaming,Streaming_as_Streaming
+archived_only,random_forest,1114,1113,0.9991023339317774,0.9990872944671528,628,0,1,485
+archived_only,hybrid_hdbscan_rf,1114,1113,0.9991023339317774,0.9990872944671528,628,0,1,485

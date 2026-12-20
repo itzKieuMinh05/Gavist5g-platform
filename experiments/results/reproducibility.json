@@ -1,0 +1,88 @@
+{
+  "utc": "2026-12-20T12:04:46+00:00",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "cpu": "AMD Ryzen 7 5700U with Radeon Graphics",
+    "logical_cpus": 16,
+    "physical_cores": 8,
+    "ram_gib": 15.342,
+    "threads": 1,
+    "packages": {
+      "PyMySQL": "1.1.2",
+      "contourpy": "1.4.0",
+      "cycler": "0.12.1",
+      "fonttools": "4.69.1",
+      "hdbscan": "0.8.40",
+      "joblib": "1.5.1",
+      "kiwisolver": "1.5.1",
+      "lightgbm": "4.6.0",
+      "matplotlib": "3.10.3",
+      "numpy": "2.2.6",
+      "packaging": "26.4",
+      "pandas": "2.2.3",
+      "pillow": "13.0.0",
+      "pip": "25.0.1",
+      "psutil": "7.0.0",
+      "pyarrow": "19.0.1",
+      "pyparsing": "3.3.4",
+      "python-dateutil": "4.0.0",
+      "pytz": "2026.6",
+      "scikit-learn": "1.6.1",
+      "scipy": "1.15.3",
+      "tabulate": "0.9.0",
+      "threadpoolctl": "3.6.0",
+      "tzdata": "2026.6",
+      "xgboost": "2.1.4"
+    }
+  },
+  "seed": 42,
+  "ref_git": "e29b9ad788fc807420fda8989d56c89ab8ef8aec",
+  "archive_python": "3.11.5",
+  "protected_files_sha256": "5c4098a6b033f0e5717b12d7f65c9642e5f475c01fb6d1bab349cb7147b9ffbb",
+  "data_source": "Doris gavist5g_warehouse.traffic_event_fact (read-only SELECT)",
+  "snapshot_sha256": "8f309aa351b5371954727f182f5a7b8f5c6d80eac06ed8cabbfbf56892e98c4b",
+  "snapshot_metadata": "../data/doris_snapshot.json",
+  "source_inventory_sha256": "1c35fe2b1bfacf2db1c7786657226ac7e279c1affb84d3e15eae4825f030c664",
+  "legacy_query": {
+    "seconds": 9.51815570000008,
+    "windows": 13104,
+    "source": "run_cold_ml.load_windows_from_doris",
+    "sha256": "f00d7f8830502431f12cdcbe0062774e632bc64c204f6f81c46a018abf8301b4"
+  },
+  "feature_names": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio"
+  ],
+  "window_s": 30,
+  "min_observed_s": 10,
+  "split": "shuffle sorted sessions per binary label with random.Random(42), 20% test rounded independently",
+  "rf": {
+    "n_estimators": 30,
+    "max_depth": 5,
+    "random_state": 42
+  },
+  "hybrid": {
+    "scaler": "StandardScaler",
+    "min_cluster_size": 100,
+    "min_samples": 15,
+    "min_membership": 0.7,
+    "min_train_purity": 0.99,
+    "min_val_accuracy": 0.99,
+    "min_val_windows": 30,
+    "min_val_groups": 2,
+    "min_branch_windows": 15,
+    "outlier_rf_confidence": 1,
+    "core_dist_n_jobs": 1
+  },
+  "archive_sha256": "e5b859b4746ee2aebbb815855a95f6111cf586f4a005afd74ca9a3b47641133b",
+  "commands": [
+    "01_snapshot.py",
+    "01_baseline.py",
+    "01_inventory.py",
+    "01_report.py"
+  ]
+}

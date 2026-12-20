@@ -1,0 +1,12 @@
+access_country,access_operator,connection,sessions,groups,n_apps,categories,streaming,gaming,apps
+AE,Etisalat,Unknown,1,1,1,1,1,0,YouTube
+CA,Bell,Unknown,1,1,1,1,1,0,YouTube
+CA,Rogers,5G,42,41,4,1,42,0,Crave|Netflix|PrimeVideo|YouTube
+CA,Rogers,5GHotspot,20,20,3,1,0,20,LOL|TFT|VAL
+DE,Deutsche Telekom,Cable,1,1,1,1,1,0,YouTube
+EG,Etisalat,ADSL,6,5,3,2,1,5,TFT|VAL|YouTube
+FI,Elisa,5GHotspot,1,1,1,1,1,0,YouTube
+GB,BT,ADSL,5,5,3,2,1,4,LOL|VAL|YouTube
+KW,Zain,5GRouter,7,6,4,2,3,4,LOL|TFT|VAL|YouTube
+TW,HiNet,5G,1,1,1,1,1,0,YouTube
+TW,TWM,5G,1,1,1,1,1,0,YouTube

@@ -1,0 +1,7 @@
+application,current_files,current_events,archive_events,archive_peak_ms,archive_MB,files_with_compatible_peak,candidate_whole_file_subsets,possible_subset_sizes
+YouTube,43,363629,40073,184.0,33077.91,26,0,none
+PrimeVideo,11,84556,66485,315.0,6327.22,11,0,none
+Netflix,12,47642,8216,51.0,6138.78,4,1,3
+LOL,20,171701,82947,133.0,592.5,19,0,none
+VAL,12,60518,9413,150.0,199.24,11,0,none
+TFT,14,121884,20967,135.0,122.8,14,0,none

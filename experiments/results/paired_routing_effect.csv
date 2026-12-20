@@ -1,0 +1,4 @@
+task,contrast,windows,reference_correct,new_correct,improved,lost,changed,affected_groups,accuracy_delta,delta_low,delta_high
+binary,A30 fallback minus unanimity,9416,8731,9404,673,0,682,25,0.07147408666100255,0.03173613525086866,0.12089473175095744
+binary,ABCD30 Hybrid minus RF,9416,9411,9414,3,0,3,2,0.000318606627017842,0.0,0.0008144317313353598
+multiclass,ABCD30 Hybrid minus RF,9416,8749,8684,0,65,65,1,-0.006903143585386576,-0.021802674583906348,0.0

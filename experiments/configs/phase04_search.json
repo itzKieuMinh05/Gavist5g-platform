@@ -1,0 +1,183 @@
+{
+  "grid": {
+    "Dummy": [
+      {
+        "strategy": "prior"
+      }
+    ],
+    "Logistic": [
+      {
+        "C": 0.1,
+        "solver": "lbfgs",
+        "max_iter": 2000,
+        "class_weight": "balanced",
+        "tol": 0.0001
+      },
+      {
+        "C": 2.0,
+        "solver": "lbfgs",
+        "max_iter": 2000,
+        "class_weight": "balanced",
+        "tol": 0.0001
+      }
+    ],
+    "DecisionTree": [
+      {
+        "max_depth": 5,
+        "min_samples_leaf": 12,
+        "class_weight": "balanced"
+      },
+      {
+        "max_depth": 10,
+        "min_samples_leaf": 5,
+        "class_weight": "balanced"
+      }
+    ],
+    "KNN": [
+      {
+        "n_neighbors": 7,
+        "weights": "distance",
+        "algorithm": "brute",
+        "p": 2
+      },
+      {
+        "n_neighbors": 21,
+        "weights": "distance",
+        "algorithm": "brute",
+        "p": 2
+      }
+    ],
+    "SVM": [
+      {
+        "kernel": "rbf",
+        "C": 1.0,
+        "gamma": "scale",
+        "class_weight": "balanced",
+        "cache_size": 256
+      },
+      {
+        "kernel": "rbf",
+        "C": 6.0,
+        "gamma": "scale",
+        "class_weight": "balanced",
+        "cache_size": 256
+      }
+    ],
+    "RF": [
+      {
+        "n_estimators": 80,
+        "max_depth": 8,
+        "min_samples_leaf": 4,
+        "max_features": "sqrt",
+        "max_samples": 0.8,
+        "class_weight": "balanced_subsample"
+      },
+      {
+        "n_estimators": 80,
+        "max_depth": 15,
+        "min_samples_leaf": 2,
+        "max_features": "sqrt",
+        "max_samples": 0.8,
+        "class_weight": "balanced_subsample"
+      }
+    ],
+    "XGBoost": [
+      {
+        "n_estimators": 110,
+        "max_depth": 3,
+        "learning_rate": 0.09,
+        "subsample": 0.85,
+        "colsample_bytree": 0.8,
+        "reg_alpha": 0.1,
+        "reg_lambda": 2.0,
+        "min_child_weight": 4,
+        "tree_method": "hist",
+        "max_bin": 128
+      },
+      {
+        "n_estimators": 110,
+        "max_depth": 5,
+        "learning_rate": 0.09,
+        "subsample": 0.85,
+        "colsample_bytree": 0.8,
+        "reg_alpha": 0.1,
+        "reg_lambda": 2.0,
+        "min_child_weight": 4,
+        "tree_method": "hist",
+        "max_bin": 128
+      }
+    ],
+    "LightGBM": [
+      {
+        "n_estimators": 110,
+        "max_depth": 4,
+        "num_leaves": 12,
+        "learning_rate": 0.09,
+        "min_child_samples": 15,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8,
+        "reg_alpha": 0.1,
+        "reg_lambda": 2.0,
+        "max_bin": 127,
+        "verbosity": -1,
+        "force_col_wise": true,
+        "deterministic": true
+      },
+      {
+        "n_estimators": 110,
+        "max_depth": 7,
+        "num_leaves": 24,
+        "learning_rate": 0.09,
+        "min_child_samples": 15,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8,
+        "reg_alpha": 0.1,
+        "reg_lambda": 2.0,
+        "max_bin": 127,
+        "verbosity": -1,
+        "force_col_wise": true,
+        "deterministic": true
+      }
+    ]
+  },
+  "route_grid": [
+    {
+      "purity": 0.9,
+      "membership": 0.5
+    },
+    {
+      "purity": 0.98,
+      "membership": 0.75
+    },
+    {
+      "purity": 0.995,
+      "membership": 0.9
+    }
+  ],
+  "hdbscan": {
+    "min_cluster_size": 60,
+    "min_samples": 10,
+    "prediction_data": true,
+    "core_dist_n_jobs": 1,
+    "cluster_selection_method": "eom"
+  },
+  "cluster_cap": 6000,
+  "seed": 42,
+  "threads": 1,
+  "outer_folds": 4,
+  "inner_folds": 3,
+  "objective": "mean inner validation Macro F1; earliest candidate wins exact ties",
+  "fit_final": "use pooled inner results, per-stage median of chosen boosting rounds",
+  "early_stopping_rounds": 12,
+  "early_stopping_data": "inner validation only",
+  "feature_set": "ABCD",
+  "window_seconds": 30,
+  "task_names": [
+    "binary",
+    "multiclass",
+    "hierarchical"
+  ],
+  "split_sha256": "81f496360e050d92ef1625e5802561ca7174c0eeafdcd2a881f502e0cbdf7172"
+}

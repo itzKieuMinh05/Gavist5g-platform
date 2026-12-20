@@ -1,0 +1,30 @@
+{
+  "id": "legacy_binary_RF_A30",
+  "task": "binary",
+  "name": "RF",
+  "bundle": "A",
+  "width_s": 30,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio"
+  ],
+  "config": {
+    "task": "binary",
+    "name": "RF",
+    "params": {
+      "n_estimators": 30,
+      "max_depth": 5
+    },
+    "steps": {}
+  },
+  "source": "legacy_parameters",
+  "fitted_n": 9416,
+  "groups": 76,
+  "fit_full_dev_s": 0.21266760000071372,
+  "serialized_bytes": 11813,
+  "artifact": "models/phase05/legacy_binary_RF_A30.joblib",
+  "sha256": "5bf8a51a6eeb23ef371b0ba525400b074d5726ddeec130846503b948b4a1c2e5"
+}

@@ -1,0 +1,6 @@
+width_s,metric,matches,dev_rows,heldout_rows,same_clock_slots,max_consecutive_matches,full_signature_exact,median_observed_s,identical_per_second_rtt,same_UTC_day
+5,exact,84,36,24,0,2,0,2.0,0,0
+5,near_inclusive,2629,718,500,0,3,0,2.0,311,411
+10,exact,1,1,1,0,1,0,7.0,0,0
+10,near_inclusive,14,14,11,0,1,0,4.0,0,2
+15,near_inclusive,1,1,1,0,1,0,5.0,0,0

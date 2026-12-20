@@ -1,0 +1,339 @@
+{
+  "id": "hierarchical_Dummy_ABCD30",
+  "task": "hierarchical",
+  "name": "Dummy",
+  "bundle": "ABCD",
+  "width_s": 30,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio",
+    "median_mbps",
+    "min_mbps",
+    "p10_mbps",
+    "p25_mbps",
+    "p75_mbps",
+    "p90_mbps",
+    "iqr_mbps",
+    "cv_mbps",
+    "observed_zero_ratio",
+    "rtt_mean_ms",
+    "rtt_median_ms",
+    "rtt_std_ms",
+    "rtt_min_ms",
+    "rtt_max_ms",
+    "rtt_p95_ms",
+    "rtt_valid_seconds",
+    "mean_abs_delta_mbps",
+    "std_delta_mbps",
+    "p95_abs_delta_mbps",
+    "burst_fraction",
+    "active_fraction",
+    "adjacent_fraction",
+    "max_gap_seconds",
+    "max_active_run_seconds",
+    "switch_fraction",
+    "rtt_mean_abs_delta_ms"
+  ],
+  "fitted_n": 9416,
+  "groups": 76,
+  "fit_full_dev_s": 0.14622620000000097,
+  "serialized_bytes": 1782,
+  "artifact": "models/phase04/hierarchical_Dummy_ABCD30.joblib",
+  "sha256": "bee58ee37d92b623094875e5aedfc98c3628a2c3aa2fa6023f4b27818fcb6beb",
+  "oof": "evaluation/phase04/hierarchical_Dummy_ABCD30.parquet",
+  "oof_sha256": "7a221f6962a3e1adf0919dfd89edd912c684a3e1f5b4e8f202dd1d97f1b938d9",
+  "pooled": {
+    "accuracy": 0.39507221750212407,
+    "macro_f1": 0.0809117800591613
+  },
+  "config": {
+    "task": "hierarchical",
+    "name": "Dummy",
+    "params": {
+      "strategy": "prior"
+    },
+    "steps": {}
+  },
+  "outer": [
+    {
+      "task": "hierarchical",
+      "model": "Dummy",
+      "fold": 0,
+      "train_windows": 6938,
+      "val_windows": 2478,
+      "train_groups": 58,
+      "val_groups": 18,
+      "fit_s": 0.038609400000041205,
+      "predict_ms": 1.7231000001629582,
+      "us_per_window": 0.6953591606791599,
+      "train_accuracy": 0.404006918420294,
+      "train_macro_f1": 0.08221508498687434,
+      "val_accuracy": 0.3700564971751412,
+      "val_macro_f1": 0.0771723122238586,
+      "gap": 0.005042772763015735,
+      "config": {
+        "task": "hierarchical",
+        "name": "Dummy",
+        "params": {
+          "strategy": "prior"
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "Dummy",
+      "fold": 1,
+      "train_windows": 7131,
+      "val_windows": 2285,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.038467299999865645,
+      "predict_ms": 2.28400000014517,
+      "us_per_window": 0.9995623633020437,
+      "train_accuracy": 0.42027766091712243,
+      "train_macro_f1": 0.08454637779282329,
+      "val_accuracy": 0.3164113785557987,
+      "val_macro_f1": 0.06867401215805471,
+      "gap": 0.01587236563476857,
+      "config": {
+        "task": "hierarchical",
+        "name": "Dummy",
+        "params": {
+          "strategy": "prior"
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "Dummy",
+      "fold": 2,
+      "train_windows": 7517,
+      "val_windows": 1899,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.03997590000017226,
+      "predict_ms": 2.2340999998959887,
+      "us_per_window": 1.1764612953638698,
+      "train_accuracy": 0.4006917653319143,
+      "train_macro_f1": 0.08173344368614575,
+      "val_accuracy": 0.37282780410742494,
+      "val_macro_f1": 0.07759329278316619,
+      "gap": 0.004140150902979561,
+      "config": {
+        "task": "hierarchical",
+        "name": "Dummy",
+        "params": {
+          "strategy": "prior"
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "Dummy",
+      "fold": 3,
+      "train_windows": 6662,
+      "val_windows": 2754,
+      "train_groups": 56,
+      "val_groups": 20,
+      "fit_s": 0.058963500000118074,
+      "predict_ms": 4.0687000000616536,
+      "us_per_window": 1.4773783587732947,
+      "train_accuracy": 0.3524467126988892,
+      "train_macro_f1": 0.0744569525923577,
+      "val_accuracy": 0.49818445896877267,
+      "val_macro_f1": 0.09500727096461463,
+      "gap": -0.02055031837225693,
+      "config": {
+        "task": "hierarchical",
+        "name": "Dummy",
+        "params": {
+          "strategy": "prior"
+        },
+        "steps": {}
+      }
+    }
+  ],
+  "inner": [
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.08026355196166517,
+      "rounds": {},
+      "fit_and_predict_s": 0.034738999999717635,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.08739337132067837,
+      "rounds": {},
+      "fit_and_predict_s": 0.03288359999987733,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.07667292630421839,
+      "rounds": {},
+      "fit_and_predict_s": 0.03319929999997839,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.10808426909115583,
+      "rounds": {},
+      "fit_and_predict_s": 0.03359200000022611,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.07028696781125486,
+      "rounds": {},
+      "fit_and_predict_s": 0.0343775999999707,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.06487789539880516,
+      "rounds": {},
+      "fit_and_predict_s": 0.037262699999701,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.09334708612686951,
+      "rounds": {},
+      "fit_and_predict_s": 0.03443259999994552,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.0646268469298062,
+      "rounds": {},
+      "fit_and_predict_s": 0.03602779999982886,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.08585546633724521,
+      "rounds": {},
+      "fit_and_predict_s": 0.03560539999989487,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.039303533245087056,
+      "rounds": {},
+      "fit_and_predict_s": 0.04110480000008465,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.06676435898352336,
+      "rounds": {},
+      "fit_and_predict_s": 0.04827639999984967,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.02862523540489642,
+      "rounds": {},
+      "fit_and_predict_s": 0.05495820000032836,
+      "n_fit": 4273,
+      "n_valid": 2389
+    }
+  ],
+  "errors": [
+    {
+      "task": "hierarchical",
+      "model": "Dummy",
+      "fold": 0,
+      "windows": 2478,
+      "gate_errors": 1188,
+      "child_errors_with_right_gate": 373,
+      "wrong_total": 1561,
+      "oracle_correct": 1472,
+      "oracle_accuracy": 0.5940274414850686,
+      "oracle_f1": 0.20968933481538107,
+      "gate_cost_accuracy": 0.22397094430992737
+    },
+    {
+      "task": "hierarchical",
+      "model": "Dummy",
+      "fold": 1,
+      "windows": 2285,
+      "gate_errors": 1145,
+      "child_errors_with_right_gate": 417,
+      "wrong_total": 1562,
+      "oracle_correct": 1021,
+      "oracle_accuracy": 0.44682713347921227,
+      "oracle_f1": 0.16988512640686554,
+      "gate_cost_accuracy": 0.13041575492341356
+    },
+    {
+      "task": "hierarchical",
+      "model": "Dummy",
+      "fold": 2,
+      "windows": 1899,
+      "gate_errors": 669,
+      "child_errors_with_right_gate": 522,
+      "wrong_total": 1191,
+      "oracle_correct": 909,
+      "oracle_accuracy": 0.4786729857819905,
+      "oracle_f1": 0.170388445759429,
+      "gate_cost_accuracy": 0.10584518167456558
+    },
+    {
+      "task": "hierarchical",
+      "model": "Dummy",
+      "fold": 3,
+      "windows": 2754,
+      "gate_errors": 789,
+      "child_errors_with_right_gate": 593,
+      "wrong_total": 1382,
+      "oracle_correct": 1602,
+      "oracle_accuracy": 0.5816993464052288,
+      "oracle_f1": 0.1819597769524881,
+      "gate_cost_accuracy": 0.08351488743645613
+    }
+  ],
+  "routing": []
+}

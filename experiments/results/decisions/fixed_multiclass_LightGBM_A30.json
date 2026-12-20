@@ -1,0 +1,42 @@
+{
+  "id": "fixed_multiclass_LightGBM_A30",
+  "task": "multiclass",
+  "name": "LightGBM",
+  "bundle": "A",
+  "width_s": 30,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio"
+  ],
+  "config": {
+    "task": "multiclass",
+    "name": "LightGBM",
+    "params": {
+      "n_estimators": 80,
+      "max_depth": 6,
+      "num_leaves": 20,
+      "learning_rate": 0.09,
+      "min_child_samples": 15,
+      "subsample": 0.85,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 2.0,
+      "max_bin": 127,
+      "verbosity": -1,
+      "force_col_wise": true,
+      "deterministic": true
+    },
+    "steps": {}
+  },
+  "source": "fixed",
+  "fitted_n": 9416,
+  "groups": 76,
+  "fit_full_dev_s": 0.41979580000042915,
+  "serialized_bytes": 488980,
+  "artifact": "models/phase05/fixed_multiclass_LightGBM_A30.joblib",
+  "sha256": "1248d3fb0a7851b7ceaf42469a76c2ef125afa1ada6a9575de68f8379d339755"
+}

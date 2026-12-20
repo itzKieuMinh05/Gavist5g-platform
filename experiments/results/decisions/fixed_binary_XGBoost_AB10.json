@@ -1,0 +1,47 @@
+{
+  "id": "fixed_binary_XGBoost_AB10",
+  "task": "binary",
+  "name": "XGBoost",
+  "bundle": "AB",
+  "width_s": 10,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio",
+    "median_mbps",
+    "min_mbps",
+    "p10_mbps",
+    "p25_mbps",
+    "p75_mbps",
+    "p90_mbps",
+    "iqr_mbps",
+    "cv_mbps",
+    "observed_zero_ratio"
+  ],
+  "config": {
+    "task": "binary",
+    "name": "XGBoost",
+    "params": {
+      "n_estimators": 80,
+      "max_depth": 4,
+      "learning_rate": 0.09,
+      "subsample": 0.85,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 2.0,
+      "min_child_weight": 4,
+      "tree_method": "hist",
+      "max_bin": 128
+    },
+    "steps": {}
+  },
+  "source": "fixed",
+  "fitted_n": 25950,
+  "groups": 76,
+  "fit_full_dev_s": 0.33226620000004914,
+  "serialized_bytes": 25544,
+  "artifact": "models/phase05/fixed_binary_XGBoost_AB10.joblib",
+  "sha256": "380fc063027fc0f570fef9b6e191d8e746190b9fd6c99b11c1de6e9cd577fd6c"
+}

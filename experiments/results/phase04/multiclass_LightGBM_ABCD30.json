@@ -1,0 +1,529 @@
+{
+  "id": "multiclass_LightGBM_ABCD30",
+  "task": "multiclass",
+  "name": "LightGBM",
+  "bundle": "ABCD",
+  "width_s": 30,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio",
+    "median_mbps",
+    "min_mbps",
+    "p10_mbps",
+    "p25_mbps",
+    "p75_mbps",
+    "p90_mbps",
+    "iqr_mbps",
+    "cv_mbps",
+    "observed_zero_ratio",
+    "rtt_mean_ms",
+    "rtt_median_ms",
+    "rtt_std_ms",
+    "rtt_min_ms",
+    "rtt_max_ms",
+    "rtt_p95_ms",
+    "rtt_valid_seconds",
+    "mean_abs_delta_mbps",
+    "std_delta_mbps",
+    "p95_abs_delta_mbps",
+    "burst_fraction",
+    "active_fraction",
+    "adjacent_fraction",
+    "max_gap_seconds",
+    "max_active_run_seconds",
+    "switch_fraction",
+    "rtt_mean_abs_delta_ms"
+  ],
+  "fitted_n": 9416,
+  "groups": 76,
+  "fit_full_dev_s": 0.3705780999998751,
+  "serialized_bytes": 168921,
+  "artifact": "models/phase04/multiclass_LightGBM_ABCD30.joblib",
+  "sha256": "be8b039d802c9fafaeed4a9ceaa6fc2b8673c78d1d8876d3be06917e9a5a63a1",
+  "oof": "evaluation/phase04/multiclass_LightGBM_ABCD30.parquet",
+  "oof_sha256": "b26886fb906e8cfdbe0a8ad1fb14032eeb7e9129e141d2a8867dc3ca0407b2bb",
+  "pooled": {
+    "accuracy": 0.9396771452846219,
+    "macro_f1": 0.8961442636524477
+  },
+  "config": {
+    "task": "multiclass",
+    "name": "LightGBM",
+    "params": {
+      "n_estimators": 110,
+      "max_depth": 4,
+      "num_leaves": 12,
+      "learning_rate": 0.09,
+      "min_child_samples": 15,
+      "subsample": 0.85,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 2.0,
+      "max_bin": 127,
+      "verbosity": -1,
+      "force_col_wise": true,
+      "deterministic": true
+    },
+    "steps": {
+      "root": 50
+    }
+  },
+  "outer": [
+    {
+      "task": "multiclass",
+      "model": "LightGBM",
+      "fold": 0,
+      "train_windows": 6938,
+      "val_windows": 2478,
+      "train_groups": 58,
+      "val_groups": 18,
+      "fit_s": 0.36341929999980493,
+      "predict_ms": 26.90359999996872,
+      "us_per_window": 10.85698143662983,
+      "train_accuracy": 0.9985586624387431,
+      "train_macro_f1": 0.997563661479124,
+      "val_accuracy": 0.8918482647296206,
+      "val_macro_f1": 0.8305473126881066,
+      "gap": 0.16701634879101745,
+      "config": {
+        "task": "multiclass",
+        "name": "LightGBM",
+        "params": {
+          "n_estimators": 110,
+          "max_depth": 7,
+          "num_leaves": 24,
+          "learning_rate": 0.09,
+          "min_child_samples": 15,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.8,
+          "reg_alpha": 0.1,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "verbosity": -1,
+          "force_col_wise": true,
+          "deterministic": true
+        },
+        "steps": {
+          "root": 44
+        }
+      }
+    },
+    {
+      "task": "multiclass",
+      "model": "LightGBM",
+      "fold": 1,
+      "train_windows": 7131,
+      "val_windows": 2285,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.7051791999997477,
+      "predict_ms": 35.386400000334106,
+      "us_per_window": 15.486389496863941,
+      "train_accuracy": 0.9992988360678726,
+      "train_macro_f1": 0.9987165841285203,
+      "val_accuracy": 0.9531728665207877,
+      "val_macro_f1": 0.9407156362005727,
+      "gap": 0.05800094792794752,
+      "config": {
+        "task": "multiclass",
+        "name": "LightGBM",
+        "params": {
+          "n_estimators": 110,
+          "max_depth": 4,
+          "num_leaves": 12,
+          "learning_rate": 0.09,
+          "min_child_samples": 15,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.8,
+          "reg_alpha": 0.1,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "verbosity": -1,
+          "force_col_wise": true,
+          "deterministic": true
+        },
+        "steps": {
+          "root": 84
+        }
+      }
+    },
+    {
+      "task": "multiclass",
+      "model": "LightGBM",
+      "fold": 2,
+      "train_windows": 7517,
+      "val_windows": 1899,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.31246869999995397,
+      "predict_ms": 15.42010000002847,
+      "us_per_window": 8.120115850462597,
+      "train_accuracy": 0.9946787282160436,
+      "train_macro_f1": 0.9919987635850109,
+      "val_accuracy": 0.976303317535545,
+      "val_macro_f1": 0.9636492107723573,
+      "gap": 0.02834955281265361,
+      "config": {
+        "task": "multiclass",
+        "name": "LightGBM",
+        "params": {
+          "n_estimators": 110,
+          "max_depth": 4,
+          "num_leaves": 12,
+          "learning_rate": 0.09,
+          "min_child_samples": 15,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.8,
+          "reg_alpha": 0.1,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "verbosity": -1,
+          "force_col_wise": true,
+          "deterministic": true
+        },
+        "steps": {
+          "root": 52
+        }
+      }
+    },
+    {
+      "task": "multiclass",
+      "model": "LightGBM",
+      "fold": 3,
+      "train_windows": 6662,
+      "val_windows": 2754,
+      "train_groups": 56,
+      "val_groups": 20,
+      "fit_s": 0.40974629999982426,
+      "predict_ms": 34.372800000255666,
+      "us_per_window": 12.481045751726821,
+      "train_accuracy": 0.9986490543380366,
+      "train_macro_f1": 0.9988869945339595,
+      "val_accuracy": 0.9462599854756718,
+      "val_macro_f1": 0.8798684624562968,
+      "gap": 0.11901853207766266,
+      "config": {
+        "task": "multiclass",
+        "name": "LightGBM",
+        "params": {
+          "n_estimators": 110,
+          "max_depth": 4,
+          "num_leaves": 12,
+          "learning_rate": 0.09,
+          "min_child_samples": 15,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.8,
+          "reg_alpha": 0.1,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "verbosity": -1,
+          "force_col_wise": true,
+          "deterministic": true
+        },
+        "steps": {
+          "root": 74
+        }
+      }
+    }
+  ],
+  "inner": [
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.7119000354906985,
+      "rounds": {
+        "root": 14
+      },
+      "fit_and_predict_s": 0.16192769999997836,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.7199667912950397,
+      "rounds": {
+        "root": 16
+      },
+      "fit_and_predict_s": 0.1814446999997017,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.9163820622236131,
+      "rounds": {
+        "root": 47
+      },
+      "fit_and_predict_s": 0.333792099999755,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.9188877896366608,
+      "rounds": {
+        "root": 47
+      },
+      "fit_and_predict_s": 0.40568709999979546,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.9250387604116328,
+      "rounds": {
+        "root": 48
+      },
+      "fit_and_predict_s": 0.4279609000000164,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.9249926366783264,
+      "rounds": {
+        "root": 44
+      },
+      "fit_and_predict_s": 0.33893140000009225,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.8551842985959218,
+      "rounds": {
+        "root": 40
+      },
+      "fit_and_predict_s": 0.3616010999999162,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.8578587638409713,
+      "rounds": {
+        "root": 57
+      },
+      "fit_and_predict_s": 0.456834400000389,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.9511659592362387,
+      "rounds": {
+        "root": 84
+      },
+      "fit_and_predict_s": 0.5537885999997343,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.9435001644421958,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.6928296000000955,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.9598383692788512,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.6319441000000552,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.963465077986947,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.7185473000004095,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.9249500311698172,
+      "rounds": {
+        "root": 105
+      },
+      "fit_and_predict_s": 0.6384797000000617,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.9209228894640221,
+      "rounds": {
+        "root": 93
+      },
+      "fit_and_predict_s": 0.7078151000000616,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.9107671133484618,
+      "rounds": {
+        "root": 52
+      },
+      "fit_and_predict_s": 0.35754380000025776,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.9042784369860108,
+      "rounds": {
+        "root": 59
+      },
+      "fit_and_predict_s": 0.4568430999997872,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.8679052008837395,
+      "rounds": {
+        "root": 39
+      },
+      "fit_and_predict_s": 0.3135400999999547,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.8704232019124548,
+      "rounds": {
+        "root": 34
+      },
+      "fit_and_predict_s": 0.28834039999992456,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.9493281970498374,
+      "rounds": {
+        "root": 79
+      },
+      "fit_and_predict_s": 0.4794382999998561,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.9318385356275106,
+      "rounds": {
+        "root": 80
+      },
+      "fit_and_predict_s": 0.5605102999998053,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.69108920005448,
+      "rounds": {
+        "root": 17
+      },
+      "fit_and_predict_s": 0.14861579999978858,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.6515112194508941,
+      "rounds": {
+        "root": 20
+      },
+      "fit_and_predict_s": 0.1749046999998427,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.8917224984290822,
+      "rounds": {
+        "root": 74
+      },
+      "fit_and_predict_s": 0.43586099999993166,
+      "n_fit": 4273,
+      "n_valid": 2389
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.8995458075056787,
+      "rounds": {
+        "root": 66
+      },
+      "fit_and_predict_s": 0.48143630000004123,
+      "n_fit": 4273,
+      "n_valid": 2389
+    }
+  ],
+  "errors": [],
+  "routing": []
+}

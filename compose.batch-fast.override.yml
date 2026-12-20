@@ -1,0 +1,16 @@
+services:
+  cold-batch:
+    command:
+      - /bin/bash
+      - -lc
+      - >
+        /opt/spark/bin/spark-submit --master spark://spark-master:7077 --deploy-mode client
+        --driver-memory 1g
+        --executor-memory 1g
+        --conf spark.cores.max=2
+        --conf spark.executor.cores=2
+        --conf spark.sql.shuffle.partitions=32
+        --conf spark.sql.files.maxPartitionBytes=16777216
+        --conf spark.driver.host=$$(hostname -i) --conf spark.driver.bindAddress=0.0.0.0
+        /opt/spark-apps/cold/batch_to_warehouse.py --max-files-per-batch 30
+    mem_limit: 2g

@@ -51,6 +51,14 @@ def _batch_id(files):
     return hashlib.sha256("\n".join(files).encode()).hexdigest()[:24]
 
 
+def _chunks(items, size):
+    if size <= 0:
+        yield items
+        return
+    for start in range(0, len(items), size):
+        yield items[start : start + size]
+
+
 def _commit_manifest(filesystem, marker, batch_id, raw_file):
     output = filesystem.create(marker, False)
     try:
@@ -111,12 +119,19 @@ def main():
         default=os.getenv("RUSTFS_PROCESSED_PATH", f"s3a://{bucket}/processed/lambda-v1/traffic"),
     )
     parser.add_argument("--table-suffix", default="", help="Write to pre-created Doris tables with this suffix.")
+    parser.add_argument(
+        "--max-files-per-batch",
+        type=int,
+        default=0,
+        help="Process at most this many raw Parquet files at a time; 0 processes all files together.",
+    )
     args = parser.parse_args()
     if not re.fullmatch(r"[a-z0-9_]*", args.table_suffix):
         parser.error("--table-suffix may contain only lowercase letters, digits, and underscores")
+    if args.max_files_per_batch < 0:
+        parser.error("--max-files-per-batch cannot be negative")
 
     spark = create_spark("gavist5g_cold_batch")
-    raw = events = quarantine = None
     try:
         files, filesystem = _raw_files(spark, args.input_path)
         if not files:
@@ -125,58 +140,88 @@ def main():
         manifest_dir = f"{args.processed_path.rstrip('/')}/_manifests"
         filesystem.mkdirs(spark._jvm.org.apache.hadoop.fs.Path(manifest_dir))
         pending = [path for path in files if not filesystem.exists(_manifest_path(spark, manifest_dir, path))]
+        print(f"Raw files: total={len(files)}, pending={len(pending)}, already_committed={len(files) - len(pending)}", flush=True)
         if not pending:
             print("No unprocessed raw files.")
             return
 
-        batch_id = _batch_id(pending)
-        raw = spark.read.option("mergeSchema", "true").parquet(*pending).persist(StorageLevel.MEMORY_AND_DISK)
-        events, quarantine = _validated_events(raw)
-        events = events.withColumn("event_date", to_date("event_time")).withColumn(
-            "hour_bucket", hour("event_time")
-        ).persist(StorageLevel.MEMORY_AND_DISK)
-        quarantine = quarantine.persist(StorageLevel.MEMORY_AND_DISK)
-        valid_count, rejected_count = events.count(), quarantine.count()
-
         database = os.getenv("DORIS_DB", "gavist5g_warehouse")
         fact_table = f"{database}.traffic_event_fact"
-        if valid_count:
-            fact_columns = [
-                "event_id",
-                "event_time",
-                "event_date",
-                "hour_bucket",
-                *TRAFFIC_DIMENSIONS,
-                col("traffic_volume").alias("traffic_bytes"),
-                "latency_ms",
-                *[name for name in LINEAGE_TYPES if name != "event_id"],
-            ]
-            events.select(*fact_columns).write.mode("overwrite").parquet(
-                f"{args.processed_path.rstrip('/')}/batch_id={batch_id}"
-            )
-            target = write_doris(events.select(*fact_columns), fact_table, args.table_suffix)
-            _refresh_aggregates(spark, target, args.table_suffix)
+        total_valid, total_rejected = 0, 0
+        committed_batches = []
+        fact_target = None
+        fact_columns = [
+            "event_id",
+            "event_time",
+            "event_date",
+            "hour_bucket",
+            *TRAFFIC_DIMENSIONS,
+            col("traffic_volume").alias("traffic_bytes"),
+            "latency_ms",
+            *[name for name in LINEAGE_TYPES if name != "event_id"],
+        ]
 
-        if rejected_count:
-            quarantine.withColumn("batch_id", lit(batch_id)).write.mode("overwrite").parquet(
-                f"{args.processed_path.rstrip('/')}/quarantine/batch_id={batch_id}"
-            )
+        for batch_files in _chunks(pending, args.max_files_per_batch):
+            batch_id = _batch_id(batch_files)
+            print(f"Starting batch {batch_id}: files={len(batch_files)}", flush=True)
+            raw = events = quarantine = None
+            try:
+                raw = spark.read.option("mergeSchema", "true").parquet(*batch_files).persist(
+                    StorageLevel.MEMORY_AND_DISK
+                )
+                events, quarantine = _validated_events(raw)
+                events = events.withColumn("event_date", to_date("event_time")).withColumn(
+                    "hour_bucket", hour("event_time")
+                ).persist(StorageLevel.MEMORY_AND_DISK)
+                quarantine = quarantine.persist(StorageLevel.MEMORY_AND_DISK)
+                valid_count, rejected_count = events.count(), quarantine.count()
+                print(f"Validated batch {batch_id}: valid={valid_count}, quarantined={rejected_count}", flush=True)
 
-        for raw_file in pending:
-            _commit_manifest(
-                filesystem,
-                _manifest_path(spark, manifest_dir, raw_file),
-                batch_id,
-                raw_file,
-            )
+                if valid_count:
+                    fact_events = events.select(*fact_columns)
+                    fact_events.write.mode("overwrite").parquet(
+                        f"{args.processed_path.rstrip('/')}/batch_id={batch_id}"
+                    )
+                    fact_target = write_doris(
+                        fact_events,
+                        fact_table,
+                        args.table_suffix,
+                        num_partitions=2,
+                        batch_size=1000,
+                    )
+
+                if rejected_count:
+                    quarantine.withColumn("batch_id", lit(batch_id)).write.mode("overwrite").parquet(
+                        f"{args.processed_path.rstrip('/')}/quarantine/batch_id={batch_id}"
+                    )
+
+                total_valid += valid_count
+                total_rejected += rejected_count
+                committed_batches.append((batch_id, batch_files))
+                print(f"Loaded batch {batch_id}: total_valid={total_valid}, total_quarantined={total_rejected}", flush=True)
+            finally:
+                for frame in (quarantine, events, raw):
+                    if frame is not None:
+                        frame.unpersist()
+
+        if total_valid:
+            _refresh_aggregates(spark, fact_target, args.table_suffix)
+
+        for batch_id, batch_files in committed_batches:
+            for raw_file in batch_files:
+                _commit_manifest(
+                    filesystem,
+                    _manifest_path(spark, manifest_dir, raw_file),
+                    batch_id,
+                    raw_file,
+                )
+
+        batch_summary = committed_batches[0][0] if len(committed_batches) == 1 else f"{len(committed_batches)} batches"
         print(
-            f"Committed {batch_id}: valid={valid_count}, quarantined={rejected_count}, files={len(pending)}",
+            f"Committed {batch_summary}: valid={total_valid}, quarantined={total_rejected}, files={len(pending)}",
             flush=True,
         )
     finally:
-        for frame in (quarantine, events, raw):
-            if frame is not None:
-                frame.unpersist()
         spark.stop()
 
 

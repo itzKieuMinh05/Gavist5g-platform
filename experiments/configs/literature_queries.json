@@ -1,0 +1,125 @@
+[
+  {
+    "id": "q1",
+    "utc": "2026-12-20 13:21:36 UTC",
+    "queries": [
+      "\"GAViST5G\" application traffic classification random forest gaming video streaming 5G machine learning classification",
+      "\"GAViST5G\" traffic classification site:arxiv.org OR site:ieeexplore.ieee.org OR site:link.springer.com OR site:sciencedirect.com"
+    ],
+    "note": "Tìm theo tên bộ dữ liệu. Chọn GAV25 để đối chiếu nguồn gốc."
+  },
+  {
+    "id": "q2",
+    "utc": "2026-12-20 13:21:46 UTC",
+    "queries": [
+      "site:arxiv.org \"traffic classification\" \"random forest\" number of trees statistical features encrypted traffic classification flow 2023 OR 2024 OR 2025",
+      "site:arxiv.org \"5G\" application traffic classification machine learning statistical features prediction time 2024 OR 2025 OR 2026"
+    ],
+    "note": "Tìm bài về lưu lượng di động và 5G, phát hiện BILC25, HW26."
+  },
+  {
+    "id": "q3",
+    "utc": "2026-12-20 13:21:53 UTC",
+    "queries": [
+      "encrypted traffic classification application classification flows \"n_estimators\" \"max_depth\" random forest XGBoost traffic classification classification results 2024 2025 site:link.springer.com OR site:mdpi.com OR site:arxiv.org",
+      "\"encrypted traffic classification\" lightweight application traffic classification inference time per flow random forest early 2022 2023 QUIC site:dl.acm.org OR site:arxiv.org OR site:sciencedirect.com"
+    ],
+    "note": "Đối chiếu thống kê và tốc độ, tìm được NSA23 và ET22."
+  },
+  {
+    "id": "q4",
+    "utc": "2026-12-20 13:21:59 UTC",
+    "queries": [
+      "\"traffic classification\" \"2026\" 5G encrypted flow classification macro F1 latency real time QUIC application site:arxiv.org OR site:ieeexplore.ieee.org OR site:link.springer.com OR site:sciencedirect.com",
+      "\"2026\" \"encrypted traffic classification\"  inference time lightweight encrypted network traffic classification 2026 same dataset random forest macro F1"
+    ],
+    "note": "Tìm nghiên cứu 2026 về khả năng khái quát và chi phí, chọn SPLIT26."
+  },
+  {
+    "id": "q5",
+    "utc": "2026-12-20 13:22:54 UTC",
+    "queries": [
+      "site:arxiv.org \"encrypted traffic classification\" \"n_estimators\" random forest internet traffic mobile application flows",
+      "site:arxiv.org \"traffic classification\" \"trees\" Random Forest lightweight flow features number of trees traffic applications VPN 2022 2023 2024",
+      "site:arxiv.org \"Fast and lean encrypted internet traffic classification\""
+    ],
+    "note": "Sàng lọc các bài thiên về luồng. FastFlow cần đặc trưng gói và chính sách dừng, không đưa vào phần chạy lại."
+  },
+  {
+    "id": "q6",
+    "utc": "2026-12-20 13:23:09 UTC",
+    "queries": [
+      "\"traffic classification\" \"MiniRocket\" network traffic classification flow rate time series aggregate bandwidth traffic application 2023 2024 2025",
+      "\"application\" \"traffic classification\" \"time series\" statistical features bandwidth per second video streaming encrypted window based random forest mobile traffic 2022..2026",
+      "\"5G traffic\" machine learning service classification dataset time series bandwidth throughput features random forest games 5G dataset gaming 2025 paper"
+    ],
+    "note": "Tìm cách dùng chuỗi theo thời gian, chọn MEGA24 và VID23."
+  },
+  {
+    "id": "q7",
+    "utc": "2026-12-20 13:23:22 UTC",
+    "queries": [
+      "\"Video Stream Recognition Using Bitstream Shape\" site:pmc.ncbi.nlm.nih.gov OR site:pubmed.ncbi.nlm.nih.gov",
+      "\"Real-time Traffic Classification for 5G NSA Encrypted\" DOI Fei IEEE",
+      "\"MEGATRON: Machine Learning in 5G with Analysis\" DOI IEEE ICC"
+    ],
+    "note": "Đối chiếu toàn văn, xác định metadata của VID23, NSA23, MEGA24."
+  },
+  {
+    "id": "q8",
+    "utc": "2026-12-20 13:24:07 UTC",
+    "queries": [
+      "\"traffic classification\" \"time series\" \"throughput\" 5G downlink app classification 1D CNN k-nearest neighbors streaming based throughput traffic classification filetype:pdf 2022..2026",
+      "\"Encrypted traffic classification\" \"ROCKET\" time series classification Minirocket 2024 5G internet traffic application filetype:pdf",
+      "application \"bitstream\" traffic shape 2022 Darius application recognition algorithms filetype:pdf"
+    ],
+    "note": "Mở rộng chuỗi thời gian và phương pháp đơn giản, tìm đầu mối cho L125."
+  },
+  {
+    "id": "q9",
+    "utc": "2026-12-20 13:24:13 UTC",
+    "queries": [
+      "\"When Simple Model Just Works\" classification traffic features PDF",
+      "\"traffic classification\" \"CESNET-QUIC22\" \"Random Forest\" trees features setup sklearn 2023 2024 filetype:pdf",
+      "traffic classification \"5G\" application recognition traffic features averaging random forest \"100 trees\" filetype:pdf 2022..2026"
+    ],
+    "note": "Chọn QUIC23 và L125 vì có mô tả quy trình và kết quả kiểm tra khác thời gian."
+  },
+  {
+    "id": "q10",
+    "utc": "2026-12-20 13:24:53 UTC",
+    "queries": [
+      "\"Encrypted traffic classification: the QUIC case\" \"10.23919\" TMA 2023",
+      "\"MEGATRON\" Belgiovine \"10.1109/ICNC\" 2024",
+      "\"When Simple Model Just Works\" \"10.\" Jerabek network traffic classification DOI 2025 2026"
+    ],
+    "note": "Kiểm tra DOI của QUIC23 và đối chiếu nguồn TMA."
+  },
+  {
+    "id": "q11",
+    "utc": "2026-12-20 13:25:00 UTC",
+    "queries": [
+      "\"MEGATRON: Machine Learning in 5G with Analysis of Traffic in Open Radio Access Networks\" \"DOI\" IEEE 2024 Belgiovine"
+    ],
+    "note": "Kiểm tra MEGA24 và đối chiếu kỷ yếu ICNC."
+  },
+  {
+    "id": "q12",
+    "utc": "2026-12-20 13:25:02 UTC",
+    "queries": [
+      "\"ET-BERT: A Contextualized Datagram\" 2022 10.1145 ACM",
+      "\"When Simple Model Just Works\" network traffic classification IEEE 2025 2026 conference TMA DOI arxiv"
+    ],
+    "note": "Kiểm tra ET22 qua ACM và PDF, phân biệt bản thảo L125."
+  },
+  {
+    "id": "q13",
+    "utc": "2026-12-20 13:31:17 UTC",
+    "queries": [
+      "\"GAViST5G\" -Descriptor -Kaggle traffic classification AI 2026 accuracy model results",
+      "\"GAViST5G\" 5G traffic application classification encrypted gaming 2026 accuracy Random Forest -Descriptor",
+      "\"gaming and video streaming traffic for 5G\" traffic classification model accuracy XGBoost 2026 AI -Descriptor"
+    ],
+    "note": "Tìm lại trực tiếp GAViST5G với các loại trừ. Chưa xác minh được bài chấm cùng manifest của dự án."
+  }
+]

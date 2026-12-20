@@ -1,0 +1,479 @@
+{
+  "id": "hierarchical_Logistic_ABCD30",
+  "task": "hierarchical",
+  "name": "Logistic",
+  "bundle": "ABCD",
+  "width_s": 30,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio",
+    "median_mbps",
+    "min_mbps",
+    "p10_mbps",
+    "p25_mbps",
+    "p75_mbps",
+    "p90_mbps",
+    "iqr_mbps",
+    "cv_mbps",
+    "observed_zero_ratio",
+    "rtt_mean_ms",
+    "rtt_median_ms",
+    "rtt_std_ms",
+    "rtt_min_ms",
+    "rtt_max_ms",
+    "rtt_p95_ms",
+    "rtt_valid_seconds",
+    "mean_abs_delta_mbps",
+    "std_delta_mbps",
+    "p95_abs_delta_mbps",
+    "burst_fraction",
+    "active_fraction",
+    "adjacent_fraction",
+    "max_gap_seconds",
+    "max_active_run_seconds",
+    "switch_fraction",
+    "rtt_mean_abs_delta_ms"
+  ],
+  "fitted_n": 9416,
+  "groups": 76,
+  "fit_full_dev_s": 0.190907100000004,
+  "serialized_bytes": 6312,
+  "artifact": "models/phase04/hierarchical_Logistic_ABCD30.joblib",
+  "sha256": "077f42666ccc6d76c25b87d34d90cfdf877ec86326b5adeebe77ab92a4bcc67c",
+  "oof": "evaluation/phase04/hierarchical_Logistic_ABCD30.parquet",
+  "oof_sha256": "fa8718294cfb1e042a207ef3a6bdbf73f3d8e6a2660ea1d0f7ad69f8032f1654",
+  "pooled": {
+    "accuracy": 0.8768054375531011,
+    "macro_f1": 0.8319904225430642
+  },
+  "config": {
+    "task": "hierarchical",
+    "name": "Logistic",
+    "params": {
+      "C": 0.1,
+      "solver": "lbfgs",
+      "max_iter": 2000,
+      "class_weight": "balanced",
+      "tol": 0.0001
+    },
+    "steps": {}
+  },
+  "outer": [
+    {
+      "task": "hierarchical",
+      "model": "Logistic",
+      "fold": 0,
+      "train_windows": 6938,
+      "val_windows": 2478,
+      "train_groups": 58,
+      "val_groups": 18,
+      "fit_s": 1.0328604999999698,
+      "predict_ms": 8.436199999778182,
+      "us_per_window": 3.4044390636715827,
+      "train_accuracy": 0.9347074084750648,
+      "train_macro_f1": 0.8916081359266952,
+      "val_accuracy": 0.8333333333333334,
+      "val_macro_f1": 0.7455999318670143,
+      "gap": 0.14600820405968085,
+      "config": {
+        "task": "hierarchical",
+        "name": "Logistic",
+        "params": {
+          "C": 2.0,
+          "solver": "lbfgs",
+          "max_iter": 2000,
+          "class_weight": "balanced",
+          "tol": 0.0001
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "Logistic",
+      "fold": 1,
+      "train_windows": 7131,
+      "val_windows": 2285,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.3515194999999949,
+      "predict_ms": 5.93380000009347,
+      "us_per_window": 2.5968490153581927,
+      "train_accuracy": 0.9333894264479036,
+      "train_macro_f1": 0.8851877520775918,
+      "val_accuracy": 0.9146608315098468,
+      "val_macro_f1": 0.8981056322899172,
+      "gap": -0.012917880212325428,
+      "config": {
+        "task": "hierarchical",
+        "name": "Logistic",
+        "params": {
+          "C": 2.0,
+          "solver": "lbfgs",
+          "max_iter": 2000,
+          "class_weight": "balanced",
+          "tol": 0.0001
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "Logistic",
+      "fold": 2,
+      "train_windows": 7517,
+      "val_windows": 1899,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.2836562999996204,
+      "predict_ms": 3.3062999996218423,
+      "us_per_window": 1.7410742494059201,
+      "train_accuracy": 0.9302913396301716,
+      "train_macro_f1": 0.8788114074015752,
+      "val_accuracy": 0.8578199052132701,
+      "val_macro_f1": 0.8431198559196132,
+      "gap": 0.0356915514819619,
+      "config": {
+        "task": "hierarchical",
+        "name": "Logistic",
+        "params": {
+          "C": 2.0,
+          "solver": "lbfgs",
+          "max_iter": 2000,
+          "class_weight": "balanced",
+          "tol": 0.0001
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "Logistic",
+      "fold": 3,
+      "train_windows": 6662,
+      "val_windows": 2754,
+      "train_groups": 56,
+      "val_groups": 20,
+      "fit_s": 0.09776959999999235,
+      "predict_ms": 3.850999999940541,
+      "us_per_window": 1.3983297022296808,
+      "train_accuracy": 0.9061843290303212,
+      "train_macro_f1": 0.8600173140827957,
+      "val_accuracy": 0.8976034858387799,
+      "val_macro_f1": 0.8504503488357028,
+      "gap": 0.009566965247092885,
+      "config": {
+        "task": "hierarchical",
+        "name": "Logistic",
+        "params": {
+          "C": 0.1,
+          "solver": "lbfgs",
+          "max_iter": 2000,
+          "class_weight": "balanced",
+          "tol": 0.0001
+        },
+        "steps": {}
+      }
+    }
+  ],
+  "inner": [
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.8039804752322002,
+      "rounds": {},
+      "fit_and_predict_s": 0.13418760000013208,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.8259309110608138,
+      "rounds": {},
+      "fit_and_predict_s": 0.20144989999971585,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.7354470966400519,
+      "rounds": {},
+      "fit_and_predict_s": 0.09476200000017343,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.7488845615097791,
+      "rounds": {},
+      "fit_and_predict_s": 0.12654870000005758,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.8525990017823742,
+      "rounds": {},
+      "fit_and_predict_s": 0.10630639999999403,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.8520730009963324,
+      "rounds": {},
+      "fit_and_predict_s": 0.2744388999999501,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.6045462538742701,
+      "rounds": {},
+      "fit_and_predict_s": 0.15253539999957866,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.5882612299016252,
+      "rounds": {},
+      "fit_and_predict_s": 0.20962439999993876,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.8443147463297141,
+      "rounds": {},
+      "fit_and_predict_s": 0.15015959999982442,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.8888251234399842,
+      "rounds": {},
+      "fit_and_predict_s": 0.26383979999991425,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.7562214838084707,
+      "rounds": {},
+      "fit_and_predict_s": 0.13265660000024582,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.7455077168726885,
+      "rounds": {},
+      "fit_and_predict_s": 0.24049079999986134,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.7945707906067592,
+      "rounds": {},
+      "fit_and_predict_s": 0.11809279999988576,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.8090761517986745,
+      "rounds": {},
+      "fit_and_predict_s": 0.2046781000003648,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.8416693674980481,
+      "rounds": {},
+      "fit_and_predict_s": 0.13669320000008156,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.8480614460750528,
+      "rounds": {},
+      "fit_and_predict_s": 0.1842543000002479,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.7910498567394705,
+      "rounds": {},
+      "fit_and_predict_s": 0.10486850000006598,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.7978529549062658,
+      "rounds": {},
+      "fit_and_predict_s": 0.18146160000014788,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.9257212700490351,
+      "rounds": {},
+      "fit_and_predict_s": 0.09788310000021738,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.9161829141622786,
+      "rounds": {},
+      "fit_and_predict_s": 0.17426350000005186,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.6591466785411751,
+      "rounds": {},
+      "fit_and_predict_s": 0.0799963000004027,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.5794629212817798,
+      "rounds": {},
+      "fit_and_predict_s": 0.09357060000002093,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.7422564557948397,
+      "rounds": {},
+      "fit_and_predict_s": 0.07318789999999353,
+      "n_fit": 4273,
+      "n_valid": 2389
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.7478678115792289,
+      "rounds": {},
+      "fit_and_predict_s": 0.12314180000021224,
+      "n_fit": 4273,
+      "n_valid": 2389
+    }
+  ],
+  "errors": [
+    {
+      "task": "hierarchical",
+      "model": "Logistic",
+      "fold": 0,
+      "windows": 2478,
+      "gate_errors": 2,
+      "child_errors_with_right_gate": 411,
+      "wrong_total": 413,
+      "oracle_correct": 2067,
+      "oracle_accuracy": 0.8341404358353511,
+      "oracle_f1": 0.7473237544683611,
+      "gate_cost_accuracy": 0.0008071025020177647
+    },
+    {
+      "task": "hierarchical",
+      "model": "Logistic",
+      "fold": 1,
+      "windows": 2285,
+      "gate_errors": 2,
+      "child_errors_with_right_gate": 193,
+      "wrong_total": 195,
+      "oracle_correct": 2091,
+      "oracle_accuracy": 0.9150984682713348,
+      "oracle_f1": 0.8984957887376714,
+      "gate_cost_accuracy": 0.0004376367614880028
+    },
+    {
+      "task": "hierarchical",
+      "model": "Logistic",
+      "fold": 2,
+      "windows": 1899,
+      "gate_errors": 0,
+      "child_errors_with_right_gate": 270,
+      "wrong_total": 270,
+      "oracle_correct": 1629,
+      "oracle_accuracy": 0.8578199052132701,
+      "oracle_f1": 0.8431198559196132,
+      "gate_cost_accuracy": 0.0
+    },
+    {
+      "task": "hierarchical",
+      "model": "Logistic",
+      "fold": 3,
+      "windows": 2754,
+      "gate_errors": 118,
+      "child_errors_with_right_gate": 164,
+      "wrong_total": 282,
+      "oracle_correct": 2589,
+      "oracle_accuracy": 0.9400871459694989,
+      "oracle_f1": 0.8836735749198829,
+      "gate_cost_accuracy": 0.042483660130719025
+    }
+  ],
+  "routing": []
+}

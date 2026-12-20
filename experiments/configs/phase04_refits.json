@@ -1,0 +1,422 @@
+{
+  "binary_DecisionTree_ABCD30": {
+    "task": "binary",
+    "name": "DecisionTree",
+    "params": {
+      "max_depth": 10,
+      "min_samples_leaf": 5,
+      "class_weight": "balanced"
+    },
+    "steps": {}
+  },
+  "binary_Dummy_ABCD30": {
+    "task": "binary",
+    "name": "Dummy",
+    "params": {
+      "strategy": "prior"
+    },
+    "steps": {}
+  },
+  "binary_HDBSCAN_ABCD30": {
+    "task": "binary",
+    "name": "HDBSCAN",
+    "route": {
+      "purity": 0.9,
+      "membership": 0.5
+    },
+    "rf": null,
+    "cluster": {
+      "min_cluster_size": 60,
+      "min_samples": 10,
+      "prediction_data": true,
+      "core_dist_n_jobs": 1,
+      "cluster_selection_method": "eom"
+    },
+    "cluster_cap": 6000
+  },
+  "binary_Hybrid_ABCD30": {
+    "task": "binary",
+    "name": "Hybrid",
+    "route": {
+      "purity": 0.9,
+      "membership": 0.5
+    },
+    "rf": {
+      "task": "binary",
+      "name": "RF",
+      "params": {
+        "n_estimators": 80,
+        "max_depth": 15,
+        "min_samples_leaf": 2,
+        "max_features": "sqrt",
+        "max_samples": 0.8,
+        "class_weight": "balanced_subsample"
+      },
+      "steps": {}
+    },
+    "cluster": {
+      "min_cluster_size": 60,
+      "min_samples": 10,
+      "prediction_data": true,
+      "core_dist_n_jobs": 1,
+      "cluster_selection_method": "eom"
+    },
+    "cluster_cap": 6000
+  },
+  "binary_KNN_ABCD30": {
+    "task": "binary",
+    "name": "KNN",
+    "params": {
+      "n_neighbors": 21,
+      "weights": "distance",
+      "algorithm": "brute",
+      "p": 2
+    },
+    "steps": {}
+  },
+  "binary_LightGBM_ABCD30": {
+    "task": "binary",
+    "name": "LightGBM",
+    "params": {
+      "n_estimators": 110,
+      "max_depth": 4,
+      "num_leaves": 12,
+      "learning_rate": 0.09,
+      "min_child_samples": 15,
+      "subsample": 0.85,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 2.0,
+      "max_bin": 127,
+      "verbosity": -1,
+      "force_col_wise": true,
+      "deterministic": true
+    },
+    "steps": {
+      "root": 110
+    }
+  },
+  "binary_Logistic_ABCD30": {
+    "task": "binary",
+    "name": "Logistic",
+    "params": {
+      "C": 0.1,
+      "solver": "lbfgs",
+      "max_iter": 2000,
+      "class_weight": "balanced",
+      "tol": 0.0001
+    },
+    "steps": {}
+  },
+  "binary_RF_ABCD30": {
+    "task": "binary",
+    "name": "RF",
+    "params": {
+      "n_estimators": 80,
+      "max_depth": 15,
+      "min_samples_leaf": 2,
+      "max_features": "sqrt",
+      "max_samples": 0.8,
+      "class_weight": "balanced_subsample"
+    },
+    "steps": {}
+  },
+  "binary_SVM_ABCD30": {
+    "task": "binary",
+    "name": "SVM",
+    "params": {
+      "kernel": "rbf",
+      "C": 6.0,
+      "gamma": "scale",
+      "class_weight": "balanced",
+      "cache_size": 256
+    },
+    "steps": {}
+  },
+  "binary_XGBoost_ABCD30": {
+    "task": "binary",
+    "name": "XGBoost",
+    "params": {
+      "n_estimators": 110,
+      "max_depth": 3,
+      "learning_rate": 0.09,
+      "subsample": 0.85,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 2.0,
+      "min_child_weight": 4,
+      "tree_method": "hist",
+      "max_bin": 128
+    },
+    "steps": {
+      "root": 88
+    }
+  },
+  "hierarchical_DecisionTree_ABCD30": {
+    "task": "hierarchical",
+    "name": "DecisionTree",
+    "params": {
+      "max_depth": 5,
+      "min_samples_leaf": 12,
+      "class_weight": "balanced"
+    },
+    "steps": {}
+  },
+  "hierarchical_Dummy_ABCD30": {
+    "task": "hierarchical",
+    "name": "Dummy",
+    "params": {
+      "strategy": "prior"
+    },
+    "steps": {}
+  },
+  "hierarchical_KNN_ABCD30": {
+    "task": "hierarchical",
+    "name": "KNN",
+    "params": {
+      "n_neighbors": 7,
+      "weights": "distance",
+      "algorithm": "brute",
+      "p": 2
+    },
+    "steps": {}
+  },
+  "hierarchical_LightGBM_ABCD30": {
+    "task": "hierarchical",
+    "name": "LightGBM",
+    "params": {
+      "n_estimators": 110,
+      "max_depth": 4,
+      "num_leaves": 12,
+      "learning_rate": 0.09,
+      "min_child_samples": 15,
+      "subsample": 0.85,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 2.0,
+      "max_bin": 127,
+      "verbosity": -1,
+      "force_col_wise": true,
+      "deterministic": true
+    },
+    "steps": {
+      "root": 110,
+      "Gaming": 74,
+      "Streaming": 48
+    }
+  },
+  "hierarchical_Logistic_ABCD30": {
+    "task": "hierarchical",
+    "name": "Logistic",
+    "params": {
+      "C": 0.1,
+      "solver": "lbfgs",
+      "max_iter": 2000,
+      "class_weight": "balanced",
+      "tol": 0.0001
+    },
+    "steps": {}
+  },
+  "hierarchical_RF_ABCD30": {
+    "task": "hierarchical",
+    "name": "RF",
+    "params": {
+      "n_estimators": 80,
+      "max_depth": 15,
+      "min_samples_leaf": 2,
+      "max_features": "sqrt",
+      "max_samples": 0.8,
+      "class_weight": "balanced_subsample"
+    },
+    "steps": {}
+  },
+  "hierarchical_SVM_ABCD30": {
+    "task": "hierarchical",
+    "name": "SVM",
+    "params": {
+      "kernel": "rbf",
+      "C": 6.0,
+      "gamma": "scale",
+      "class_weight": "balanced",
+      "cache_size": 256
+    },
+    "steps": {}
+  },
+  "hierarchical_XGBoost_ABCD30": {
+    "task": "hierarchical",
+    "name": "XGBoost",
+    "params": {
+      "n_estimators": 110,
+      "max_depth": 3,
+      "learning_rate": 0.09,
+      "subsample": 0.85,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 2.0,
+      "min_child_weight": 4,
+      "tree_method": "hist",
+      "max_bin": 128
+    },
+    "steps": {
+      "root": 88,
+      "Gaming": 110,
+      "Streaming": 109
+    }
+  },
+  "multiclass_DecisionTree_ABCD30": {
+    "task": "multiclass",
+    "name": "DecisionTree",
+    "params": {
+      "max_depth": 5,
+      "min_samples_leaf": 12,
+      "class_weight": "balanced"
+    },
+    "steps": {}
+  },
+  "multiclass_Dummy_ABCD30": {
+    "task": "multiclass",
+    "name": "Dummy",
+    "params": {
+      "strategy": "prior"
+    },
+    "steps": {}
+  },
+  "multiclass_HDBSCAN_ABCD30": {
+    "task": "multiclass",
+    "name": "HDBSCAN",
+    "route": {
+      "purity": 0.9,
+      "membership": 0.5
+    },
+    "rf": null,
+    "cluster": {
+      "min_cluster_size": 60,
+      "min_samples": 10,
+      "prediction_data": true,
+      "core_dist_n_jobs": 1,
+      "cluster_selection_method": "eom"
+    },
+    "cluster_cap": 6000
+  },
+  "multiclass_Hybrid_ABCD30": {
+    "task": "multiclass",
+    "name": "Hybrid",
+    "route": {
+      "purity": 0.995,
+      "membership": 0.9
+    },
+    "rf": {
+      "task": "multiclass",
+      "name": "RF",
+      "params": {
+        "n_estimators": 80,
+        "max_depth": 15,
+        "min_samples_leaf": 2,
+        "max_features": "sqrt",
+        "max_samples": 0.8,
+        "class_weight": "balanced_subsample"
+      },
+      "steps": {}
+    },
+    "cluster": {
+      "min_cluster_size": 60,
+      "min_samples": 10,
+      "prediction_data": true,
+      "core_dist_n_jobs": 1,
+      "cluster_selection_method": "eom"
+    },
+    "cluster_cap": 6000
+  },
+  "multiclass_KNN_ABCD30": {
+    "task": "multiclass",
+    "name": "KNN",
+    "params": {
+      "n_neighbors": 7,
+      "weights": "distance",
+      "algorithm": "brute",
+      "p": 2
+    },
+    "steps": {}
+  },
+  "multiclass_LightGBM_ABCD30": {
+    "task": "multiclass",
+    "name": "LightGBM",
+    "params": {
+      "n_estimators": 110,
+      "max_depth": 4,
+      "num_leaves": 12,
+      "learning_rate": 0.09,
+      "min_child_samples": 15,
+      "subsample": 0.85,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 2.0,
+      "max_bin": 127,
+      "verbosity": -1,
+      "force_col_wise": true,
+      "deterministic": true
+    },
+    "steps": {
+      "root": 50
+    }
+  },
+  "multiclass_Logistic_ABCD30": {
+    "task": "multiclass",
+    "name": "Logistic",
+    "params": {
+      "C": 2.0,
+      "solver": "lbfgs",
+      "max_iter": 2000,
+      "class_weight": "balanced",
+      "tol": 0.0001
+    },
+    "steps": {}
+  },
+  "multiclass_RF_ABCD30": {
+    "task": "multiclass",
+    "name": "RF",
+    "params": {
+      "n_estimators": 80,
+      "max_depth": 15,
+      "min_samples_leaf": 2,
+      "max_features": "sqrt",
+      "max_samples": 0.8,
+      "class_weight": "balanced_subsample"
+    },
+    "steps": {}
+  },
+  "multiclass_SVM_ABCD30": {
+    "task": "multiclass",
+    "name": "SVM",
+    "params": {
+      "kernel": "rbf",
+      "C": 6.0,
+      "gamma": "scale",
+      "class_weight": "balanced",
+      "cache_size": 256
+    },
+    "steps": {}
+  },
+  "multiclass_XGBoost_ABCD30": {
+    "task": "multiclass",
+    "name": "XGBoost",
+    "params": {
+      "n_estimators": 110,
+      "max_depth": 5,
+      "learning_rate": 0.09,
+      "subsample": 0.85,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 2.0,
+      "min_child_weight": 4,
+      "tree_method": "hist",
+      "max_bin": 128
+    },
+    "steps": {
+      "root": 108
+    }
+  }
+}

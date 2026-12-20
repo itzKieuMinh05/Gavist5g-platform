@@ -1,0 +1,17 @@
+cohort,variant,split,route,windows,fraction,correct
+current_doris,benchmark,train,majority_label,4019,0.3725435669262143,4019
+current_doris,benchmark,train,rf_from_outlier,3420,0.3170189098998888,3420
+current_doris,benchmark,train,unknown_outlier,2062,0.19113830181683353,0
+current_doris,benchmark,train,random_forest,1287,0.1192992213570634,1284
+current_doris,benchmark,test,majority_label,965,0.4166666666666667,965
+current_doris,benchmark,test,rf_from_outlier,756,0.32642487046632124,756
+current_doris,benchmark,test,unknown_outlier,369,0.15932642487046633,0
+current_doris,benchmark,test,random_forest,226,0.09758203799654577,226
+current_doris,production,train,majority_label,3627,0.33620689655172414,3627
+current_doris,production,train,rf_from_outlier,3420,0.3170189098998888,3420
+current_doris,production,train,unknown_outlier,2062,0.19113830181683353,0
+current_doris,production,train,random_forest,1679,0.15563589173155357,1676
+current_doris,production,test,majority_label,936,0.40414507772020725,936
+current_doris,production,test,rf_from_outlier,756,0.32642487046632124,756
+current_doris,production,test,unknown_outlier,369,0.15932642487046633,0
+current_doris,production,test,random_forest,255,0.11010362694300518,255

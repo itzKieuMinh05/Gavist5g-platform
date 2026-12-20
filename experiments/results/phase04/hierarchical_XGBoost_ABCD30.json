@@ -1,0 +1,620 @@
+{
+  "id": "hierarchical_XGBoost_ABCD30",
+  "task": "hierarchical",
+  "name": "XGBoost",
+  "bundle": "ABCD",
+  "width_s": 30,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio",
+    "median_mbps",
+    "min_mbps",
+    "p10_mbps",
+    "p25_mbps",
+    "p75_mbps",
+    "p90_mbps",
+    "iqr_mbps",
+    "cv_mbps",
+    "observed_zero_ratio",
+    "rtt_mean_ms",
+    "rtt_median_ms",
+    "rtt_std_ms",
+    "rtt_min_ms",
+    "rtt_max_ms",
+    "rtt_p95_ms",
+    "rtt_valid_seconds",
+    "mean_abs_delta_mbps",
+    "std_delta_mbps",
+    "p95_abs_delta_mbps",
+    "burst_fraction",
+    "active_fraction",
+    "adjacent_fraction",
+    "max_gap_seconds",
+    "max_active_run_seconds",
+    "switch_fraction",
+    "rtt_mean_abs_delta_ms"
+  ],
+  "fitted_n": 9416,
+  "groups": 76,
+  "fit_full_dev_s": 0.9628600000000915,
+  "serialized_bytes": 152864,
+  "artifact": "models/phase04/hierarchical_XGBoost_ABCD30.joblib",
+  "sha256": "daabc1d1acce9afc6ee47bdc3d2416e2532f24bc24ed9fdf654f4fa55d41e5f9",
+  "oof": "evaluation/phase04/hierarchical_XGBoost_ABCD30.parquet",
+  "oof_sha256": "9b00eae7c095d1d7c54413ccf7d91b1e603b15a3e8d85897bff0785a4ab173ba",
+  "pooled": {
+    "accuracy": 0.9508283772302464,
+    "macro_f1": 0.9045262439093411
+  },
+  "config": {
+    "task": "hierarchical",
+    "name": "XGBoost",
+    "params": {
+      "n_estimators": 110,
+      "max_depth": 3,
+      "learning_rate": 0.09,
+      "subsample": 0.85,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 2.0,
+      "min_child_weight": 4,
+      "tree_method": "hist",
+      "max_bin": 128
+    },
+    "steps": {
+      "root": 88,
+      "Gaming": 110,
+      "Streaming": 109
+    }
+  },
+  "outer": [
+    {
+      "task": "hierarchical",
+      "model": "XGBoost",
+      "fold": 0,
+      "train_windows": 6938,
+      "val_windows": 2478,
+      "train_groups": 58,
+      "val_groups": 18,
+      "fit_s": 0.6658621999999923,
+      "predict_ms": 17.18140000002677,
+      "us_per_window": 6.933575464094742,
+      "train_accuracy": 0.9979821274142404,
+      "train_macro_f1": 0.9960910244280422,
+      "val_accuracy": 0.9309927360774818,
+      "val_macro_f1": 0.8652878363103037,
+      "gap": 0.1308031881177385,
+      "config": {
+        "task": "hierarchical",
+        "name": "XGBoost",
+        "params": {
+          "n_estimators": 110,
+          "max_depth": 5,
+          "learning_rate": 0.09,
+          "subsample": 0.85,
+          "colsample_bytree": 0.8,
+          "reg_alpha": 0.1,
+          "reg_lambda": 2.0,
+          "min_child_weight": 4,
+          "tree_method": "hist",
+          "max_bin": 128
+        },
+        "steps": {
+          "root": 89,
+          "Gaming": 106,
+          "Streaming": 68
+        }
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "XGBoost",
+      "fold": 1,
+      "train_windows": 7131,
+      "val_windows": 2285,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.9591260000001967,
+      "predict_ms": 29.50299999974959,
+      "us_per_window": 12.911597374069842,
+      "train_accuracy": 0.9990183704950217,
+      "train_macro_f1": 0.9983971275982283,
+      "val_accuracy": 0.9588621444201313,
+      "val_macro_f1": 0.9443933716717005,
+      "gap": 0.05400375592652784,
+      "config": {
+        "task": "hierarchical",
+        "name": "XGBoost",
+        "params": {
+          "n_estimators": 110,
+          "max_depth": 5,
+          "learning_rate": 0.09,
+          "subsample": 0.85,
+          "colsample_bytree": 0.8,
+          "reg_alpha": 0.1,
+          "reg_lambda": 2.0,
+          "min_child_weight": 4,
+          "tree_method": "hist",
+          "max_bin": 128
+        },
+        "steps": {
+          "root": 91,
+          "Gaming": 110,
+          "Streaming": 106
+        }
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "XGBoost",
+      "fold": 2,
+      "train_windows": 7517,
+      "val_windows": 1899,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.8741691999998693,
+      "predict_ms": 14.71960000026229,
+      "us_per_window": 7.751237493555708,
+      "train_accuracy": 0.9948117600106425,
+      "train_macro_f1": 0.9917310615001022,
+      "val_accuracy": 0.9757767245918905,
+      "val_macro_f1": 0.9574442924217949,
+      "gap": 0.0342867690783073,
+      "config": {
+        "task": "hierarchical",
+        "name": "XGBoost",
+        "params": {
+          "n_estimators": 110,
+          "max_depth": 3,
+          "learning_rate": 0.09,
+          "subsample": 0.85,
+          "colsample_bytree": 0.8,
+          "reg_alpha": 0.1,
+          "reg_lambda": 2.0,
+          "min_child_weight": 4,
+          "tree_method": "hist",
+          "max_bin": 128
+        },
+        "steps": {
+          "root": 84,
+          "Gaming": 103,
+          "Streaming": 110
+        }
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "XGBoost",
+      "fold": 3,
+      "train_windows": 6662,
+      "val_windows": 2754,
+      "train_groups": 56,
+      "val_groups": 20,
+      "fit_s": 0.7184698000000935,
+      "predict_ms": 18.599100000301405,
+      "us_per_window": 6.753485838889399,
+      "train_accuracy": 0.9957970579405584,
+      "train_macro_f1": 0.9953174147099108,
+      "val_accuracy": 0.9448075526506899,
+      "val_macro_f1": 0.8784944168260509,
+      "gap": 0.11682299788385986,
+      "config": {
+        "task": "hierarchical",
+        "name": "XGBoost",
+        "params": {
+          "n_estimators": 110,
+          "max_depth": 3,
+          "learning_rate": 0.09,
+          "subsample": 0.85,
+          "colsample_bytree": 0.8,
+          "reg_alpha": 0.1,
+          "reg_lambda": 2.0,
+          "min_child_weight": 4,
+          "tree_method": "hist",
+          "max_bin": 128
+        },
+        "steps": {
+          "root": 81,
+          "Gaming": 108,
+          "Streaming": 110
+        }
+      }
+    }
+  ],
+  "inner": [
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.7068602616865981,
+      "rounds": {
+        "root": 99,
+        "Gaming": 14,
+        "Streaming": 35
+      },
+      "fit_and_predict_s": 0.4731352000003426,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.70833670888717,
+      "rounds": {
+        "root": 99,
+        "Gaming": 14,
+        "Streaming": 35
+      },
+      "fit_and_predict_s": 0.5115870000004179,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.8856000257625507,
+      "rounds": {
+        "root": 89,
+        "Gaming": 109,
+        "Streaming": 109
+      },
+      "fit_and_predict_s": 1.2378422000001592,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.9054830361233052,
+      "rounds": {
+        "root": 89,
+        "Gaming": 106,
+        "Streaming": 109
+      },
+      "fit_and_predict_s": 1.0088894999998956,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.9274347850008043,
+      "rounds": {
+        "root": 81,
+        "Gaming": 110,
+        "Streaming": 57
+      },
+      "fit_and_predict_s": 0.7193397999999434,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.927951684545399,
+      "rounds": {
+        "root": 81,
+        "Gaming": 109,
+        "Streaming": 68
+      },
+      "fit_and_predict_s": 0.9241257999997288,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.7748554851392996,
+      "rounds": {
+        "root": 99,
+        "Gaming": 110,
+        "Streaming": 24
+      },
+      "fit_and_predict_s": 0.6341544000001704,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.7878481733876433,
+      "rounds": {
+        "root": 99,
+        "Gaming": 110,
+        "Streaming": 26
+      },
+      "fit_and_predict_s": 0.7122740000004342,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.9451334646112471,
+      "rounds": {
+        "root": 89,
+        "Gaming": 110,
+        "Streaming": 109
+      },
+      "fit_and_predict_s": 0.8534838000000491,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.944819357707909,
+      "rounds": {
+        "root": 89,
+        "Gaming": 108,
+        "Streaming": 106
+      },
+      "fit_and_predict_s": 0.9372879000002285,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.9519476976202101,
+      "rounds": {
+        "root": 91,
+        "Gaming": 110,
+        "Streaming": 110
+      },
+      "fit_and_predict_s": 0.8709094999999252,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.9485551599122264,
+      "rounds": {
+        "root": 91,
+        "Gaming": 110,
+        "Streaming": 110
+      },
+      "fit_and_predict_s": 0.9642305000002125,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.9253756357607149,
+      "rounds": {
+        "root": 86,
+        "Gaming": 103,
+        "Streaming": 110
+      },
+      "fit_and_predict_s": 0.9533285000002252,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.9343108831514441,
+      "rounds": {
+        "root": 86,
+        "Gaming": 110,
+        "Streaming": 103
+      },
+      "fit_and_predict_s": 1.0253000999996402,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.9065233939156662,
+      "rounds": {
+        "root": 84,
+        "Gaming": 48,
+        "Streaming": 110
+      },
+      "fit_and_predict_s": 0.8364364999997633,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.8422145818327086,
+      "rounds": {
+        "root": 84,
+        "Gaming": 54,
+        "Streaming": 89
+      },
+      "fit_and_predict_s": 0.8591174999996838,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.8839020817877593,
+      "rounds": {
+        "root": 73,
+        "Gaming": 110,
+        "Streaming": 79
+      },
+      "fit_and_predict_s": 0.7742131999998492,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.882917679795377,
+      "rounds": {
+        "root": 73,
+        "Gaming": 110,
+        "Streaming": 104
+      },
+      "fit_and_predict_s": 0.96209269999963,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.9324093092527,
+      "rounds": {
+        "root": 100,
+        "Gaming": 54,
+        "Streaming": 110
+      },
+      "fit_and_predict_s": 0.7158479999998235,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.9194528897871164,
+      "rounds": {
+        "root": 100,
+        "Gaming": 55,
+        "Streaming": 105
+      },
+      "fit_and_predict_s": 0.8570134999999937,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.6371558243749512,
+      "rounds": {
+        "root": 78,
+        "Gaming": 110,
+        "Streaming": 28
+      },
+      "fit_and_predict_s": 0.6340522000000419,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.6351787219873629,
+      "rounds": {
+        "root": 78,
+        "Gaming": 107,
+        "Streaming": 28
+      },
+      "fit_and_predict_s": 0.6788717999997971,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.8838442222367865,
+      "rounds": {
+        "root": 81,
+        "Gaming": 108,
+        "Streaming": 110
+      },
+      "fit_and_predict_s": 1.0822375000002467,
+      "n_fit": 4273,
+      "n_valid": 2389
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.8823178807380178,
+      "rounds": {
+        "root": 81,
+        "Gaming": 89,
+        "Streaming": 110
+      },
+      "fit_and_predict_s": 0.9514616000001297,
+      "n_fit": 4273,
+      "n_valid": 2389
+    }
+  ],
+  "errors": [
+    {
+      "task": "hierarchical",
+      "model": "XGBoost",
+      "fold": 0,
+      "windows": 2478,
+      "gate_errors": 2,
+      "child_errors_with_right_gate": 169,
+      "wrong_total": 171,
+      "oracle_correct": 2309,
+      "oracle_accuracy": 0.9317998385794996,
+      "oracle_f1": 0.8656931456135724,
+      "gate_cost_accuracy": 0.0008071025020177647
+    },
+    {
+      "task": "hierarchical",
+      "model": "XGBoost",
+      "fold": 1,
+      "windows": 2285,
+      "gate_errors": 1,
+      "child_errors_with_right_gate": 93,
+      "wrong_total": 94,
+      "oracle_correct": 2191,
+      "oracle_accuracy": 0.9588621444201313,
+      "oracle_f1": 0.9441731886982215,
+      "gate_cost_accuracy": 0.0
+    },
+    {
+      "task": "hierarchical",
+      "model": "XGBoost",
+      "fold": 2,
+      "windows": 1899,
+      "gate_errors": 1,
+      "child_errors_with_right_gate": 45,
+      "wrong_total": 46,
+      "oracle_correct": 1854,
+      "oracle_accuracy": 0.976303317535545,
+      "oracle_f1": 0.9582614385797464,
+      "gate_cost_accuracy": 0.0005265929436545358
+    },
+    {
+      "task": "hierarchical",
+      "model": "XGBoost",
+      "fold": 3,
+      "windows": 2754,
+      "gate_errors": 0,
+      "child_errors_with_right_gate": 152,
+      "wrong_total": 152,
+      "oracle_correct": 2602,
+      "oracle_accuracy": 0.9448075526506899,
+      "oracle_f1": 0.8784944168260509,
+      "gate_cost_accuracy": 0.0
+    }
+  ],
+  "routing": []
+}

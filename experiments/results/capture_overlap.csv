@@ -1,0 +1,20 @@
+session_a,session_b,application_a,application_b,matched_events_no_rtt,matched_events_including_rtt,smaller_events,fraction_smaller,matched_seconds,bytes_pearson,exclude_superset,legacy_cross_split
+Global/Online Gaming/LOL/LOL3JabriyaAgg.csv,Global/Online Gaming/LOL/LOL3SulaibikhatAgg.csv,LOL,LOL,1,0,6719,0.0001488316713796696,3279,0.07106888545586129,,False
+Global/Online Gaming/TFT/TFT1JabriyaAgg.csv,Global/Online Gaming/TFT/TFT1SulaibikhatAgg.csv,TFT,TFT,3,0,10892,0.00027543150936467134,4411,0.606251664762838,,False
+Global/Online Gaming/VAL/VAL1JabriyaAgg.csv,Global/Online Gaming/VAL/VAL1LondonAgg.csv,VAL,VAL,0,0,5709,0.0,1454,-0.03185281776507624,,True
+Global/Online Gaming/VAL/VAL4CairoAgg.csv,Global/Online Gaming/VAL/VAL5CairoAgg.csv,VAL,VAL,9,0,4449,0.0020229265003371545,562,0.09360283500777576,,True
+Global/Video Streaming/YouTubeAbuDhabiAgg.csv,Global/Video Streaming/YouTubeOttawaAgg.csv,YouTube,YouTube,0,0,8281,0.0,941,-0.04253257332315987,,False
+Global/Video Streaming/YouTubeMangafAgg.csv,Global/Video Streaming/YouTubeSulaibikhatAgg.csv,YouTube,YouTube,0,0,6028,0.0,571,-0.09800217434159528,,False
+Global/Video Streaming/YouTubeTaipei2Agg.csv,Global/Video Streaming/YouTubeTaipeiAgg.csv,YouTube,YouTube,0,0,13025,0.0,1,,,True
+Local/Online Gaming/TFT/TFT1Agg.csv,Local/Video Streaming/YouTube/YouTube10Agg.csv,TFT,YouTube,0,0,3897,0.0,637,0.055980563779882524,,True
+Local/Video Streaming/Crave/Crave10Agg.csv,Local/Video Streaming/YouTube/YouTube15Agg.csv,Crave,YouTube,3494,57,3494,1.0,977,0.9999919362085932,Local/Video Streaming/YouTube/YouTube15Agg.csv,False
+Local/Video Streaming/Crave/Crave1Agg.csv,Local/Video Streaming/YouTube/YouTube16Agg.csv,Crave,YouTube,7958,26,7958,1.0,2234,0.9999970931895099,Local/Video Streaming/YouTube/YouTube16Agg.csv,False
+Local/Video Streaming/Crave/Crave2Agg.csv,Local/Video Streaming/YouTube/YouTube17Agg.csv,Crave,YouTube,7082,30,7082,1.0,1990,0.9999981683283403,Local/Video Streaming/YouTube/YouTube17Agg.csv,True
+Local/Video Streaming/Crave/Crave3Agg.csv,Local/Video Streaming/YouTube/YouTube18Agg.csv,Crave,YouTube,6634,24,6634,1.0,1826,0.9999957070866458,Local/Video Streaming/YouTube/YouTube18Agg.csv,False
+Local/Video Streaming/Crave/Crave4Agg.csv,Local/Video Streaming/YouTube/YouTube19Agg.csv,Crave,YouTube,8040,32,8040,1.0,2316,0.9999925149079527,Local/Video Streaming/YouTube/YouTube19Agg.csv,False
+Local/Video Streaming/Crave/Crave5Agg.csv,Local/Video Streaming/YouTube/YouTube20Agg.csv,Crave,YouTube,7457,38,7457,1.0,2127,0.9999960154584471,Local/Video Streaming/YouTube/YouTube20Agg.csv,True
+Local/Video Streaming/Crave/Crave6Agg.csv,Local/Video Streaming/YouTube/YouTube21Agg.csv,Crave,YouTube,4016,23,4016,1.0,1106,0.9999985090256778,Local/Video Streaming/YouTube/YouTube21Agg.csv,False
+Local/Video Streaming/Crave/Crave7Agg.csv,Local/Video Streaming/YouTube/YouTube22Agg.csv,Crave,YouTube,9317,33,9317,1.0,2593,0.9999990799315445,Local/Video Streaming/YouTube/YouTube22Agg.csv,True
+Local/Video Streaming/Crave/Crave8Agg.csv,Local/Video Streaming/YouTube/YouTube23Agg.csv,Crave,YouTube,3639,19,3639,1.0,1023,0.9999933233884652,Local/Video Streaming/YouTube/YouTube23Agg.csv,False
+Local/Video Streaming/Crave/Crave9Agg.csv,Local/Video Streaming/YouTube/YouTube24Agg.csv,Crave,YouTube,6420,33,6420,1.0,1783,0.9999990304477082,Local/Video Streaming/YouTube/YouTube24Agg.csv,True
+Local/Video Streaming/Netflix/Netflix8Agg.csv,Local/Video Streaming/YouTube/YouTube3Agg.csv,Netflix,YouTube,0,0,2473,0.0,176,-0.017405701236305412,,False

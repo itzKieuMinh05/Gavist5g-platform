@@ -1,0 +1,33 @@
+{
+  "phase": 8,
+  "verified_utc": "2026-12-20T13:43:59+00:00",
+  "status": "PASS",
+  "checks": {
+    "previous_phase_hashes": true,
+    "source_integrity": true,
+    "cv_and_holdout_disjoint": true,
+    "metrics_from_sealed_predictions": true,
+    "selection_unchanged": true,
+    "benchmark_units": true,
+    "per_class_support_and_coverage": true,
+    "figures_open": true,
+    "manifest": true,
+    "all_local_links": true,
+    "user_scope_respected": true,
+    "no_production_integration": true
+  },
+  "blockers": [],
+  "can_continue": false,
+  "outputs": {
+    "reports/run_manifest.json": "7e625e5a7eb78126e0cea1a76ed54ae53336fe268f0c1c0d409a16fb899c576b",
+    "reports/executive_summary.md": "ed4d6587e0a266174869fac2b105fd33b7c6b9a9fc01832e061eeb95554be772",
+    "reports/FINAL_ML_EVALUATION.md": "84b9c33824d47258de89e4801cc2468214346cfbe100a9fae05c5401219d5947",
+    "reports/integration_plan.md": "35d8327bdbd62e0e7e0ce8fb17894161f5957e7f5442cee0d1cb23c9e94f9e2a",
+    "reports/professor_feedback_matrix.md": "1201dda6190bc73365f190d6a23852a161ca3bd9ef0113ecb3719bcaceabb3bd",
+    "README.md": "cc18d54449a41b0cd9af8eda6ec9e40814f641acb125ee472c3678840803291c",
+    "results/final_summary.csv": "01f6a1f702516df763938eb253f6e2f46a4eca915e4ea2fc2c67fd9ce03cad44",
+    "results/application_test_coverage.csv": "92e022476b9f8905cdded64695d421d0bbc51989f3fffd909eee7ec5996bacef",
+    "figures/summary/application_coverage.png": "559bd0dfd5da873c54bca7993a17d21304d93bfb7a9d7924f4e06b5c2312acf5",
+    "figures/summary/application_coverage.pdf": "9ada9701395ea7a040ad4bee2b3c5c876be9c10b2111deebf7463b756a8bd81c"
+  }
+}

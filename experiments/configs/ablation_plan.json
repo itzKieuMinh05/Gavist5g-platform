@@ -1,0 +1,88 @@
+{
+  "primary": [
+    "A",
+    "AB",
+    "C",
+    "ABC",
+    "ABCD"
+  ],
+  "sensitivity_30s": [
+    "C_signal",
+    "ABD"
+  ],
+  "widths": [
+    5,
+    10,
+    15,
+    30,
+    60
+  ],
+  "settings": {
+    "RF": {
+      "n_estimators": 60,
+      "max_depth": 12,
+      "min_samples_leaf": 3,
+      "max_features": "sqrt",
+      "max_samples": 0.8,
+      "class_weight": "balanced_subsample"
+    },
+    "XGBoost": {
+      "n_estimators": 80,
+      "max_depth": 4,
+      "learning_rate": 0.09,
+      "subsample": 0.85,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 2.0,
+      "min_child_weight": 4,
+      "tree_method": "hist",
+      "max_bin": 128
+    },
+    "LightGBM": {
+      "n_estimators": 80,
+      "max_depth": 6,
+      "num_leaves": 20,
+      "learning_rate": 0.09,
+      "min_child_samples": 15,
+      "subsample": 0.85,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 2.0,
+      "max_bin": 127,
+      "verbosity": -1,
+      "force_col_wise": true,
+      "deterministic": true
+    }
+  },
+  "seed": 42,
+  "tasks": [
+    "binary",
+    "multiclass"
+  ],
+  "hybrid_route": {
+    "purity": 0.98,
+    "membership": 0.75
+  },
+  "cluster": {
+    "min_cluster_size": 60,
+    "min_samples": 10,
+    "prediction_data": true,
+    "core_dist_n_jobs": 1,
+    "cluster_selection_method": "eom"
+  },
+  "cap": 6000,
+  "hierarchy": "XGBoost and LightGBM, ABCD at each width",
+  "eligibility": "All primary fixed and nested CV families returning a label for every validation window and all 86 sessions. Sensitivities excluded.",
+  "selection_unit": "separate for binary, multiclass and hierarchical, plus combined application rank across the latter two",
+  "ranking": [
+    "mean outer fold Macro F1 within 0.01 of best",
+    "shortest observation",
+    "median feature extraction + prediction time on dev, 21 repeated batches of 128, 3 warmups, within 5% of minimum",
+    "highest CV Macro F1, then smaller artifact and lexical id"
+  ],
+  "locked_cohort": "all 28 nested ABCD30, 8 fixed A30 binary and direct controls, all matching fixed peers of selected configurations, legacy RF A30, all winners",
+  "folds": 4,
+  "manifest_sha256": "81f496360e050d92ef1625e5802561ca7174c0eeafdcd2a881f502e0cbdf7172",
+  "phase04_sha256": "101ed5be926ee76697d7ed3c1757f391ff50255c36405a6ec9bff4c428d1b0d8"
+}

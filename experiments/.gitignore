@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.cache/
+*.pyc
+!results/*.csv
+!results/**/*.csv
+# Local read-only projection and row-level derived data stay on this machine.
+data/*.parquet
+features/*.parquet

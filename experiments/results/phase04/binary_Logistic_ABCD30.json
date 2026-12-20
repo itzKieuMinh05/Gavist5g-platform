@@ -1,0 +1,426 @@
+{
+  "id": "binary_Logistic_ABCD30",
+  "task": "binary",
+  "name": "Logistic",
+  "bundle": "ABCD",
+  "width_s": 30,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio",
+    "median_mbps",
+    "min_mbps",
+    "p10_mbps",
+    "p25_mbps",
+    "p75_mbps",
+    "p90_mbps",
+    "iqr_mbps",
+    "cv_mbps",
+    "observed_zero_ratio",
+    "rtt_mean_ms",
+    "rtt_median_ms",
+    "rtt_std_ms",
+    "rtt_min_ms",
+    "rtt_max_ms",
+    "rtt_p95_ms",
+    "rtt_valid_seconds",
+    "mean_abs_delta_mbps",
+    "std_delta_mbps",
+    "p95_abs_delta_mbps",
+    "burst_fraction",
+    "active_fraction",
+    "adjacent_fraction",
+    "max_gap_seconds",
+    "max_active_run_seconds",
+    "switch_fraction",
+    "rtt_mean_abs_delta_ms"
+  ],
+  "fitted_n": 9416,
+  "groups": 76,
+  "fit_full_dev_s": 0.041932099999939965,
+  "serialized_bytes": 2352,
+  "artifact": "models/phase04/binary_Logistic_ABCD30.joblib",
+  "sha256": "32aa911aef76caf40e1a5af7ac7dcbed12371677cbb692a91af001e41e60e8d7",
+  "oof": "evaluation/phase04/binary_Logistic_ABCD30.parquet",
+  "oof_sha256": "c8841ca4cbb0f3386daeed5fabd508c0b2e5ac3e6d13140cdb085b038d34c1cf",
+  "pooled": {
+    "accuracy": 0.9870433305012745,
+    "macro_f1": 0.9865982239104769
+  },
+  "config": {
+    "task": "binary",
+    "name": "Logistic",
+    "params": {
+      "C": 0.1,
+      "solver": "lbfgs",
+      "max_iter": 2000,
+      "class_weight": "balanced",
+      "tol": 0.0001
+    },
+    "steps": {}
+  },
+  "outer": [
+    {
+      "task": "binary",
+      "model": "Logistic",
+      "fold": 0,
+      "train_windows": 6938,
+      "val_windows": 2478,
+      "train_groups": 58,
+      "val_groups": 18,
+      "fit_s": 0.030261699999755365,
+      "predict_ms": 1.9020999998247134,
+      "us_per_window": 0.7675948344732499,
+      "train_accuracy": 1.0,
+      "train_macro_f1": 1.0,
+      "val_accuracy": 0.9991928974979822,
+      "val_macro_f1": 0.9991915809583714,
+      "gap": 0.0008084190416286496,
+      "config": {
+        "task": "binary",
+        "name": "Logistic",
+        "params": {
+          "C": 2.0,
+          "solver": "lbfgs",
+          "max_iter": 2000,
+          "class_weight": "balanced",
+          "tol": 0.0001
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "binary",
+      "model": "Logistic",
+      "fold": 1,
+      "train_windows": 7131,
+      "val_windows": 2285,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.029744299999947543,
+      "predict_ms": 1.436900000044261,
+      "us_per_window": 0.6288402626014272,
+      "train_accuracy": 0.9995793016407236,
+      "train_macro_f1": 0.999549433854255,
+      "val_accuracy": 0.9991247264770241,
+      "val_macro_f1": 0.9991247222860645,
+      "gap": 0.0004247115681904612,
+      "config": {
+        "task": "binary",
+        "name": "Logistic",
+        "params": {
+          "C": 0.1,
+          "solver": "lbfgs",
+          "max_iter": 2000,
+          "class_weight": "balanced",
+          "tol": 0.0001
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "binary",
+      "model": "Logistic",
+      "fold": 2,
+      "train_windows": 7517,
+      "val_windows": 1899,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.03259019999995871,
+      "predict_ms": 1.3636999997288513,
+      "us_per_window": 0.7181147971189317,
+      "train_accuracy": 1.0,
+      "train_macro_f1": 1.0,
+      "val_accuracy": 1.0,
+      "val_macro_f1": 1.0,
+      "gap": 0.0,
+      "config": {
+        "task": "binary",
+        "name": "Logistic",
+        "params": {
+          "C": 2.0,
+          "solver": "lbfgs",
+          "max_iter": 2000,
+          "class_weight": "balanced",
+          "tol": 0.0001
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "binary",
+      "model": "Logistic",
+      "fold": 3,
+      "train_windows": 6662,
+      "val_windows": 2754,
+      "train_groups": 56,
+      "val_groups": 20,
+      "fit_s": 0.02750130000003992,
+      "predict_ms": 1.481099999637081,
+      "us_per_window": 0.5377995641383737,
+      "train_accuracy": 0.999099369558691,
+      "train_macro_f1": 0.9990904970456854,
+      "val_accuracy": 0.9571532316630356,
+      "val_macro_f1": 0.9497018688990848,
+      "gap": 0.04938862814660061,
+      "config": {
+        "task": "binary",
+        "name": "Logistic",
+        "params": {
+          "C": 0.1,
+          "solver": "lbfgs",
+          "max_iter": 2000,
+          "class_weight": "balanced",
+          "tol": 0.0001
+        },
+        "steps": {}
+      }
+    }
+  ],
+  "inner": [
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.9993543089430281,
+      "rounds": {},
+      "fit_and_predict_s": 0.044942699999865,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.9993548268170842,
+      "rounds": {},
+      "fit_and_predict_s": 0.02883010000005015,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.8211502596975395,
+      "rounds": {},
+      "fit_and_predict_s": 0.047028599999975995,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.8218525090043914,
+      "rounds": {},
+      "fit_and_predict_s": 0.04029380000019955,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.9995434790219409,
+      "rounds": {},
+      "fit_and_predict_s": 0.02892599999995582,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.9995434790219409,
+      "rounds": {},
+      "fit_and_predict_s": 0.029391700000360288,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.7577471021224307,
+      "rounds": {},
+      "fit_and_predict_s": 0.029172900000048685,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.7446963419297754,
+      "rounds": {},
+      "fit_and_predict_s": 0.03340570000000298,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.9974921982976968,
+      "rounds": {},
+      "fit_and_predict_s": 0.03224610000006578,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.9995819004968364,
+      "rounds": {},
+      "fit_and_predict_s": 0.030126299999665207,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.9995244849621472,
+      "rounds": {},
+      "fit_and_predict_s": 0.029236200000013923,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 1.0,
+      "rounds": {},
+      "fit_and_predict_s": 0.03118910000011965,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.9543928086550142,
+      "rounds": {},
+      "fit_and_predict_s": 0.033222099999875354,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.9659125666753703,
+      "rounds": {},
+      "fit_and_predict_s": 0.03187200000002122,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.9992425928390178,
+      "rounds": {},
+      "fit_and_predict_s": 0.029443299999911687,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.9996212927811177,
+      "rounds": {},
+      "fit_and_predict_s": 0.030307300000004034,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.9990496402479243,
+      "rounds": {},
+      "fit_and_predict_s": 0.029344099999889295,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.9990496402479243,
+      "rounds": {},
+      "fit_and_predict_s": 0.028720899999825633,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.9991667923364176,
+      "rounds": {},
+      "fit_and_predict_s": 0.027124600000206556,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 1.0,
+      "rounds": {},
+      "fit_and_predict_s": 0.02837649999992209,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.9849221806538879,
+      "rounds": {},
+      "fit_and_predict_s": 0.024386699999922712,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.9803161750530172,
+      "rounds": {},
+      "fit_and_predict_s": 0.027856400000018766,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.998625567813855,
+      "rounds": {},
+      "fit_and_predict_s": 0.024701399999685236,
+      "n_fit": 4273,
+      "n_valid": 2389
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.9990839583429194,
+      "rounds": {},
+      "fit_and_predict_s": 0.026016100000106235,
+      "n_fit": 4273,
+      "n_valid": 2389
+    }
+  ],
+  "errors": [],
+  "routing": []
+}

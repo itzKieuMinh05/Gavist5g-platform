@@ -1,0 +1,18 @@
+{
+  "scope": "deferred_by_user",
+  "external_comparison": false,
+  "external_fits": 0,
+  "published_scores_reported": 0,
+  "metadata_entries": 10,
+  "registry_confirmations": 7,
+  "searches": 35,
+  "followup": {
+    "id": "q14",
+    "utc": "2026-12-20 13:33:12 UTC",
+    "queries": [
+      "\"Video Stream Recognition Using Bitstream Shape\" Github code data availability model CNN Paulikas Chmieliauskas 60 seconds github.com",
+      "\"Video Stream Recognition Using Bitstream Shape for Mobile Network QoE\" \"conv1d\" filters 60 sensors-23-02548-g005 pdf",
+      "\"Video Stream Recognition Using Bitstream Shape for Mobile Network QoE\" filetype:pdf -site:nih.gov"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+﻿{
+    "verified_at":  "2026-12-20T18:45:28.3229453+07:00",
+    "container":  "gavist5g-cold-stream-load-4gb-20261220",
+    "exit_code":  0,
+    "started_at":  "2026-12-20T11:35:13.661170271Z",
+    "finished_at":  "2026-12-20T11:42:17.640045853Z",
+    "raw_files_total":  213,
+    "raw_files_committed_this_run":  210,
+    "valid_events_processed":  913987,
+    "quarantined_events":  0,
+    "spark_container_memory_gib":  4,
+    "spark_driver_heap_gib":  3,
+    "spark_threads":  4,
+    "sink":  "stream_load",
+    "stream_load_batch_rows":  25000,
+    "tables":  [
+                   {
+                       "name":  "traffic_event_fact",
+                       "rows":  913987,
+                       "represented_events":  913987,
+                       "traffic_bytes":  370202152099
+                   },
+                   {
+                       "name":  "traffic_hourly",
+                       "rows":  4912,
+                       "represented_events":  913987,
+                       "traffic_bytes":  370202152099
+                   },
+                   {
+                       "name":  "traffic_daily",
+                       "rows":  1946,
+                       "represented_events":  913987,
+                       "traffic_bytes":  370202152099
+                   },
+                   {
+                       "name":  "service_summary",
+                       "rows":  11,
+                       "represented_events":  913987,
+                       "traffic_bytes":  370202152099
+                   }
+               ],
+    "checks":  "All four tables represent 913987 events and 370202152099 traffic bytes; job exited successfully without OOM."
+}

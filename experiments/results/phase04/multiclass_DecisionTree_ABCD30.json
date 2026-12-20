@@ -1,0 +1,416 @@
+{
+  "id": "multiclass_DecisionTree_ABCD30",
+  "task": "multiclass",
+  "name": "DecisionTree",
+  "bundle": "ABCD",
+  "width_s": 30,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio",
+    "median_mbps",
+    "min_mbps",
+    "p10_mbps",
+    "p25_mbps",
+    "p75_mbps",
+    "p90_mbps",
+    "iqr_mbps",
+    "cv_mbps",
+    "observed_zero_ratio",
+    "rtt_mean_ms",
+    "rtt_median_ms",
+    "rtt_std_ms",
+    "rtt_min_ms",
+    "rtt_max_ms",
+    "rtt_p95_ms",
+    "rtt_valid_seconds",
+    "mean_abs_delta_mbps",
+    "std_delta_mbps",
+    "p95_abs_delta_mbps",
+    "burst_fraction",
+    "active_fraction",
+    "adjacent_fraction",
+    "max_gap_seconds",
+    "max_active_run_seconds",
+    "switch_fraction",
+    "rtt_mean_abs_delta_ms"
+  ],
+  "fitted_n": 9416,
+  "groups": 76,
+  "fit_full_dev_s": 0.1511012999999366,
+  "serialized_bytes": 3804,
+  "artifact": "models/phase04/multiclass_DecisionTree_ABCD30.joblib",
+  "sha256": "4fde0d777035a38018fc3d048c2be982454cf7bcdaa6e38dcea390c9ccda160e",
+  "oof": "evaluation/phase04/multiclass_DecisionTree_ABCD30.parquet",
+  "oof_sha256": "1f25abc5e36198b329ee8a5203486daade5f738ab22e5869ef2b6723bab2c686",
+  "pooled": {
+    "accuracy": 0.8746813933729821,
+    "macro_f1": 0.818863396328113
+  },
+  "config": {
+    "task": "multiclass",
+    "name": "DecisionTree",
+    "params": {
+      "max_depth": 5,
+      "min_samples_leaf": 12,
+      "class_weight": "balanced"
+    },
+    "steps": {}
+  },
+  "outer": [
+    {
+      "task": "multiclass",
+      "model": "DecisionTree",
+      "fold": 0,
+      "train_windows": 6938,
+      "val_windows": 2478,
+      "train_groups": 58,
+      "val_groups": 18,
+      "fit_s": 0.182956699999977,
+      "predict_ms": 1.593699999830278,
+      "us_per_window": 0.6431396286643576,
+      "train_accuracy": 0.9857307581435573,
+      "train_macro_f1": 0.9782035479075785,
+      "val_accuracy": 0.7849071832122679,
+      "val_macro_f1": 0.6761470993043853,
+      "gap": 0.30205644860319314,
+      "config": {
+        "task": "multiclass",
+        "name": "DecisionTree",
+        "params": {
+          "max_depth": 10,
+          "min_samples_leaf": 5,
+          "class_weight": "balanced"
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "multiclass",
+      "model": "DecisionTree",
+      "fold": 1,
+      "train_windows": 7131,
+      "val_windows": 2285,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.18773669999973208,
+      "predict_ms": 1.2564000003294495,
+      "us_per_window": 0.5498468272776584,
+      "train_accuracy": 0.985556022998177,
+      "train_macro_f1": 0.9691809568379305,
+      "val_accuracy": 0.9247264770240701,
+      "val_macro_f1": 0.8895365216449642,
+      "gap": 0.07964443519296627,
+      "config": {
+        "task": "multiclass",
+        "name": "DecisionTree",
+        "params": {
+          "max_depth": 10,
+          "min_samples_leaf": 5,
+          "class_weight": "balanced"
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "multiclass",
+      "model": "DecisionTree",
+      "fold": 2,
+      "train_windows": 7517,
+      "val_windows": 1899,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.14433550000012474,
+      "predict_ms": 1.9357999999556341,
+      "us_per_window": 1.0193786203031248,
+      "train_accuracy": 0.9507782359984036,
+      "train_macro_f1": 0.9118351509203579,
+      "val_accuracy": 0.8936282253817799,
+      "val_macro_f1": 0.8941245755711945,
+      "gap": 0.017710575349163427,
+      "config": {
+        "task": "multiclass",
+        "name": "DecisionTree",
+        "params": {
+          "max_depth": 5,
+          "min_samples_leaf": 12,
+          "class_weight": "balanced"
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "multiclass",
+      "model": "DecisionTree",
+      "fold": 3,
+      "train_windows": 6662,
+      "val_windows": 2754,
+      "train_groups": 56,
+      "val_groups": 20,
+      "fit_s": 0.10324930000024324,
+      "predict_ms": 1.5488999997614883,
+      "us_per_window": 0.5624183005669892,
+      "train_accuracy": 0.9372560792554788,
+      "train_macro_f1": 0.9078967910710433,
+      "val_accuracy": 0.900871459694989,
+      "val_macro_f1": 0.8466746204292379,
+      "gap": 0.06122217064180535,
+      "config": {
+        "task": "multiclass",
+        "name": "DecisionTree",
+        "params": {
+          "max_depth": 5,
+          "min_samples_leaf": 12,
+          "class_weight": "balanced"
+        },
+        "steps": {}
+      }
+    }
+  ],
+  "inner": [
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.6846031169079417,
+      "rounds": {},
+      "fit_and_predict_s": 0.09677449999981036,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.6970738657242668,
+      "rounds": {},
+      "fit_and_predict_s": 0.12927680000029795,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.7584294805137546,
+      "rounds": {},
+      "fit_and_predict_s": 0.0784748999999465,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.789455290362382,
+      "rounds": {},
+      "fit_and_predict_s": 0.10692830000016329,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.894091561322118,
+      "rounds": {},
+      "fit_and_predict_s": 0.09052179999980581,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.8866398715452238,
+      "rounds": {},
+      "fit_and_predict_s": 0.12741400000004433,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.6939101368206696,
+      "rounds": {},
+      "fit_and_predict_s": 0.08801899999980378,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.7769718204824183,
+      "rounds": {},
+      "fit_and_predict_s": 0.11773799999991752,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.8763930821407809,
+      "rounds": {},
+      "fit_and_predict_s": 0.10998349999999846,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.8696764028032549,
+      "rounds": {},
+      "fit_and_predict_s": 0.14265089999980773,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.889609987015806,
+      "rounds": {},
+      "fit_and_predict_s": 0.10019779999993261,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.8227064184427809,
+      "rounds": {},
+      "fit_and_predict_s": 0.11987690000023576,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.862396472063003,
+      "rounds": {},
+      "fit_and_predict_s": 0.08899860000019544,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.9100001619413582,
+      "rounds": {},
+      "fit_and_predict_s": 0.11885309999979654,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.8019316352206521,
+      "rounds": {},
+      "fit_and_predict_s": 0.09149909999996453,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.797430717789034,
+      "rounds": {},
+      "fit_and_predict_s": 0.12009570000009262,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.835944674961007,
+      "rounds": {},
+      "fit_and_predict_s": 0.10263929999973698,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.7803720968294664,
+      "rounds": {},
+      "fit_and_predict_s": 0.13035569999965446,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.9014024066306472,
+      "rounds": {},
+      "fit_and_predict_s": 0.09550499999977546,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.9086101595340877,
+      "rounds": {},
+      "fit_and_predict_s": 0.1435087999998359,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.7395558229647662,
+      "rounds": {},
+      "fit_and_predict_s": 0.08088980000002266,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.6432156026864456,
+      "rounds": {},
+      "fit_and_predict_s": 0.08271079999985886,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.7630950819890842,
+      "rounds": {},
+      "fit_and_predict_s": 0.07540470000003552,
+      "n_fit": 4273,
+      "n_valid": 2389
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.7616847581474963,
+      "rounds": {},
+      "fit_and_predict_s": 0.10108119999995324,
+      "n_fit": 4273,
+      "n_valid": 2389
+    }
+  ],
+  "errors": [],
+  "routing": []
+}

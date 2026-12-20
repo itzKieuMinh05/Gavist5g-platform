@@ -1,0 +1,43 @@
+{
+  "id": "fixed_binary_RF_AB10",
+  "task": "binary",
+  "name": "RF",
+  "bundle": "AB",
+  "width_s": 10,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio",
+    "median_mbps",
+    "min_mbps",
+    "p10_mbps",
+    "p25_mbps",
+    "p75_mbps",
+    "p90_mbps",
+    "iqr_mbps",
+    "cv_mbps",
+    "observed_zero_ratio"
+  ],
+  "config": {
+    "task": "binary",
+    "name": "RF",
+    "params": {
+      "n_estimators": 60,
+      "max_depth": 12,
+      "min_samples_leaf": 3,
+      "max_features": "sqrt",
+      "max_samples": 0.8,
+      "class_weight": "balanced_subsample"
+    },
+    "steps": {}
+  },
+  "source": "fixed",
+  "fitted_n": 25950,
+  "groups": 76,
+  "fit_full_dev_s": 3.2008978999992905,
+  "serialized_bytes": 407266,
+  "artifact": "models/phase05/fixed_binary_RF_AB10.joblib",
+  "sha256": "8b32ea4e1b196e6a816218d7ed5f6977c5a8a7e921bdd05b8a1830678dc8dc24"
+}

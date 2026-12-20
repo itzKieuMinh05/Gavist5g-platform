@@ -1,0 +1,11 @@
+window_s,tolerance,pair_matches,test_windows_matched,test_windows
+5,exact,84,24,15024
+5,near_1pct_inclusive,2629,500,15024
+10,exact,1,1,6883
+10,near_1pct_inclusive,14,11,6883
+15,exact,0,0,5007
+15,near_1pct_inclusive,1,1,5007
+30,exact,0,0,2325
+30,near_1pct_inclusive,0,0,2325
+60,exact,0,0,1124
+60,near_1pct_inclusive,0,0,1124

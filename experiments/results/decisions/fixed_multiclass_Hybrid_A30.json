@@ -1,0 +1,50 @@
+{
+  "id": "fixed_multiclass_Hybrid_A30",
+  "task": "multiclass",
+  "name": "Hybrid",
+  "bundle": "A",
+  "width_s": 30,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio"
+  ],
+  "config": {
+    "task": "multiclass",
+    "name": "Hybrid",
+    "route": {
+      "purity": 0.98,
+      "membership": 0.75
+    },
+    "rf": {
+      "task": "multiclass",
+      "name": "RF",
+      "params": {
+        "n_estimators": 60,
+        "max_depth": 12,
+        "min_samples_leaf": 3,
+        "max_features": "sqrt",
+        "max_samples": 0.8,
+        "class_weight": "balanced_subsample"
+      },
+      "steps": {}
+    },
+    "cluster": {
+      "min_cluster_size": 60,
+      "min_samples": 10,
+      "prediction_data": true,
+      "core_dist_n_jobs": 1,
+      "cluster_selection_method": "eom"
+    },
+    "cluster_cap": 6000
+  },
+  "source": "fixed",
+  "fitted_n": 9416,
+  "groups": 76,
+  "fit_full_dev_s": 1.330954300000485,
+  "serialized_bytes": 2125820,
+  "artifact": "models/phase05/fixed_multiclass_Hybrid_A30.joblib",
+  "sha256": "f41843563dc7c5d1e3ada121271d2849a5633ec34c67154ee0996e0dcef3af56"
+}

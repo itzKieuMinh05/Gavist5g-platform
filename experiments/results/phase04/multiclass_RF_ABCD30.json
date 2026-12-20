@@ -1,0 +1,431 @@
+{
+  "id": "multiclass_RF_ABCD30",
+  "task": "multiclass",
+  "name": "RF",
+  "bundle": "ABCD",
+  "width_s": 30,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio",
+    "median_mbps",
+    "min_mbps",
+    "p10_mbps",
+    "p25_mbps",
+    "p75_mbps",
+    "p90_mbps",
+    "iqr_mbps",
+    "cv_mbps",
+    "observed_zero_ratio",
+    "rtt_mean_ms",
+    "rtt_median_ms",
+    "rtt_std_ms",
+    "rtt_min_ms",
+    "rtt_max_ms",
+    "rtt_p95_ms",
+    "rtt_valid_seconds",
+    "mean_abs_delta_mbps",
+    "std_delta_mbps",
+    "p95_abs_delta_mbps",
+    "burst_fraction",
+    "active_fraction",
+    "adjacent_fraction",
+    "max_gap_seconds",
+    "max_active_run_seconds",
+    "switch_fraction",
+    "rtt_mean_abs_delta_ms"
+  ],
+  "fitted_n": 9416,
+  "groups": 76,
+  "fit_full_dev_s": 1.7269789000001765,
+  "serialized_bytes": 897012,
+  "artifact": "models/phase04/multiclass_RF_ABCD30.joblib",
+  "sha256": "f2705e8a54b8e3f67d5b5a0ad66c931b4351a13a70d936c600e4b0c1c973ff2f",
+  "oof": "evaluation/phase04/multiclass_RF_ABCD30.parquet",
+  "oof_sha256": "f2d28f134ac93506399d4810e6a5736ea65e01321c9e1af4eec32a87ba02dc55",
+  "pooled": {
+    "accuracy": 0.9291631265930331,
+    "macro_f1": 0.893647480470077
+  },
+  "config": {
+    "task": "multiclass",
+    "name": "RF",
+    "params": {
+      "n_estimators": 80,
+      "max_depth": 15,
+      "min_samples_leaf": 2,
+      "max_features": "sqrt",
+      "max_samples": 0.8,
+      "class_weight": "balanced_subsample"
+    },
+    "steps": {}
+  },
+  "outer": [
+    {
+      "task": "multiclass",
+      "model": "RF",
+      "fold": 0,
+      "train_windows": 6938,
+      "val_windows": 2478,
+      "train_groups": 58,
+      "val_groups": 18,
+      "fit_s": 1.1740030000000843,
+      "predict_ms": 12.159000000337983,
+      "us_per_window": 4.906779661153343,
+      "train_accuracy": 0.997261458633612,
+      "train_macro_f1": 0.9968387416452368,
+      "val_accuracy": 0.8514931396287329,
+      "val_macro_f1": 0.8041652429621279,
+      "gap": 0.1926734986831089,
+      "config": {
+        "task": "multiclass",
+        "name": "RF",
+        "params": {
+          "n_estimators": 80,
+          "max_depth": 15,
+          "min_samples_leaf": 2,
+          "max_features": "sqrt",
+          "max_samples": 0.8,
+          "class_weight": "balanced_subsample"
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "multiclass",
+      "model": "RF",
+      "fold": 1,
+      "train_windows": 7131,
+      "val_windows": 2285,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 1.1303834999998799,
+      "predict_ms": 11.075000000346336,
+      "us_per_window": 4.846827133630781,
+      "train_accuracy": 0.987379049221708,
+      "train_macro_f1": 0.9728405924784324,
+      "val_accuracy": 0.9505470459518599,
+      "val_macro_f1": 0.9353091454399455,
+      "gap": 0.037531447038486876,
+      "config": {
+        "task": "multiclass",
+        "name": "RF",
+        "params": {
+          "n_estimators": 80,
+          "max_depth": 8,
+          "min_samples_leaf": 4,
+          "max_features": "sqrt",
+          "max_samples": 0.8,
+          "class_weight": "balanced_subsample"
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "multiclass",
+      "model": "RF",
+      "fold": 2,
+      "train_windows": 7517,
+      "val_windows": 1899,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 1.1976566999996976,
+      "predict_ms": 9.848199999851204,
+      "us_per_window": 5.185992627620434,
+      "train_accuracy": 0.9851004390049222,
+      "train_macro_f1": 0.9673646257728732,
+      "val_accuracy": 0.9499736703528173,
+      "val_macro_f1": 0.934893662318648,
+      "gap": 0.03247096345422518,
+      "config": {
+        "task": "multiclass",
+        "name": "RF",
+        "params": {
+          "n_estimators": 80,
+          "max_depth": 8,
+          "min_samples_leaf": 4,
+          "max_features": "sqrt",
+          "max_samples": 0.8,
+          "class_weight": "balanced_subsample"
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "multiclass",
+      "model": "RF",
+      "fold": 3,
+      "train_windows": 6662,
+      "val_windows": 2754,
+      "train_groups": 56,
+      "val_groups": 20,
+      "fit_s": 1.214030399999956,
+      "predict_ms": 12.404900000092312,
+      "us_per_window": 4.50432098768784,
+      "train_accuracy": 0.9968477934554187,
+      "train_macro_f1": 0.996684751929271,
+      "val_accuracy": 0.966957153231663,
+      "val_macro_f1": 0.9074789184833525,
+      "gap": 0.08920583344591848,
+      "config": {
+        "task": "multiclass",
+        "name": "RF",
+        "params": {
+          "n_estimators": 80,
+          "max_depth": 15,
+          "min_samples_leaf": 2,
+          "max_features": "sqrt",
+          "max_samples": 0.8,
+          "class_weight": "balanced_subsample"
+        },
+        "steps": {}
+      }
+    }
+  ],
+  "inner": [
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.7662649503622931,
+      "rounds": {},
+      "fit_and_predict_s": 1.0526730999999927,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.7688560356628079,
+      "rounds": {},
+      "fit_and_predict_s": 0.9843700000001263,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.885804979736232,
+      "rounds": {},
+      "fit_and_predict_s": 0.7210940999998456,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.9080715429730226,
+      "rounds": {},
+      "fit_and_predict_s": 0.7875301999997646,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.9424034575643826,
+      "rounds": {},
+      "fit_and_predict_s": 0.7562721999997848,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.949424985299177,
+      "rounds": {},
+      "fit_and_predict_s": 0.8489607999999862,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.7567709403320075,
+      "rounds": {},
+      "fit_and_predict_s": 0.8098195999996278,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.7825511258602605,
+      "rounds": {},
+      "fit_and_predict_s": 0.8655315000000883,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.949820426641694,
+      "rounds": {},
+      "fit_and_predict_s": 0.7812546999998631,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.9445877710421219,
+      "rounds": {},
+      "fit_and_predict_s": 0.8215204000002814,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.9704030105377814,
+      "rounds": {},
+      "fit_and_predict_s": 0.8499356000002081,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.9420462947086312,
+      "rounds": {},
+      "fit_and_predict_s": 1.1368529999999737,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.929079732754835,
+      "rounds": {},
+      "fit_and_predict_s": 0.9081740000001446,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.9187458405042292,
+      "rounds": {},
+      "fit_and_predict_s": 0.8736565000003793,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.9454389514338807,
+      "rounds": {},
+      "fit_and_predict_s": 0.8098115000002508,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.9054435187713193,
+      "rounds": {},
+      "fit_and_predict_s": 0.9027514999997948,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.8304029326134951,
+      "rounds": {},
+      "fit_and_predict_s": 0.8510849000003873,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.8311497460223726,
+      "rounds": {},
+      "fit_and_predict_s": 0.9231331000000864,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.9285187118105821,
+      "rounds": {},
+      "fit_and_predict_s": 0.9112837000002401,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.9173962787344738,
+      "rounds": {},
+      "fit_and_predict_s": 1.2035054000002674,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.7840234921679812,
+      "rounds": {},
+      "fit_and_predict_s": 0.6190301999999974,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.7982395117187522,
+      "rounds": {},
+      "fit_and_predict_s": 0.6681241000001137,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.8751167726586101,
+      "rounds": {},
+      "fit_and_predict_s": 0.8638337000002139,
+      "n_fit": 4273,
+      "n_valid": 2389
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.9100003566856131,
+      "rounds": {},
+      "fit_and_predict_s": 0.7908964000002925,
+      "n_fit": 4273,
+      "n_valid": 2389
+    }
+  ],
+  "errors": [],
+  "routing": []
+}

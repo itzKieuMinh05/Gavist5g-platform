@@ -1,0 +1,529 @@
+{
+  "id": "binary_LightGBM_ABCD30",
+  "task": "binary",
+  "name": "LightGBM",
+  "bundle": "ABCD",
+  "width_s": 30,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio",
+    "median_mbps",
+    "min_mbps",
+    "p10_mbps",
+    "p25_mbps",
+    "p75_mbps",
+    "p90_mbps",
+    "iqr_mbps",
+    "cv_mbps",
+    "observed_zero_ratio",
+    "rtt_mean_ms",
+    "rtt_median_ms",
+    "rtt_std_ms",
+    "rtt_min_ms",
+    "rtt_max_ms",
+    "rtt_p95_ms",
+    "rtt_valid_seconds",
+    "mean_abs_delta_mbps",
+    "std_delta_mbps",
+    "p95_abs_delta_mbps",
+    "burst_fraction",
+    "active_fraction",
+    "adjacent_fraction",
+    "max_gap_seconds",
+    "max_active_run_seconds",
+    "switch_fraction",
+    "rtt_mean_abs_delta_ms"
+  ],
+  "fitted_n": 9416,
+  "groups": 76,
+  "fit_full_dev_s": 0.15054549999968003,
+  "serialized_bytes": 26613,
+  "artifact": "models/phase04/binary_LightGBM_ABCD30.joblib",
+  "sha256": "c630120ff0f9dbe6d9fd4b6990e17fdd2502290e1d774c7132512f08b887e0df",
+  "oof": "evaluation/phase04/binary_LightGBM_ABCD30.parquet",
+  "oof_sha256": "f776361d1ca83714ef9df02775368e04440a26ab61d0e123fe61dbbc5910f73b",
+  "pooled": {
+    "accuracy": 0.9996813933729821,
+    "macro_f1": 0.9996688723672831
+  },
+  "config": {
+    "task": "binary",
+    "name": "LightGBM",
+    "params": {
+      "n_estimators": 110,
+      "max_depth": 4,
+      "num_leaves": 12,
+      "learning_rate": 0.09,
+      "min_child_samples": 15,
+      "subsample": 0.85,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 2.0,
+      "max_bin": 127,
+      "verbosity": -1,
+      "force_col_wise": true,
+      "deterministic": true
+    },
+    "steps": {
+      "root": 110
+    }
+  },
+  "outer": [
+    {
+      "task": "binary",
+      "model": "LightGBM",
+      "fold": 0,
+      "train_windows": 6938,
+      "val_windows": 2478,
+      "train_groups": 58,
+      "val_groups": 18,
+      "fit_s": 0.10554679999995642,
+      "predict_ms": 5.8845000003202586,
+      "us_per_window": 2.3746973366909843,
+      "train_accuracy": 1.0,
+      "train_macro_f1": 1.0,
+      "val_accuracy": 0.9991928974979822,
+      "val_macro_f1": 0.9991915809583714,
+      "gap": 0.0008084190416286496,
+      "config": {
+        "task": "binary",
+        "name": "LightGBM",
+        "params": {
+          "n_estimators": 110,
+          "max_depth": 4,
+          "num_leaves": 12,
+          "learning_rate": 0.09,
+          "min_child_samples": 15,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.8,
+          "reg_alpha": 0.1,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "verbosity": -1,
+          "force_col_wise": true,
+          "deterministic": true
+        },
+        "steps": {
+          "root": 110
+        }
+      }
+    },
+    {
+      "task": "binary",
+      "model": "LightGBM",
+      "fold": 1,
+      "train_windows": 7131,
+      "val_windows": 2285,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.10712210000019695,
+      "predict_ms": 5.009999999856518,
+      "us_per_window": 2.1925601749919115,
+      "train_accuracy": 1.0,
+      "train_macro_f1": 1.0,
+      "val_accuracy": 0.999562363238512,
+      "val_macro_f1": 0.9995623602210147,
+      "gap": 0.00043763977898525486,
+      "config": {
+        "task": "binary",
+        "name": "LightGBM",
+        "params": {
+          "n_estimators": 110,
+          "max_depth": 4,
+          "num_leaves": 12,
+          "learning_rate": 0.09,
+          "min_child_samples": 15,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.8,
+          "reg_alpha": 0.1,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "verbosity": -1,
+          "force_col_wise": true,
+          "deterministic": true
+        },
+        "steps": {
+          "root": 110
+        }
+      }
+    },
+    {
+      "task": "binary",
+      "model": "LightGBM",
+      "fold": 2,
+      "train_windows": 7517,
+      "val_windows": 1899,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.11691709999968225,
+      "predict_ms": 4.637199999706354,
+      "us_per_window": 2.4419167981602707,
+      "train_accuracy": 1.0,
+      "train_macro_f1": 1.0,
+      "val_accuracy": 1.0,
+      "val_macro_f1": 1.0,
+      "gap": 0.0,
+      "config": {
+        "task": "binary",
+        "name": "LightGBM",
+        "params": {
+          "n_estimators": 110,
+          "max_depth": 4,
+          "num_leaves": 12,
+          "learning_rate": 0.09,
+          "min_child_samples": 15,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.8,
+          "reg_alpha": 0.1,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "verbosity": -1,
+          "force_col_wise": true,
+          "deterministic": true
+        },
+        "steps": {
+          "root": 110
+        }
+      }
+    },
+    {
+      "task": "binary",
+      "model": "LightGBM",
+      "fold": 3,
+      "train_windows": 6662,
+      "val_windows": 2754,
+      "train_groups": 56,
+      "val_groups": 20,
+      "fit_s": 0.09601400000019567,
+      "predict_ms": 5.3480000001400185,
+      "us_per_window": 1.941902687051568,
+      "train_accuracy": 1.0,
+      "train_macro_f1": 1.0,
+      "val_accuracy": 1.0,
+      "val_macro_f1": 1.0,
+      "gap": 0.0,
+      "config": {
+        "task": "binary",
+        "name": "LightGBM",
+        "params": {
+          "n_estimators": 110,
+          "max_depth": 4,
+          "num_leaves": 12,
+          "learning_rate": 0.09,
+          "min_child_samples": 15,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.8,
+          "reg_alpha": 0.1,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "verbosity": -1,
+          "force_col_wise": true,
+          "deterministic": true
+        },
+        "steps": {
+          "root": 95
+        }
+      }
+    }
+  ],
+  "inner": [
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 1.0,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.11028850000002421,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 1.0,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.10421309999992445,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.9989109936322196,
+      "rounds": {
+        "root": 108
+      },
+      "fit_and_predict_s": 0.09980629999972734,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.9989109936322196,
+      "rounds": {
+        "root": 108
+      },
+      "fit_and_predict_s": 0.10322949999999764,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.9995434790219409,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.10093649999998888,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.9995434790219409,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.099597200000062,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 1.0,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.10493159999987256,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 1.0,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.10881609999978537,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.9991638546093992,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.1068489999997837,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.9991638546093992,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.16954139999961626,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.9980976990012693,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.12459579999995185,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.9980976990012693,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.10995379999985744,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.9995871621500898,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.11657000000013795,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.9995871621500898,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.11431989999982761,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 1.0,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.14551940000001196,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 1.0,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.143897399999787,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.9990496402479243,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.11225860000013199,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.9990496402479243,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.12133970000013505,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 1.0,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.10485259999995833,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 1.0,
+      "rounds": {
+        "root": 110
+      },
+      "fit_and_predict_s": 0.10755639999979394,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 1.0,
+      "rounds": {
+        "root": 70
+      },
+      "fit_and_predict_s": 0.08535639999990963,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 1.0,
+      "rounds": {
+        "root": 70
+      },
+      "fit_and_predict_s": 0.08156099999996513,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.99862630648948,
+      "rounds": {
+        "root": 95
+      },
+      "fit_and_predict_s": 0.09650719999990542,
+      "n_fit": 4273,
+      "n_valid": 2389
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.99862630648948,
+      "rounds": {
+        "root": 95
+      },
+      "fit_and_predict_s": 0.0994565999999395,
+      "n_fit": 4273,
+      "n_valid": 2389
+    }
+  ],
+  "errors": [],
+  "routing": []
+}

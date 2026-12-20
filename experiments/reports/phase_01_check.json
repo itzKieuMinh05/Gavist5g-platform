@@ -1,0 +1,35 @@
+{
+  "phase": 1,
+  "verified_utc": "2026-12-20T12:05:47+00:00",
+  "status": "PARTIAL",
+  "checks": {
+    "snapshot": true,
+    "inventory": true,
+    "same_data": true,
+    "complete_confusion": true,
+    "rf_and_hybrid": true,
+    "archive_arithmetic": true
+  },
+  "blockers": [
+    "Historical fact snapshot and its session manifest unavailable."
+  ],
+  "can_continue": true,
+  "outputs": {
+    "reports/original_model_audit.md": "caeab9b0629eef84fef78752021c2a767051cf4c3794d3957d9c2a7bae3f8250",
+    "data/doris_traffic_event_fact.parquet": "8f309aa351b5371954727f182f5a7b8f5c6d80eac06ed8cabbfbf56892e98c4b",
+    "data/doris_snapshot.json": "5c7b7abc53fdd8eaff351a395c4b9309cc61f1534869a98677a931e09ff8b0e9",
+    "data/legacy_doris_30s.parquet": "f00d7f8830502431f12cdcbe0062774e632bc64c204f6f81c46a018abf8301b4",
+    "data/legacy_predictions.parquet": "5f4f862d0232e28a4bf39ef33bf3e201413283f5b07438fbc245c87fdc198cab",
+    "configs/legacy_splits_and_rules.json": "280ae50b48a9df76709972916d401dfc59473b3e980b2b1706ca47412134a4ee",
+    "configs/requirements.lock": "379713010325387da1577c635df1b81eb12ffd457b10fec69119bdad8458ca73",
+    "configs/protected_files.json": "5c4098a6b033f0e5717b12d7f65c9642e5f475c01fb6d1bab349cb7147b9ffbb",
+    "results/reproducibility.json": "5bdad9bc28f206f8c5273d06224837c90bcd127e1db76398aaefbfc1d0a4f563",
+    "results/dataset_inventory.csv": "1c35fe2b1bfacf2db1c7786657226ac7e279c1affb84d3e15eae4825f030c664",
+    "results/original_baseline.csv": "5ca59b4637f00149ff40e1303f8b2697856a08745c54a7006d9d5b56b7b41f8b",
+    "results/original_confusion.csv": "dafd808ec5113fc42307481ae5ba00695bc41da82ff9218dff39d7e44e460e10",
+    "results/original_routing.csv": "c0f7c8506510477f5b5dc054fd218619e8ca3553ff80fc67ae7921d52b658dcf",
+    "results/archive_recovery_checks.csv": "6ee2a98b77987b49ef985176223650a8ce4643fd308e3c01358a3dd14eb345d2",
+    "results/source_session_counts.csv": "35d9f608b8cabc907ec9cdc0e88862dfc5f0454621c3f4d697b4298ecc0f6061",
+    "results/archived_baseline_check.csv": "ee17acf1251a0599a1af4332da70bd61446ad83e5716600126985517279bceeb"
+  }
+}

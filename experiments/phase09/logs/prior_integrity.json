@@ -1,0 +1,19 @@
+{
+  "prior_artifacts": 687,
+  "source_csv": 122,
+  "protected_files": 88,
+  "priority_files": {
+    "reports\\FINAL_ML_EVALUATION.md": "84b9c33824d47258de89e4801cc2468214346cfbe100a9fae05c5401219d5947",
+    "reports\\leakage_audit.md": "e9797c0c1443af8823defa09c77f0a25cf0cfe7eeb74f5577a9f73c039e8162e",
+    "reports\\development_diagnostics.md": "0c1fe2aeef097a40de30a0e9eb6fb51815092d17511c3162359a73da8ee87ab8",
+    "reports\\model_selection.md": "2826b9d6c5f027db32eaf5940d999751b9dfa43b6773e17931daa82b0fe2f31f",
+    "reports\\benchmark_methodology.md": "d8691c324b2dc8269e04b7460628665b81dbb114e3fca1624fcdf4548f0ba18c",
+    "reports\\integration_plan.md": "35d8327bdbd62e0e7e0ce8fb17894161f5957e7f5442cee0d1cb23c9e94f9e2a",
+    "scripts\\records.py": "aae7f1515ec56a520a7688a4012fa199ed22fbf116e1f771dabc3a7a5a7be126",
+    "scripts\\signals.py": "6a55cb3fa56c38cd4aff1ebefccc1db783fddb98fa2101df0bd9604ffc199e56",
+    "results\\application_test_coverage.csv": "92e022476b9f8905cdded64695d421d0bbc51989f3fffd909eee7ec5996bacef",
+    "results\\coverage_sensitivity.csv": "26c8f4a18f3177cddb520a52412d594ec52bc8a15c668a7dca8f61c71b3cdb5e",
+    "results\\context_time_challenges.csv": "d56c7bf8d418fd4633ad259b98a5a26b2bea80a3cbd482e8aef71fea450574ee"
+  },
+  "elapsed_s": 3.193177700000888
+}

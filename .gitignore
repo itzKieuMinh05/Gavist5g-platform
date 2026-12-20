@@ -23,3 +23,6 @@ dist/
 *.csv
 .venv/
 .cold_ml_last_state.txt
+
+prompts
+*.zip

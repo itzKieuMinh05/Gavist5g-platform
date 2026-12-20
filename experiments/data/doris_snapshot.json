@@ -1,0 +1,192 @@
+{
+  "source": "gavist5g_warehouse.traffic_event_fact",
+  "query": "SELECT event_id,event_time,dataset_scope,service_category,service_type,\ntraffic_bytes,latency_ms,protocol,connection,country,region,city,org,\nkafka_partition,kafka_offset FROM traffic_event_fact",
+  "signature_query": "SELECT COUNT(*),SUM(traffic_bytes),MIN(event_time),MAX(event_time),\nCOUNT(DISTINCT event_id), SUM(latency_ms) FROM traffic_event_fact",
+  "signature_before": [
+    913987,
+    370202152099.0,
+    "2024-05-10 10:57:45",
+    "2024-09-18 20:40:51",
+    913987,
+    59166446.0
+  ],
+  "signature_after": [
+    913987,
+    370202152099.0,
+    "2024-05-10 10:57:45",
+    "2024-09-18 20:40:51",
+    913987,
+    59166446.0
+  ],
+  "schema": [
+    [
+      "event_id",
+      "varchar(512)",
+      "NO",
+      "YES",
+      null,
+      ""
+    ],
+    [
+      "event_time",
+      "datetimev2(0)",
+      "NO",
+      "NO",
+      null,
+      "NONE"
+    ],
+    [
+      "event_date",
+      "datev2",
+      "NO",
+      "NO",
+      null,
+      "NONE"
+    ],
+    [
+      "hour_bucket",
+      "int",
+      "NO",
+      "NO",
+      null,
+      "NONE"
+    ],
+    [
+      "dataset_scope",
+      "varchar(16)",
+      "NO",
+      "NO",
+      null,
+      "NONE"
+    ],
+    [
+      "service_category",
+      "varchar(64)",
+      "NO",
+      "NO",
+      null,
+      "NONE"
+    ],
+    [
+      "service_type",
+      "varchar(64)",
+      "NO",
+      "NO",
+      null,
+      "NONE"
+    ],
+    [
+      "country",
+      "varchar(64)",
+      "NO",
+      "NO",
+      null,
+      "NONE"
+    ],
+    [
+      "region",
+      "varchar(128)",
+      "NO",
+      "NO",
+      null,
+      "NONE"
+    ],
+    [
+      "city",
+      "varchar(128)",
+      "NO",
+      "NO",
+      null,
+      "NONE"
+    ],
+    [
+      "protocol",
+      "varchar(32)",
+      "NO",
+      "NO",
+      null,
+      "NONE"
+    ],
+    [
+      "connection",
+      "varchar(64)",
+      "NO",
+      "NO",
+      null,
+      "NONE"
+    ],
+    [
+      "org",
+      "varchar(256)",
+      "NO",
+      "NO",
+      null,
+      "NONE"
+    ],
+    [
+      "traffic_bytes",
+      "double",
+      "NO",
+      "NO",
+      null,
+      "NONE"
+    ],
+    [
+      "latency_ms",
+      "double",
+      "YES",
+      "NO",
+      null,
+      "NONE"
+    ],
+    [
+      "kafka_topic",
+      "varchar(128)",
+      "YES",
+      "NO",
+      null,
+      "NONE"
+    ],
+    [
+      "kafka_partition",
+      "int",
+      "YES",
+      "NO",
+      null,
+      "NONE"
+    ],
+    [
+      "kafka_offset",
+      "bigint",
+      "YES",
+      "NO",
+      null,
+      "NONE"
+    ],
+    [
+      "kafka_timestamp",
+      "datetimev2(0)",
+      "YES",
+      "NO",
+      null,
+      "NONE"
+    ]
+  ],
+  "tables": [
+    "ai_cluster_summary",
+    "ai_clusters",
+    "ai_confusion_matrix",
+    "ai_model_metrics",
+    "ai_predictions",
+    "service_summary",
+    "traffic_daily",
+    "traffic_event_fact",
+    "traffic_hourly"
+  ],
+  "ai_runs": [],
+  "ai_predictions_summary": [],
+  "created_utc": "2026-12-20T12:02:20+00:00",
+  "seconds": 43.191172899999856,
+  "content_file": "doris_traffic_event_fact.parquet",
+  "sha256": "8f309aa351b5371954727f182f5a7b8f5c6d80eac06ed8cabbfbf56892e98c4b"
+}

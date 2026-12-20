@@ -1,0 +1,7 @@
+# Ngữ nghĩa dữ liệu GAViST5G
+
+Nhóm tác giả ghi lưu lượng ứng dụng trong các phiên chơi game và xem video với Wireshark trên máy tính và PCAPdroid trên Android. Bộ công bố có cả kết nối 5G lẫn broadband. Bản Kaggle tổng hợp theo giây. Time xuất phát từ dấu thời gian bắt gói. Nhiều dòng tổng hợp vẫn có thể cùng giây. Dự án cộng Length trong phiên và giây, sau đó đổi byte thành Mbps. Nguồn nhãn là thư mục ứng dụng của lượt thu. Một tệp là đơn vị phiên vận hành trong dự án. Các tệp cùng lượt thu có thể liên quan. [Bài mô tả, mục Collection và Records](https://doi.org/10.1109/IEEEDATA.2025.3572868) · [Bản dữ liệu tổng hợp](https://www.kaggle.com/datasets/ahassanein/aggregated-gaming-and-video-streaming-traffic-for-5g).
+
+Tác giả mô tả mười phép ping tới IP máy chủ cuối phiên để ghi thống kê RTT. ARTT biểu thị RTT trung bình theo thông tin bổ sung đó. Trong Doris, latency_ms và các thống kê cửa sổ dùng giá trị này. Với dự đoán trước khi phiên kết thúc, thời điểm thực sự có phép đo rất quan trọng. Các ứng viên trực tuyến chỉ dùng tín hiệu băng thông. [Toàn văn, phần bổ sung dữ liệu](https://www.researchgate.net/publication/392038832_Descriptor_Gaming_And_Video_Streaming_Traffic_for_5G_Dataset_GAViST5G).
+
+Không có bằng chứng đủ để xác định lý do từng giây trống hoặc quy đổi tất cả thời điểm địa phương giữa các nước. Giữ giây trống là NaN, đếm riêng khoảng rỗng và khoảng biên. Bản đo hiện tại gồm Crave, League of Legends, Netflix, Prime Video, Teamfight Tactics, Valorant và YouTube. Apple TV thiếu phiên gắn nhãn.

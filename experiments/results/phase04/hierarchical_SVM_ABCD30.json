@@ -1,0 +1,479 @@
+{
+  "id": "hierarchical_SVM_ABCD30",
+  "task": "hierarchical",
+  "name": "SVM",
+  "bundle": "ABCD",
+  "width_s": 30,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio",
+    "median_mbps",
+    "min_mbps",
+    "p10_mbps",
+    "p25_mbps",
+    "p75_mbps",
+    "p90_mbps",
+    "iqr_mbps",
+    "cv_mbps",
+    "observed_zero_ratio",
+    "rtt_mean_ms",
+    "rtt_median_ms",
+    "rtt_std_ms",
+    "rtt_min_ms",
+    "rtt_max_ms",
+    "rtt_p95_ms",
+    "rtt_valid_seconds",
+    "mean_abs_delta_mbps",
+    "std_delta_mbps",
+    "p95_abs_delta_mbps",
+    "burst_fraction",
+    "active_fraction",
+    "adjacent_fraction",
+    "max_gap_seconds",
+    "max_active_run_seconds",
+    "switch_fraction",
+    "rtt_mean_abs_delta_ms"
+  ],
+  "fitted_n": 9416,
+  "groups": 76,
+  "fit_full_dev_s": 0.37993239999968864,
+  "serialized_bytes": 272757,
+  "artifact": "models/phase04/hierarchical_SVM_ABCD30.joblib",
+  "sha256": "b96e23337665fd18c4b5a8e13861962c31f574c90de29d6351f9c070e78acf24",
+  "oof": "evaluation/phase04/hierarchical_SVM_ABCD30.parquet",
+  "oof_sha256": "0a1c157376b6d99e81e7c37430d2b59a3539d92b63b8b05f18716fbd2f9392fb",
+  "pooled": {
+    "accuracy": 0.905267629566695,
+    "macro_f1": 0.851948187637712
+  },
+  "config": {
+    "task": "hierarchical",
+    "name": "SVM",
+    "params": {
+      "kernel": "rbf",
+      "C": 6.0,
+      "gamma": "scale",
+      "class_weight": "balanced",
+      "cache_size": 256
+    },
+    "steps": {}
+  },
+  "outer": [
+    {
+      "task": "hierarchical",
+      "model": "SVM",
+      "fold": 0,
+      "train_windows": 6938,
+      "val_windows": 2478,
+      "train_groups": 58,
+      "val_groups": 18,
+      "fit_s": 0.2384303999997428,
+      "predict_ms": 131.5306999999848,
+      "us_per_window": 53.079378531067306,
+      "train_accuracy": 0.9806860766791583,
+      "train_macro_f1": 0.960694100341141,
+      "val_accuracy": 0.8660209846650525,
+      "val_macro_f1": 0.774030802628219,
+      "gap": 0.186663297712922,
+      "config": {
+        "task": "hierarchical",
+        "name": "SVM",
+        "params": {
+          "kernel": "rbf",
+          "C": 6.0,
+          "gamma": "scale",
+          "class_weight": "balanced",
+          "cache_size": 256
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "SVM",
+      "fold": 1,
+      "train_windows": 7131,
+      "val_windows": 2285,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.24013530000001992,
+      "predict_ms": 126.33839999989505,
+      "us_per_window": 55.29032822752519,
+      "train_accuracy": 0.975038564016267,
+      "train_macro_f1": 0.9425885444593716,
+      "val_accuracy": 0.9050328227571116,
+      "val_macro_f1": 0.8847193100637156,
+      "gap": 0.057869234395655944,
+      "config": {
+        "task": "hierarchical",
+        "name": "SVM",
+        "params": {
+          "kernel": "rbf",
+          "C": 6.0,
+          "gamma": "scale",
+          "class_weight": "balanced",
+          "cache_size": 256
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "SVM",
+      "fold": 2,
+      "train_windows": 7517,
+      "val_windows": 1899,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.2593962000000829,
+      "predict_ms": 122.3216000003049,
+      "us_per_window": 64.41369141669557,
+      "train_accuracy": 0.9729945456964214,
+      "train_macro_f1": 0.9413599843575928,
+      "val_accuracy": 0.9062664560294892,
+      "val_macro_f1": 0.8690785624294334,
+      "gap": 0.07228142192815945,
+      "config": {
+        "task": "hierarchical",
+        "name": "SVM",
+        "params": {
+          "kernel": "rbf",
+          "C": 6.0,
+          "gamma": "scale",
+          "class_weight": "balanced",
+          "cache_size": 256
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "SVM",
+      "fold": 3,
+      "train_windows": 6662,
+      "val_windows": 2754,
+      "train_groups": 56,
+      "val_groups": 20,
+      "fit_s": 0.26571930000000066,
+      "predict_ms": 255.28369999983624,
+      "us_per_window": 92.69560639064497,
+      "train_accuracy": 0.9527169018312819,
+      "train_macro_f1": 0.9155948230323443,
+      "val_accuracy": 0.9400871459694989,
+      "val_macro_f1": 0.8802493105053354,
+      "gap": 0.035345512527008904,
+      "config": {
+        "task": "hierarchical",
+        "name": "SVM",
+        "params": {
+          "kernel": "rbf",
+          "C": 1.0,
+          "gamma": "scale",
+          "class_weight": "balanced",
+          "cache_size": 256
+        },
+        "steps": {}
+      }
+    }
+  ],
+  "inner": [
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.8259027684539392,
+      "rounds": {},
+      "fit_and_predict_s": 0.26599979999991774,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.823100546836434,
+      "rounds": {},
+      "fit_and_predict_s": 0.20409609999978784,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.8562214609176557,
+      "rounds": {},
+      "fit_and_predict_s": 0.2635113999999703,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.8695212484768284,
+      "rounds": {},
+      "fit_and_predict_s": 0.207032899999831,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.8986867457941499,
+      "rounds": {},
+      "fit_and_predict_s": 0.3530679999998938,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.9052357277324127,
+      "rounds": {},
+      "fit_and_predict_s": 0.24751930000002176,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.7905075239284061,
+      "rounds": {},
+      "fit_and_predict_s": 0.27191880000009405,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.8111625506059967,
+      "rounds": {},
+      "fit_and_predict_s": 0.2045936999998048,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.8656600943286235,
+      "rounds": {},
+      "fit_and_predict_s": 3.936931799999911,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.8930563998138513,
+      "rounds": {},
+      "fit_and_predict_s": 2.8302347000003465,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.7464132914391511,
+      "rounds": {},
+      "fit_and_predict_s": 0.3693324999999277,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.7865940931292987,
+      "rounds": {},
+      "fit_and_predict_s": 0.2758166000003257,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.8504517225196262,
+      "rounds": {},
+      "fit_and_predict_s": 0.3257453000001078,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.8608052811698462,
+      "rounds": {},
+      "fit_and_predict_s": 0.2587970999998106,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.848642003581385,
+      "rounds": {},
+      "fit_and_predict_s": 0.3513302000001204,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.8900712122741733,
+      "rounds": {},
+      "fit_and_predict_s": 0.28199529999983497,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.832595947315797,
+      "rounds": {},
+      "fit_and_predict_s": 0.2911250000001928,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.8292703742925506,
+      "rounds": {},
+      "fit_and_predict_s": 0.22736769999983153,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.9116729232394157,
+      "rounds": {},
+      "fit_and_predict_s": 0.2941679999998996,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.9151818827334611,
+      "rounds": {},
+      "fit_and_predict_s": 0.2207314999996015,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.8067158958682937,
+      "rounds": {},
+      "fit_and_predict_s": 0.24633360000007087,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.7300516576090003,
+      "rounds": {},
+      "fit_and_predict_s": 0.17953070000021398,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.804007851562277,
+      "rounds": {},
+      "fit_and_predict_s": 0.250937199999953,
+      "n_fit": 4273,
+      "n_valid": 2389
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.8084731831465835,
+      "rounds": {},
+      "fit_and_predict_s": 0.21348559999978534,
+      "n_fit": 4273,
+      "n_valid": 2389
+    }
+  ],
+  "errors": [
+    {
+      "task": "hierarchical",
+      "model": "SVM",
+      "fold": 0,
+      "windows": 2478,
+      "gate_errors": 10,
+      "child_errors_with_right_gate": 322,
+      "wrong_total": 332,
+      "oracle_correct": 2148,
+      "oracle_accuracy": 0.8668280871670703,
+      "oracle_f1": 0.7782721666571906,
+      "gate_cost_accuracy": 0.0008071025020177647
+    },
+    {
+      "task": "hierarchical",
+      "model": "SVM",
+      "fold": 1,
+      "windows": 2285,
+      "gate_errors": 3,
+      "child_errors_with_right_gate": 214,
+      "wrong_total": 217,
+      "oracle_correct": 2069,
+      "oracle_accuracy": 0.9054704595185996,
+      "oracle_f1": 0.8847924901143209,
+      "gate_cost_accuracy": 0.0004376367614880028
+    },
+    {
+      "task": "hierarchical",
+      "model": "SVM",
+      "fold": 2,
+      "windows": 1899,
+      "gate_errors": 1,
+      "child_errors_with_right_gate": 177,
+      "wrong_total": 178,
+      "oracle_correct": 1722,
+      "oracle_accuracy": 0.9067930489731437,
+      "oracle_f1": 0.8699068290521995,
+      "gate_cost_accuracy": 0.0005265929436545358
+    },
+    {
+      "task": "hierarchical",
+      "model": "SVM",
+      "fold": 3,
+      "windows": 2754,
+      "gate_errors": 0,
+      "child_errors_with_right_gate": 165,
+      "wrong_total": 165,
+      "oracle_correct": 2589,
+      "oracle_accuracy": 0.9400871459694989,
+      "oracle_f1": 0.8802493105053354,
+      "gate_cost_accuracy": 0.0
+    }
+  ],
+  "routing": []
+}

@@ -1,0 +1,15 @@
+check,count,status
+duplicate_event_ids,0,PASS
+duplicate_kafka_positions,0,PASS
+same_file_sha256,0,PASS
+same_ordered_time_length_artt,0,PASS
+legacy_file_overlap,0,PASS
+legacy_dependent_groups_across_split,9,RISK
+cross_label_session_containments,10,EXCLUDED_SUPERSETS
+contained_events_excluding_RTT,64057,EXCLUDED_SUPERSETS
+legacy_cross_label_pairs_across_split,4,RISK
+active_group_overlap,0,PASS
+active_content_conflicts,0,PASS
+outer_cv_group_overlap,0,PASS
+legacy_recomputed_5_feature_windows,13104,PASS
+inner_cv_group_overlap,0,PASS

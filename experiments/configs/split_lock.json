@@ -1,0 +1,44 @@
+{
+  "frozen_utc": "2026-12-20T12:07:25+00:00",
+  "seed": 42,
+  "holdout_fold": 0,
+  "outer_seed": 45,
+  "cv_seed": 1061,
+  "inner_seeds": {
+    "0": 2055,
+    "1": 2184,
+    "2": 2287,
+    "3": 2367
+  },
+  "n_folds": 4,
+  "inner_folds": 3,
+  "manifest_sha256": "81f496360e050d92ef1625e5802561ca7174c0eeafdcd2a881f502e0cbdf7172",
+  "nested_sha256": "992b9b4e37b565359ac3cf5d2057a87a292b6389bfae45c0180d5a9d46834b0d",
+  "data_sha256": "8f309aa351b5371954727f182f5a7b8f5c6d80eac06ed8cabbfbf56892e98c4b",
+  "test_rule": "20% SGKF split fold 0 before windowing; development-only 4x3 grouped CV",
+  "selection": "64 seeds using file-class counts and group support only, no model or features",
+  "no_predictors": [
+    "session_id",
+    "group",
+    "file",
+    "protocol",
+    "geography",
+    "operator",
+    "connection",
+    "scope",
+    "ids",
+    "application",
+    "category",
+    "absolute_time",
+    "kafka"
+  ],
+  "windows": [
+    5,
+    10,
+    15,
+    30,
+    60
+  ],
+  "threshold": "max(2,ceil(window_seconds/3))",
+  "bootstrap_draws": 2000
+}

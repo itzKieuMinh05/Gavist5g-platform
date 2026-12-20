@@ -1,0 +1,640 @@
+{
+  "id": "hierarchical_LightGBM_ABCD30",
+  "task": "hierarchical",
+  "name": "LightGBM",
+  "bundle": "ABCD",
+  "width_s": 30,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio",
+    "median_mbps",
+    "min_mbps",
+    "p10_mbps",
+    "p25_mbps",
+    "p75_mbps",
+    "p90_mbps",
+    "iqr_mbps",
+    "cv_mbps",
+    "observed_zero_ratio",
+    "rtt_mean_ms",
+    "rtt_median_ms",
+    "rtt_std_ms",
+    "rtt_min_ms",
+    "rtt_max_ms",
+    "rtt_p95_ms",
+    "rtt_valid_seconds",
+    "mean_abs_delta_mbps",
+    "std_delta_mbps",
+    "p95_abs_delta_mbps",
+    "burst_fraction",
+    "active_fraction",
+    "adjacent_fraction",
+    "max_gap_seconds",
+    "max_active_run_seconds",
+    "switch_fraction",
+    "rtt_mean_abs_delta_ms"
+  ],
+  "fitted_n": 9416,
+  "groups": 76,
+  "fit_full_dev_s": 0.4272204999997484,
+  "serialized_bytes": 231059,
+  "artifact": "models/phase04/hierarchical_LightGBM_ABCD30.joblib",
+  "sha256": "50f3965266346d2fb0d84d34aea76c9222dbc238f1a093d4b4bf7deae33d016e",
+  "oof": "evaluation/phase04/hierarchical_LightGBM_ABCD30.parquet",
+  "oof_sha256": "74f5a9227b5baa0206f4332b329b31829ad0d6649bdac65b76e20423be4a1d4d",
+  "pooled": {
+    "accuracy": 0.9441376380628717,
+    "macro_f1": 0.8970923053672832
+  },
+  "config": {
+    "task": "hierarchical",
+    "name": "LightGBM",
+    "params": {
+      "n_estimators": 110,
+      "max_depth": 4,
+      "num_leaves": 12,
+      "learning_rate": 0.09,
+      "min_child_samples": 15,
+      "subsample": 0.85,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 2.0,
+      "max_bin": 127,
+      "verbosity": -1,
+      "force_col_wise": true,
+      "deterministic": true
+    },
+    "steps": {
+      "root": 110,
+      "Gaming": 74,
+      "Streaming": 48
+    }
+  },
+  "outer": [
+    {
+      "task": "hierarchical",
+      "model": "LightGBM",
+      "fold": 0,
+      "train_windows": 6938,
+      "val_windows": 2478,
+      "train_groups": 58,
+      "val_groups": 18,
+      "fit_s": 0.3225678999997399,
+      "predict_ms": 17.768600000181323,
+      "us_per_window": 7.1705407587495245,
+      "train_accuracy": 0.9969731911213606,
+      "train_macro_f1": 0.9916321186241338,
+      "val_accuracy": 0.9051654560129136,
+      "val_macro_f1": 0.8423749127511811,
+      "gap": 0.14925720587295266,
+      "config": {
+        "task": "hierarchical",
+        "name": "LightGBM",
+        "params": {
+          "n_estimators": 110,
+          "max_depth": 7,
+          "num_leaves": 24,
+          "learning_rate": 0.09,
+          "min_child_samples": 15,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.8,
+          "reg_alpha": 0.1,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "verbosity": -1,
+          "force_col_wise": true,
+          "deterministic": true
+        },
+        "steps": {
+          "root": 110,
+          "Gaming": 59,
+          "Streaming": 23
+        }
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "LightGBM",
+      "fold": 1,
+      "train_windows": 7131,
+      "val_windows": 2285,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.6197159000003012,
+      "predict_ms": 45.863399999689136,
+      "us_per_window": 20.07150984669109,
+      "train_accuracy": 1.0,
+      "train_macro_f1": 1.0,
+      "val_accuracy": 0.962800875273523,
+      "val_macro_f1": 0.9436627285809455,
+      "gap": 0.056337271419054535,
+      "config": {
+        "task": "hierarchical",
+        "name": "LightGBM",
+        "params": {
+          "n_estimators": 110,
+          "max_depth": 7,
+          "num_leaves": 24,
+          "learning_rate": 0.09,
+          "min_child_samples": 15,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.8,
+          "reg_alpha": 0.1,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "verbosity": -1,
+          "force_col_wise": true,
+          "deterministic": true
+        },
+        "steps": {
+          "root": 110,
+          "Gaming": 100,
+          "Streaming": 107
+        }
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "LightGBM",
+      "fold": 2,
+      "train_windows": 7517,
+      "val_windows": 1899,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.41470269999990705,
+      "predict_ms": 19.433700000263343,
+      "us_per_window": 10.233649289238201,
+      "train_accuracy": 0.998536650259412,
+      "train_macro_f1": 0.996921748196196,
+      "val_accuracy": 0.9726171669299631,
+      "val_macro_f1": 0.9619564739324746,
+      "gap": 0.03496527426372131,
+      "config": {
+        "task": "hierarchical",
+        "name": "LightGBM",
+        "params": {
+          "n_estimators": 110,
+          "max_depth": 4,
+          "num_leaves": 12,
+          "learning_rate": 0.09,
+          "min_child_samples": 15,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.8,
+          "reg_alpha": 0.1,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "verbosity": -1,
+          "force_col_wise": true,
+          "deterministic": true
+        },
+        "steps": {
+          "root": 110,
+          "Gaming": 89,
+          "Streaming": 61
+        }
+      }
+    },
+    {
+      "task": "hierarchical",
+      "model": "LightGBM",
+      "fold": 3,
+      "train_windows": 6662,
+      "val_windows": 2754,
+      "train_groups": 56,
+      "val_groups": 20,
+      "fit_s": 0.412859699999899,
+      "predict_ms": 31.16100000033839,
+      "us_per_window": 11.314814814937687,
+      "train_accuracy": 0.9957970579405584,
+      "train_macro_f1": 0.9964391089707073,
+      "val_accuracy": 0.944081336238199,
+      "val_macro_f1": 0.8765460463382209,
+      "gap": 0.11989306263248645,
+      "config": {
+        "task": "hierarchical",
+        "name": "LightGBM",
+        "params": {
+          "n_estimators": 110,
+          "max_depth": 4,
+          "num_leaves": 12,
+          "learning_rate": 0.09,
+          "min_child_samples": 15,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "colsample_bytree": 0.8,
+          "reg_alpha": 0.1,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "verbosity": -1,
+          "force_col_wise": true,
+          "deterministic": true
+        },
+        "steps": {
+          "root": 95,
+          "Gaming": 52,
+          "Streaming": 105
+        }
+      }
+    }
+  ],
+  "inner": [
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.705783490872215,
+      "rounds": {
+        "root": 110,
+        "Gaming": 12,
+        "Streaming": 19
+      },
+      "fit_and_predict_s": 0.2337259000000813,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.71075650874006,
+      "rounds": {
+        "root": 110,
+        "Gaming": 12,
+        "Streaming": 23
+      },
+      "fit_and_predict_s": 0.26038299999981973,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.8553936725883243,
+      "rounds": {
+        "root": 108,
+        "Gaming": 59,
+        "Streaming": 18
+      },
+      "fit_and_predict_s": 0.2845456000000013,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.8719671178523714,
+      "rounds": {
+        "root": 108,
+        "Gaming": 59,
+        "Streaming": 19
+      },
+      "fit_and_predict_s": 0.32848020000028555,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.9291481352881231,
+      "rounds": {
+        "root": 110,
+        "Gaming": 78,
+        "Streaming": 35
+      },
+      "fit_and_predict_s": 0.4762938999997459,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.9293570263942919,
+      "rounds": {
+        "root": 110,
+        "Gaming": 76,
+        "Streaming": 34
+      },
+      "fit_and_predict_s": 0.3856405999999879,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.8026727614921644,
+      "rounds": {
+        "root": 110,
+        "Gaming": 110,
+        "Streaming": 9
+      },
+      "fit_and_predict_s": 0.3393855000003896,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.8067637109208745,
+      "rounds": {
+        "root": 110,
+        "Gaming": 66,
+        "Streaming": 11
+      },
+      "fit_and_predict_s": 0.3185693000000356,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.9492151015901112,
+      "rounds": {
+        "root": 110,
+        "Gaming": 92,
+        "Streaming": 107
+      },
+      "fit_and_predict_s": 0.5211243000003378,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.9471563177176573,
+      "rounds": {
+        "root": 110,
+        "Gaming": 100,
+        "Streaming": 107
+      },
+      "fit_and_predict_s": 0.6964004999999815,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.9564187782275281,
+      "rounds": {
+        "root": 110,
+        "Gaming": 109,
+        "Streaming": 110
+      },
+      "fit_and_predict_s": 0.528518399999939,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.9578477329769253,
+      "rounds": {
+        "root": 110,
+        "Gaming": 110,
+        "Streaming": 110
+      },
+      "fit_and_predict_s": 0.6200140000000829,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.91472210981953,
+      "rounds": {
+        "root": 110,
+        "Gaming": 89,
+        "Streaming": 109
+      },
+      "fit_and_predict_s": 0.8212721999998394,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.9237880382313122,
+      "rounds": {
+        "root": 110,
+        "Gaming": 74,
+        "Streaming": 94
+      },
+      "fit_and_predict_s": 0.6035374000002776,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.8932121884057868,
+      "rounds": {
+        "root": 110,
+        "Gaming": 34,
+        "Streaming": 61
+      },
+      "fit_and_predict_s": 0.6022711999999046,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.8667317180821391,
+      "rounds": {
+        "root": 110,
+        "Gaming": 32,
+        "Streaming": 62
+      },
+      "fit_and_predict_s": 0.5663423000000876,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.8781192117652025,
+      "rounds": {
+        "root": 110,
+        "Gaming": 107,
+        "Streaming": 24
+      },
+      "fit_and_predict_s": 0.4872627999998258,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.8801924361841997,
+      "rounds": {
+        "root": 110,
+        "Gaming": 51,
+        "Streaming": 28
+      },
+      "fit_and_predict_s": 0.36052280000012615,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.9422720784545343,
+      "rounds": {
+        "root": 110,
+        "Gaming": 52,
+        "Streaming": 108
+      },
+      "fit_and_predict_s": 0.4485043999998197,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.9216301647034353,
+      "rounds": {
+        "root": 110,
+        "Gaming": 42,
+        "Streaming": 94
+      },
+      "fit_and_predict_s": 0.4789816000002247,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.6362177642918933,
+      "rounds": {
+        "root": 70,
+        "Gaming": 30,
+        "Streaming": 13
+      },
+      "fit_and_predict_s": 0.20235749999983454,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.6280911453796255,
+      "rounds": {
+        "root": 70,
+        "Gaming": 30,
+        "Streaming": 14
+      },
+      "fit_and_predict_s": 0.22088209999992614,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.9048008324102115,
+      "rounds": {
+        "root": 95,
+        "Gaming": 69,
+        "Streaming": 105
+      },
+      "fit_and_predict_s": 0.4698002999998607,
+      "n_fit": 4273,
+      "n_valid": 2389
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.9136726661774272,
+      "rounds": {
+        "root": 95,
+        "Gaming": 68,
+        "Streaming": 48
+      },
+      "fit_and_predict_s": 0.3990606000002117,
+      "n_fit": 4273,
+      "n_valid": 2389
+    }
+  ],
+  "errors": [
+    {
+      "task": "hierarchical",
+      "model": "LightGBM",
+      "fold": 0,
+      "windows": 2478,
+      "gate_errors": 2,
+      "child_errors_with_right_gate": 233,
+      "wrong_total": 235,
+      "oracle_correct": 2245,
+      "oracle_accuracy": 0.9059725585149314,
+      "oracle_f1": 0.842752066848803,
+      "gate_cost_accuracy": 0.0008071025020177647
+    },
+    {
+      "task": "hierarchical",
+      "model": "LightGBM",
+      "fold": 1,
+      "windows": 2285,
+      "gate_errors": 1,
+      "child_errors_with_right_gate": 84,
+      "wrong_total": 85,
+      "oracle_correct": 2200,
+      "oracle_accuracy": 0.962800875273523,
+      "oracle_f1": 0.9434457600331883,
+      "gate_cost_accuracy": 0.0
+    },
+    {
+      "task": "hierarchical",
+      "model": "LightGBM",
+      "fold": 2,
+      "windows": 1899,
+      "gate_errors": 0,
+      "child_errors_with_right_gate": 52,
+      "wrong_total": 52,
+      "oracle_correct": 1847,
+      "oracle_accuracy": 0.9726171669299631,
+      "oracle_f1": 0.9619564739324746,
+      "gate_cost_accuracy": 0.0
+    },
+    {
+      "task": "hierarchical",
+      "model": "LightGBM",
+      "fold": 3,
+      "windows": 2754,
+      "gate_errors": 0,
+      "child_errors_with_right_gate": 154,
+      "wrong_total": 154,
+      "oracle_correct": 2600,
+      "oracle_accuracy": 0.944081336238199,
+      "oracle_f1": 0.8765460463382209,
+      "gate_cost_accuracy": 0.0
+    }
+  ],
+  "routing": []
+}

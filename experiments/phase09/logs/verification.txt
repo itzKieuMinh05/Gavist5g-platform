@@ -1,0 +1,3 @@
+PASS: 35 policies, missing-value contracts, 4 grouped folds, sealed test isolation, OOF counts, 4 model hashes, 28 open-set cells, 8 literature runs, 36 timing cells, 5 figures.
+
+Elapsed 5.962 seconds.

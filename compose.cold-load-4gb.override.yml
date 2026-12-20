@@ -1,0 +1,23 @@
+services:
+  cold-batch:
+    command:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - local[4]
+      - --driver-memory
+      - 3g
+      - --conf
+      - spark.sql.shuffle.partitions=16
+      - --conf
+      - spark.sql.files.maxPartitionBytes=33554432
+      - --conf
+      - spark.ui.showConsoleProgress=false
+      - /opt/spark-apps/cold/batch_to_warehouse.py
+      - --max-files-per-batch
+      - "60"
+    environment:
+      PYTHONUNBUFFERED: "1"
+      DORIS_WRITE_MODE: stream_load
+      DORIS_STREAM_LOAD_ENDPOINT: http://doris-be:8040
+      DORIS_STREAM_LOAD_BATCH_ROWS: "25000"
+    mem_limit: 4g

@@ -1,0 +1,888 @@
+{
+  "id": "multiclass_HDBSCAN_ABCD30",
+  "task": "multiclass",
+  "name": "HDBSCAN",
+  "bundle": "ABCD",
+  "width_s": 30,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio",
+    "median_mbps",
+    "min_mbps",
+    "p10_mbps",
+    "p25_mbps",
+    "p75_mbps",
+    "p90_mbps",
+    "iqr_mbps",
+    "cv_mbps",
+    "observed_zero_ratio",
+    "rtt_mean_ms",
+    "rtt_median_ms",
+    "rtt_std_ms",
+    "rtt_min_ms",
+    "rtt_max_ms",
+    "rtt_p95_ms",
+    "rtt_valid_seconds",
+    "mean_abs_delta_mbps",
+    "std_delta_mbps",
+    "p95_abs_delta_mbps",
+    "burst_fraction",
+    "active_fraction",
+    "adjacent_fraction",
+    "max_gap_seconds",
+    "max_active_run_seconds",
+    "switch_fraction",
+    "rtt_mean_abs_delta_ms"
+  ],
+  "fitted_n": 9416,
+  "groups": 76,
+  "fit_full_dev_s": 0.9541662000001452,
+  "serialized_bytes": 3252790,
+  "artifact": "models/phase04/multiclass_HDBSCAN_ABCD30.joblib",
+  "sha256": "1a08e80dfd387620f383d20bbb53e2ebd379611a69fca2448f40fae9b27504a5",
+  "oof": "evaluation/phase04/multiclass_HDBSCAN_ABCD30.parquet",
+  "oof_sha256": "16637393588bf3928553acf7a42d1054e9ebe1ac437d4216063e97d11bafffe3",
+  "pooled": {
+    "accuracy": 0.012956669498725574,
+    "macro_f1": 0.02003305276913025
+  },
+  "config": {
+    "task": "multiclass",
+    "name": "HDBSCAN",
+    "route": {
+      "purity": 0.9,
+      "membership": 0.5
+    },
+    "rf": null,
+    "cluster": {
+      "min_cluster_size": 60,
+      "min_samples": 10,
+      "prediction_data": true,
+      "core_dist_n_jobs": 1,
+      "cluster_selection_method": "eom"
+    },
+    "cluster_cap": 6000
+  },
+  "outer": [
+    {
+      "task": "multiclass",
+      "model": "HDBSCAN",
+      "fold": 0,
+      "train_windows": 6938,
+      "val_windows": 2478,
+      "train_groups": 58,
+      "val_groups": 18,
+      "fit_s": 1.167799400000149,
+      "predict_ms": 415.9361999995781,
+      "us_per_window": 167.85157384970867,
+      "train_accuracy": 0.16359181320265206,
+      "train_macro_f1": 0.2153184872235792,
+      "val_accuracy": 0.0423728813559322,
+      "val_macro_f1": 0.04172461752433936,
+      "gap": 0.17359386969923984,
+      "config": {
+        "task": "multiclass",
+        "name": "HDBSCAN",
+        "route": {
+          "purity": 0.9,
+          "membership": 0.5
+        },
+        "rf": null,
+        "cluster": {
+          "min_cluster_size": 60,
+          "min_samples": 10,
+          "prediction_data": true,
+          "core_dist_n_jobs": 1,
+          "cluster_selection_method": "eom"
+        },
+        "cluster_cap": 6000
+      }
+    },
+    {
+      "task": "multiclass",
+      "model": "HDBSCAN",
+      "fold": 1,
+      "train_windows": 7131,
+      "val_windows": 2285,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 1.062156099999811,
+      "predict_ms": 196.5383000001566,
+      "us_per_window": 86.01238512041864,
+      "train_accuracy": 0.14121441593044454,
+      "train_macro_f1": 0.1675944625260216,
+      "val_accuracy": 0.0,
+      "val_macro_f1": 0.0,
+      "gap": 0.1675944625260216,
+      "config": {
+        "task": "multiclass",
+        "name": "HDBSCAN",
+        "route": {
+          "purity": 0.9,
+          "membership": 0.5
+        },
+        "rf": null,
+        "cluster": {
+          "min_cluster_size": 60,
+          "min_samples": 10,
+          "prediction_data": true,
+          "core_dist_n_jobs": 1,
+          "cluster_selection_method": "eom"
+        },
+        "cluster_cap": 6000
+      }
+    },
+    {
+      "task": "multiclass",
+      "model": "HDBSCAN",
+      "fold": 2,
+      "train_windows": 7517,
+      "val_windows": 1899,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 1.2091322999999647,
+      "predict_ms": 200.0081000001046,
+      "us_per_window": 105.3228541338097,
+      "train_accuracy": 0.10961819874950113,
+      "train_macro_f1": 0.12524647489858803,
+      "val_accuracy": 0.0,
+      "val_macro_f1": 0.0,
+      "gap": 0.12524647489858803,
+      "config": {
+        "task": "multiclass",
+        "name": "HDBSCAN",
+        "route": {
+          "purity": 0.9,
+          "membership": 0.5
+        },
+        "rf": null,
+        "cluster": {
+          "min_cluster_size": 60,
+          "min_samples": 10,
+          "prediction_data": true,
+          "core_dist_n_jobs": 1,
+          "cluster_selection_method": "eom"
+        },
+        "cluster_cap": 6000
+      }
+    },
+    {
+      "task": "multiclass",
+      "model": "HDBSCAN",
+      "fold": 3,
+      "train_windows": 6662,
+      "val_windows": 2754,
+      "train_groups": 56,
+      "val_groups": 20,
+      "fit_s": 1.157086299999719,
+      "predict_ms": 307.59330000000773,
+      "us_per_window": 111.68965141612482,
+      "train_accuracy": 0.05989192434704293,
+      "train_macro_f1": 0.10260186682289438,
+      "val_accuracy": 0.006172839506172839,
+      "val_macro_f1": 0.019664545980335454,
+      "gap": 0.08293732084255892,
+      "config": {
+        "task": "multiclass",
+        "name": "HDBSCAN",
+        "route": {
+          "purity": 0.9,
+          "membership": 0.5
+        },
+        "rf": null,
+        "cluster": {
+          "min_cluster_size": 60,
+          "min_samples": 10,
+          "prediction_data": true,
+          "core_dist_n_jobs": 1,
+          "cluster_selection_method": "eom"
+        },
+        "cluster_cap": 6000
+      }
+    }
+  ],
+  "inner": [
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 8.4189736000003,
+      "n_fit": 5223,
+      "n_valid": 1715,
+      "cluster_coverage": 0.009329446064139942
+    },
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 8.4189736000003,
+      "n_fit": 5223,
+      "n_valid": 1715,
+      "cluster_coverage": 0.009329446064139942
+    },
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 2,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 8.4189736000003,
+      "n_fit": 5223,
+      "n_valid": 1715,
+      "cluster_coverage": 0.0
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.08086253369272237,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.898517300000094,
+      "n_fit": 3997,
+      "n_valid": 2941,
+      "cluster_coverage": 0.14144848690921455
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.0474230844601215,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.898517300000094,
+      "n_fit": 3997,
+      "n_valid": 2941,
+      "cluster_coverage": 0.09894593675620537
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 2,
+      "macro_f1": 0.039660056657223795,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.898517300000094,
+      "n_fit": 3997,
+      "n_valid": 2941,
+      "cluster_coverage": 0.08840530431825909
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.09234111895708853,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.836923299999853,
+      "n_fit": 4656,
+      "n_valid": 2282,
+      "cluster_coverage": 0.04425942156003506
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.0809102402022756,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.836923299999853,
+      "n_fit": 4656,
+      "n_valid": 2282,
+      "cluster_coverage": 0.028045574057843997
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 2,
+      "macro_f1": 0.05312275664034458,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.836923299999853,
+      "n_fit": 4656,
+      "n_valid": 2282,
+      "cluster_coverage": 0.01621384750219106
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 2.017983700000059,
+      "n_fit": 4513,
+      "n_valid": 2618,
+      "cluster_coverage": 0.008021390374331552
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 2.017983700000059,
+      "n_fit": 4513,
+      "n_valid": 2618,
+      "cluster_coverage": 0.006493506493506494
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 2,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 2.017983700000059,
+      "n_fit": 4513,
+      "n_valid": 2618,
+      "cluster_coverage": 0.002291825821237586
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.6411991999998463,
+      "n_fit": 4725,
+      "n_valid": 2406,
+      "cluster_coverage": 0.0
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.6411991999998463,
+      "n_fit": 4725,
+      "n_valid": 2406,
+      "cluster_coverage": 0.0
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 2,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.6411991999998463,
+      "n_fit": 4725,
+      "n_valid": 2406,
+      "cluster_coverage": 0.0
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.785660800000187,
+      "n_fit": 5024,
+      "n_valid": 2107,
+      "cluster_coverage": 0.0
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.785660800000187,
+      "n_fit": 5024,
+      "n_valid": 2107,
+      "cluster_coverage": 0.0
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 2,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.785660800000187,
+      "n_fit": 5024,
+      "n_valid": 2107,
+      "cluster_coverage": 0.0
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.031317754757889664,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.8726292999999714,
+      "n_fit": 4906,
+      "n_valid": 2611,
+      "cluster_coverage": 0.026043661432401378
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.8726292999999714,
+      "n_fit": 4906,
+      "n_valid": 2611,
+      "cluster_coverage": 0.0007659900421294523
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 2,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.8726292999999714,
+      "n_fit": 4906,
+      "n_valid": 2611,
+      "cluster_coverage": 0.0
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.7102804999999535,
+      "n_fit": 4876,
+      "n_valid": 2641,
+      "cluster_coverage": 0.0
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.7102804999999535,
+      "n_fit": 4876,
+      "n_valid": 2641,
+      "cluster_coverage": 0.0
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 2,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.7102804999999535,
+      "n_fit": 4876,
+      "n_valid": 2641,
+      "cluster_coverage": 0.0
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 2.100744500000019,
+      "n_fit": 5252,
+      "n_valid": 2265,
+      "cluster_coverage": 0.004856512141280353
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 2.100744500000019,
+      "n_fit": 5252,
+      "n_valid": 2265,
+      "cluster_coverage": 0.0017660044150110375
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 2,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 2.100744500000019,
+      "n_fit": 5252,
+      "n_valid": 2265,
+      "cluster_coverage": 0.0004415011037527594
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.9581726000001254,
+      "n_fit": 5452,
+      "n_valid": 1210,
+      "cluster_coverage": 0.0
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 1,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.9581726000001254,
+      "n_fit": 5452,
+      "n_valid": 1210,
+      "cluster_coverage": 0.0
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 2,
+      "macro_f1": 0.0,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.9581726000001254,
+      "n_fit": 5452,
+      "n_valid": 1210,
+      "cluster_coverage": 0.0
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.03732809430255402,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.552230100000088,
+      "n_fit": 3599,
+      "n_valid": 3063,
+      "cluster_coverage": 0.09239307868103167
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 1,
+      "macro_f1": 0.03235041511594618,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.552230100000088,
+      "n_fit": 3599,
+      "n_valid": 3063,
+      "cluster_coverage": 0.08259875938622266
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 2,
+      "macro_f1": 0.02822228687809136,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 1.552230100000088,
+      "n_fit": 3599,
+      "n_valid": 3063,
+      "cluster_coverage": 0.05778648383937316
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.06606110652353427,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 2.1039952999999514,
+      "n_fit": 4273,
+      "n_valid": 2389,
+      "cluster_coverage": 0.033486814566764334
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 1,
+      "macro_f1": 0.05114638447971781,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 2.1039952999999514,
+      "n_fit": 4273,
+      "n_valid": 2389,
+      "cluster_coverage": 0.024277940560904144
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 2,
+      "macro_f1": 0.03734827264239029,
+      "rounds": {},
+      "shared_geometry_and_rf_s": 2.1039952999999514,
+      "n_fit": 4273,
+      "n_valid": 2389,
+      "cluster_coverage": 0.016743407283382167
+    }
+  ],
+  "errors": [],
+  "routing": [
+    {
+      "task": "multiclass",
+      "model": "HDBSCAN",
+      "fold": 0,
+      "purity": 0.9,
+      "membership": 0.5,
+      "coverage": 0.059322033898305086,
+      "unknown": 2331,
+      "cluster_coverage": 0.059322033898305086,
+      "accepted_macro_f1": 0.11904761904761905,
+      "accepted_accuracy": 0.7142857142857143,
+      "routed_accuracy": 0.7142857142857143,
+      "routed_macro_f1": 0.11904761904761905,
+      "clusters": 11,
+      "fit_sample": 6000,
+      "noise": 900,
+      "windows": 2478,
+      "fit_purities": {
+        "0": [
+          "YouTube",
+          1.0,
+          457
+        ],
+        "1": [
+          "YouTube",
+          0.5722222222222222,
+          2700
+        ],
+        "2": [
+          "LOL",
+          0.7477477477477478,
+          444
+        ],
+        "3": [
+          "VAL",
+          1.0,
+          74
+        ],
+        "4": [
+          "LOL",
+          1.0,
+          126
+        ],
+        "5": [
+          "VAL",
+          0.606425702811245,
+          249
+        ],
+        "6": [
+          "VAL",
+          1.0,
+          65
+        ],
+        "7": [
+          "TFT",
+          1.0,
+          84
+        ],
+        "8": [
+          "TFT",
+          0.9032258064516129,
+          155
+        ],
+        "9": [
+          "VAL",
+          1.0,
+          84
+        ],
+        "10": [
+          "LOL",
+          0.5983935742971888,
+          498
+        ]
+      }
+    },
+    {
+      "task": "multiclass",
+      "model": "HDBSCAN",
+      "fold": 1,
+      "purity": 0.9,
+      "membership": 0.5,
+      "coverage": 0.06783369803063458,
+      "unknown": 2130,
+      "cluster_coverage": 0.06783369803063458,
+      "accepted_macro_f1": 0.0,
+      "accepted_accuracy": 0.0,
+      "routed_accuracy": 0.0,
+      "routed_macro_f1": 0.0,
+      "clusters": 10,
+      "fit_sample": 6000,
+      "noise": 362,
+      "windows": 2285,
+      "fit_purities": {
+        "0": [
+          "YouTube",
+          1.0,
+          444
+        ],
+        "1": [
+          "YouTube",
+          1.0,
+          78
+        ],
+        "2": [
+          "YouTube",
+          0.6037982973149967,
+          3054
+        ],
+        "3": [
+          "LOL",
+          0.6464646464646465,
+          297
+        ],
+        "4": [
+          "TFT",
+          0.83,
+          100
+        ],
+        "5": [
+          "VAL",
+          1.0,
+          74
+        ],
+        "6": [
+          "TFT",
+          1.0,
+          225
+        ],
+        "7": [
+          "VAL",
+          1.0,
+          63
+        ],
+        "8": [
+          "TFT",
+          0.7486338797814208,
+          183
+        ],
+        "9": [
+          "LOL",
+          0.725094577553594,
+          793
+        ]
+      }
+    },
+    {
+      "task": "multiclass",
+      "model": "HDBSCAN",
+      "fold": 2,
+      "purity": 0.9,
+      "membership": 0.5,
+      "coverage": 0.0,
+      "unknown": 1899,
+      "cluster_coverage": 0.0,
+      "accepted_macro_f1": null,
+      "accepted_accuracy": null,
+      "routed_accuracy": null,
+      "routed_macro_f1": null,
+      "clusters": 11,
+      "fit_sample": 6000,
+      "noise": 500,
+      "windows": 1899,
+      "fit_purities": {
+        "0": [
+          "YouTube",
+          1.0,
+          418
+        ],
+        "1": [
+          "YouTube",
+          1.0,
+          72
+        ],
+        "2": [
+          "YouTube",
+          0.6268156424581005,
+          2685
+        ],
+        "3": [
+          "LOL",
+          0.6779141104294478,
+          326
+        ],
+        "4": [
+          "VAL",
+          0.7802197802197802,
+          182
+        ],
+        "5": [
+          "VAL",
+          1.0,
+          60
+        ],
+        "6": [
+          "TFT",
+          0.5738255033557047,
+          298
+        ],
+        "7": [
+          "VAL",
+          1.0,
+          64
+        ],
+        "8": [
+          "TFT",
+          0.7068062827225131,
+          191
+        ],
+        "9": [
+          "VAL",
+          1.0,
+          75
+        ],
+        "10": [
+          "LOL",
+          0.7920529801324503,
+          755
+        ]
+      }
+    },
+    {
+      "task": "multiclass",
+      "model": "HDBSCAN",
+      "fold": 3,
+      "purity": 0.9,
+      "membership": 0.5,
+      "coverage": 0.006172839506172839,
+      "unknown": 2737,
+      "cluster_coverage": 0.006172839506172839,
+      "accepted_macro_f1": 0.14285714285714285,
+      "accepted_accuracy": 1.0,
+      "routed_accuracy": 1.0,
+      "routed_macro_f1": 0.14285714285714285,
+      "clusters": 8,
+      "fit_sample": 6000,
+      "noise": 1132,
+      "windows": 2754,
+      "fit_purities": {
+        "0": [
+          "YouTube",
+          0.6147704590818364,
+          3006
+        ],
+        "1": [
+          "YouTube",
+          1.0,
+          82
+        ],
+        "2": [
+          "LOL",
+          1.0,
+          233
+        ],
+        "3": [
+          "VAL",
+          0.67,
+          200
+        ],
+        "4": [
+          "TFT",
+          0.6475195822454308,
+          383
+        ],
+        "5": [
+          "VAL",
+          1.0,
+          96
+        ],
+        "6": [
+          "LOL",
+          0.7167199148029819,
+          939
+        ],
+        "7": [
+          "TFT",
+          0.7911646586345381,
+          249
+        ]
+      }
+    }
+  ]
+}

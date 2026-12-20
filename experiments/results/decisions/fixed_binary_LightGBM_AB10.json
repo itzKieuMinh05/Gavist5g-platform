@@ -1,0 +1,51 @@
+{
+  "id": "fixed_binary_LightGBM_AB10",
+  "task": "binary",
+  "name": "LightGBM",
+  "bundle": "AB",
+  "width_s": 10,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio",
+    "median_mbps",
+    "min_mbps",
+    "p10_mbps",
+    "p25_mbps",
+    "p75_mbps",
+    "p90_mbps",
+    "iqr_mbps",
+    "cv_mbps",
+    "observed_zero_ratio"
+  ],
+  "config": {
+    "task": "binary",
+    "name": "LightGBM",
+    "params": {
+      "n_estimators": 80,
+      "max_depth": 6,
+      "num_leaves": 20,
+      "learning_rate": 0.09,
+      "min_child_samples": 15,
+      "subsample": 0.85,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 2.0,
+      "max_bin": 127,
+      "verbosity": -1,
+      "force_col_wise": true,
+      "deterministic": true
+    },
+    "steps": {}
+  },
+  "source": "fixed",
+  "fitted_n": 25950,
+  "groups": 76,
+  "fit_full_dev_s": 0.32349149999936344,
+  "serialized_bytes": 79253,
+  "artifact": "models/phase05/fixed_binary_LightGBM_AB10.joblib",
+  "sha256": "1cddaf0f03c5b839ea81489d1ee3a3e40159387c50b1ab7331b91a156d69e0eb"
+}

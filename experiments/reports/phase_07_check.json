@@ -1,0 +1,21 @@
+{
+  "phase": 7,
+  "verified_utc": "2026-12-20T13:36:20+00:00",
+  "status": "PARTIAL",
+  "checks": {
+    "metadata_accounted": true,
+    "user_scope_honored": true,
+    "no_external_runs": true,
+    "queries_logged": true
+  },
+  "blockers": [
+    "Đã tạm hoãn đối chiếu và tái lập bài báo theo yêu cầu của người dùng."
+  ],
+  "can_continue": true,
+  "outputs": {
+    "reports/search_log.md": "2043f2ec3404b142135828997fe542fa9b819ef0356d17f6765e1562ce3b333a",
+    "configs/literature_queries.json": "abf14ac1e18433b98a8265801ce58221f9e3447c8302d5a336e0376eb24c6294",
+    "results/doi_metadata.json": "df2d77a58d6742a1183a4008fabe1fa8e6ad388013ec2bc7cb7e5bdfc795901c",
+    "results/literature_scope.json": "eeac21ec6413a8e19ad8a89a8cad124b7dfc5fb87df4baca90e0807a8c3c4754"
+  }
+}

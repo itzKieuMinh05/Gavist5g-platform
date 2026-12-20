@@ -1,0 +1,286 @@
+{
+  "id": "binary_Dummy_ABCD30",
+  "task": "binary",
+  "name": "Dummy",
+  "bundle": "ABCD",
+  "width_s": 30,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio",
+    "median_mbps",
+    "min_mbps",
+    "p10_mbps",
+    "p25_mbps",
+    "p75_mbps",
+    "p90_mbps",
+    "iqr_mbps",
+    "cv_mbps",
+    "observed_zero_ratio",
+    "rtt_mean_ms",
+    "rtt_median_ms",
+    "rtt_std_ms",
+    "rtt_min_ms",
+    "rtt_max_ms",
+    "rtt_p95_ms",
+    "rtt_valid_seconds",
+    "mean_abs_delta_mbps",
+    "std_delta_mbps",
+    "p95_abs_delta_mbps",
+    "burst_fraction",
+    "active_fraction",
+    "adjacent_fraction",
+    "max_gap_seconds",
+    "max_active_run_seconds",
+    "switch_fraction",
+    "rtt_mean_abs_delta_ms"
+  ],
+  "fitted_n": 9416,
+  "groups": 76,
+  "fit_full_dev_s": 0.022155099999963568,
+  "serialized_bytes": 1019,
+  "artifact": "models/phase04/binary_Dummy_ABCD30.joblib",
+  "sha256": "f97f889e73df358235d5915bff621e59c879db1a309188b3d0490279ce232b90",
+  "oof": "evaluation/phase04/binary_Dummy_ABCD30.parquet",
+  "oof_sha256": "10fdcf9ff093e7ff6d6c681fe394f715bc9a8e65bfde49109f64c105cbfff37a",
+  "pooled": {
+    "accuracy": 0.5973874256584537,
+    "macro_f1": 0.3739777940296523
+  },
+  "config": {
+    "task": "binary",
+    "name": "Dummy",
+    "params": {
+      "strategy": "prior"
+    },
+    "steps": {}
+  },
+  "outer": [
+    {
+      "task": "binary",
+      "model": "Dummy",
+      "fold": 0,
+      "train_windows": 6938,
+      "val_windows": 2478,
+      "train_groups": 58,
+      "val_groups": 18,
+      "fit_s": 0.01730340000040087,
+      "predict_ms": 0.8342000000993721,
+      "us_per_window": 0.33664245363170786,
+      "train_accuracy": 0.6248198328048429,
+      "train_macro_f1": 0.3845471480528697,
+      "val_accuracy": 0.5205811138014528,
+      "val_macro_f1": 0.34235668789808915,
+      "gap": 0.04219046015478056,
+      "config": {
+        "task": "binary",
+        "name": "Dummy",
+        "params": {
+          "strategy": "prior"
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "binary",
+      "model": "Dummy",
+      "fold": 1,
+      "train_windows": 7131,
+      "val_windows": 2285,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.016484899999795743,
+      "predict_ms": 1.3202000000092085,
+      "us_per_window": 0.5777680525204414,
+      "train_accuracy": 0.6289440471182163,
+      "train_macro_f1": 0.38610537190082644,
+      "val_accuracy": 0.4989059080962801,
+      "val_macro_f1": 0.33284671532846716,
+      "gap": 0.053258656572359286,
+      "config": {
+        "task": "binary",
+        "name": "Dummy",
+        "params": {
+          "strategy": "prior"
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "binary",
+      "model": "Dummy",
+      "fold": 2,
+      "train_windows": 7517,
+      "val_windows": 1899,
+      "train_groups": 57,
+      "val_groups": 19,
+      "fit_s": 0.016844100000071194,
+      "predict_ms": 0.7080999998834159,
+      "us_per_window": 0.37288046334039804,
+      "train_accuracy": 0.5846747372622056,
+      "train_macro_f1": 0.3689556749496306,
+      "val_accuracy": 0.6477093206951027,
+      "val_macro_f1": 0.3930968360498562,
+      "gap": -0.024141161100225572,
+      "config": {
+        "task": "binary",
+        "name": "Dummy",
+        "params": {
+          "strategy": "prior"
+        },
+        "steps": {}
+      }
+    },
+    {
+      "task": "binary",
+      "model": "Dummy",
+      "fold": 3,
+      "train_windows": 6662,
+      "val_windows": 2754,
+      "train_groups": 56,
+      "val_groups": 20,
+      "fit_s": 0.015346300000146584,
+      "predict_ms": 0.9475000001657463,
+      "us_per_window": 0.3440450254777583,
+      "train_accuracy": 0.5493845691984389,
+      "train_macro_f1": 0.354582445262546,
+      "val_accuracy": 0.7135076252723311,
+      "val_macro_f1": 0.41640178003814365,
+      "gap": -0.061819334775597645,
+      "config": {
+        "task": "binary",
+        "name": "Dummy",
+        "params": {
+          "strategy": "prior"
+        },
+        "steps": {}
+      }
+    }
+  ],
+  "inner": [
+    {
+      "outer": 0,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.39591405424445225,
+      "rounds": {},
+      "fit_and_predict_s": 0.019803400000000693,
+      "n_fit": 5223,
+      "n_valid": 1715
+    },
+    {
+      "outer": 0,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.3849853617733166,
+      "rounds": {},
+      "fit_and_predict_s": 0.017588700000032986,
+      "n_fit": 3997,
+      "n_valid": 2941
+    },
+    {
+      "outer": 0,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.37513691128148957,
+      "rounds": {},
+      "fit_and_predict_s": 0.01764180000009219,
+      "n_fit": 4656,
+      "n_valid": 2282
+    },
+    {
+      "outer": 1,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.4439252336448598,
+      "rounds": {},
+      "fit_and_predict_s": 0.01767470000004323,
+      "n_fit": 4513,
+      "n_valid": 2618
+    },
+    {
+      "outer": 1,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.3500810372771475,
+      "rounds": {},
+      "fit_and_predict_s": 0.018103299999893352,
+      "n_fit": 4725,
+      "n_valid": 2406
+    },
+    {
+      "outer": 1,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.34279475982532753,
+      "rounds": {},
+      "fit_and_predict_s": 0.018041299999822513,
+      "n_fit": 5024,
+      "n_valid": 2107
+    },
+    {
+      "outer": 2,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.38823805060918465,
+      "rounds": {},
+      "fit_and_predict_s": 0.019329000000197993,
+      "n_fit": 4906,
+      "n_valid": 2611
+    },
+    {
+      "outer": 2,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.3303752535496957,
+      "rounds": {},
+      "fit_and_predict_s": 0.01935670000011669,
+      "n_fit": 4876,
+      "n_valid": 2641
+    },
+    {
+      "outer": 2,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.3878378378378378,
+      "rounds": {},
+      "fit_and_predict_s": 0.019927499999994325,
+      "n_fit": 5252,
+      "n_valid": 2265
+    },
+    {
+      "outer": 3,
+      "inner": 0,
+      "candidate": 0,
+      "macro_f1": 0.35259497057249867,
+      "rounds": {},
+      "fit_and_predict_s": 0.017115300000114075,
+      "n_fit": 5452,
+      "n_valid": 1210
+    },
+    {
+      "outer": 3,
+      "inner": 1,
+      "candidate": 0,
+      "macro_f1": 0.32204515272244355,
+      "rounds": {},
+      "fit_and_predict_s": 0.01679580000018177,
+      "n_fit": 3599,
+      "n_valid": 3063
+    },
+    {
+      "outer": 3,
+      "inner": 2,
+      "candidate": 0,
+      "macro_f1": 0.26082920792079206,
+      "rounds": {},
+      "fit_and_predict_s": 0.016987499999686406,
+      "n_fit": 4273,
+      "n_valid": 2389
+    }
+  ],
+  "errors": [],
+  "routing": []
+}

@@ -1,0 +1,154 @@
+[
+  {
+    "id": "ET22",
+    "doi": "10.1145/3485447.3512217",
+    "service": "Crossref",
+    "url": "https://api.crossref.org/works/10.1145/3485447.3512217",
+    "utc": "2026-12-20T13:29:40+00:00",
+    "registered": "10.1145/3485447.3512217",
+    "title": "ET-BERT: A Contextualized Datagram Representation with Pre-training Transformers for Encrypted Traffic Classification",
+    "year": 2022,
+    "venue": "Proceedings of the ACM Web Conference 2022",
+    "authors": [
+      "Lin",
+      "Xiong",
+      "Gou",
+      "Li",
+      "Shi",
+      "Yu"
+    ],
+    "status": "verified"
+  },
+  {
+    "id": "VID23",
+    "doi": "10.3390/s23052548",
+    "service": "Crossref",
+    "url": "https://api.crossref.org/works/10.3390/s23052548",
+    "utc": "2026-12-20T13:29:41+00:00",
+    "registered": "10.3390/s23052548",
+    "title": "Video Stream Recognition Using Bitstream Shape for Mobile Network QoE",
+    "year": 2023,
+    "venue": "Sensors",
+    "authors": [
+      "Chmieliauskas",
+      "Paulikas"
+    ],
+    "status": "verified"
+  },
+  {
+    "id": "NSA23",
+    "doi": "10.1109/VTC2023-Fall60731.2023.10333518",
+    "service": "Crossref",
+    "url": "https://api.crossref.org/works/10.1109/VTC2023-Fall60731.2023.10333518",
+    "utc": "2026-12-20T13:29:42+00:00",
+    "registered": "10.1109/vtc2023-fall60731.2023.10333518",
+    "title": "Real-time Traffic Classification for 5G NSA Encrypted Data Flows With Physical Channel Records",
+    "year": 2023,
+    "venue": "2023 IEEE 98th Vehicular Technology Conference (VTC2023-Fall)",
+    "authors": [
+      "Fei",
+      "Martins",
+      "Lu"
+    ],
+    "status": "verified"
+  },
+  {
+    "id": "QUIC23",
+    "doi": "10.23919/TMA58422.2023.10199052",
+    "service": "Crossref",
+    "url": "https://api.crossref.org/works/10.23919/TMA58422.2023.10199052",
+    "utc": "2026-12-20T13:29:42+00:00",
+    "registered": "10.23919/tma58422.2023.10199052",
+    "title": "Encrypted traffic classification: the QUIC case",
+    "year": 2023,
+    "venue": "2023 7th Network Traffic Measurement and Analysis Conference (TMA)",
+    "authors": [
+      "Luxemburk",
+      "Hynek",
+      "Čejka"
+    ],
+    "status": "verified"
+  },
+  {
+    "id": "MEGA24",
+    "doi": "10.1109/ICNC59896.2024.10556189",
+    "service": "Crossref",
+    "url": "https://api.crossref.org/works/10.1109/ICNC59896.2024.10556189",
+    "utc": "2026-12-20T13:29:43+00:00",
+    "registered": "10.1109/icnc59896.2024.10556189",
+    "title": "MEGATRON: Machine Learning in 5G with Analysis of Traffic in Open Radio Access Networks",
+    "year": 2024,
+    "venue": "2024 International Conference on Computing, Networking and Communications (ICNC)",
+    "authors": [
+      "Belgiovine",
+      "Gu",
+      "Groen",
+      "Sirera",
+      "Demir",
+      "Chowdhury"
+    ],
+    "status": "verified"
+  },
+  {
+    "id": "GAV25",
+    "doi": "10.1109/IEEEDATA.2025.3572868",
+    "service": "Crossref",
+    "url": "https://api.crossref.org/works/10.1109/IEEEDATA.2025.3572868",
+    "utc": "2026-12-20T13:29:44+00:00",
+    "registered": "10.1109/ieeedata.2025.3572868",
+    "title": "Descriptor: Gaming and Video Streaming Traffic for 5G Dataset (GAViST5G)",
+    "year": 2025,
+    "venue": "IEEE Data Descriptions",
+    "authors": [
+      "Hassanein",
+      "Hashemi",
+      "Shirmohammadi"
+    ],
+    "status": "verified"
+  },
+  {
+    "id": "HW26",
+    "doi": "10.1109/TNSM.2026.3666676",
+    "service": "Crossref",
+    "url": "https://api.crossref.org/works/10.1109/TNSM.2026.3666676",
+    "utc": "2026-12-20T13:29:44+00:00",
+    "registered": "10.1109/tnsm.2026.3666676",
+    "title": "Hardware-Aware Neural Architecture Search for Encrypted Traffic Classification on Resource-Constrained Devices",
+    "year": 2026,
+    "venue": "IEEE Transactions on Network and Service Management",
+    "authors": [
+      "Chehade",
+      "Ragusa",
+      "Gastaldo",
+      "Zunino"
+    ],
+    "status": "verified"
+  },
+  {
+    "id": "L125",
+    "doi": "10.48550/arXiv.2506.08655",
+    "service": "DataCite",
+    "url": "https://api.datacite.org/dois/10.48550/arXiv.2506.08655",
+    "utc": "2026-12-20T13:29:45+00:00",
+    "status": "unavailable",
+    "reason": "HTTPError 503"
+  },
+  {
+    "id": "BILC25",
+    "doi": "10.48550/arXiv.2509.17495",
+    "service": "DataCite",
+    "url": "https://api.datacite.org/dois/10.48550/arXiv.2509.17495",
+    "utc": "2026-12-20T13:29:46+00:00",
+    "status": "unavailable",
+    "reason": "HTTPError 503"
+  },
+  {
+    "id": "SPLIT26",
+    "doi": "10.48550/arXiv.2611.06290",
+    "service": "DataCite",
+    "url": "https://api.datacite.org/dois/10.48550/arXiv.2611.06290",
+    "utc": "2026-12-20T13:29:47+00:00",
+    "status": "unavailable",
+    "reason": "HTTPError 503"
+  }
+]

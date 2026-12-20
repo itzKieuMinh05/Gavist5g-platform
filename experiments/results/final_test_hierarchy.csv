@@ -1,0 +1,11 @@
+id,windows,gate_errors,gate_error_fraction,child_errors_with_right_gate,wrong_total
+fixed_hierarchical_LightGBM_ABCD30,2325,1,0.00043010752688172043,105,106
+fixed_hierarchical_XGBoost_ABCD30,2325,1,0.00043010752688172043,110,111
+hierarchical_DecisionTree_ABCD30,2325,9,0.003870967741935484,198,207
+hierarchical_Dummy_ABCD30,2325,1571,0.6756989247311828,298,1869
+hierarchical_KNN_ABCD30,2325,0,0.0,108,108
+hierarchical_LightGBM_ABCD30,2325,1,0.00043010752688172043,105,106
+hierarchical_Logistic_ABCD30,2325,0,0.0,247,247
+hierarchical_RF_ABCD30,2325,2,0.0008602150537634409,104,106
+hierarchical_SVM_ABCD30,2325,0,0.0,223,223
+hierarchical_XGBoost_ABCD30,2325,1,0.00043010752688172043,114,115

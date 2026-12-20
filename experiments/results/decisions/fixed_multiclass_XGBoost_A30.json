@@ -1,0 +1,38 @@
+{
+  "id": "fixed_multiclass_XGBoost_A30",
+  "task": "multiclass",
+  "name": "XGBoost",
+  "bundle": "A",
+  "width_s": 30,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "p95_mbps",
+    "burst_ratio"
+  ],
+  "config": {
+    "task": "multiclass",
+    "name": "XGBoost",
+    "params": {
+      "n_estimators": 80,
+      "max_depth": 4,
+      "learning_rate": 0.09,
+      "subsample": 0.85,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 0.1,
+      "reg_lambda": 2.0,
+      "min_child_weight": 4,
+      "tree_method": "hist",
+      "max_bin": 128
+    },
+    "steps": {}
+  },
+  "source": "fixed",
+  "fitted_n": 9416,
+  "groups": 76,
+  "fit_full_dev_s": 0.6478387999995903,
+  "serialized_bytes": 161542,
+  "artifact": "models/phase05/fixed_multiclass_XGBoost_A30.joblib",
+  "sha256": "f2195775b181df14b9b9d52742c0f874fe8ec0fbe80b7a6fa6016091b43877cc"
+}

@@ -1,0 +1,202 @@
+{
+  "benchmark": {
+    "test_session_ids": [
+      "Global/Online Gaming/LOL/LOL4LondonAgg.csv",
+      "Global/Online Gaming/LOL/LOL5LondonAgg.csv",
+      "Global/Online Gaming/TFT/TFT1OttawaAgg.csv",
+      "Global/Online Gaming/VAL/VAL1LondonAgg.csv",
+      "Global/Online Gaming/VAL/VAL3CairoAgg.csv",
+      "Global/Online Gaming/VAL/VAL5CairoAgg.csv",
+      "Global/Video Streaming/YouTubeAbuDhabiAgg.csv",
+      "Global/Video Streaming/YouTubeJabriyaAgg.csv",
+      "Global/Video Streaming/YouTubeOttawaAgg.csv",
+      "Global/Video Streaming/YouTubeTaipei2Agg.csv",
+      "Local/Online Gaming/LOL/LOL4Agg.csv",
+      "Local/Online Gaming/LOL/LOL5Agg.csv",
+      "Local/Online Gaming/LOL/LOL9Agg.csv",
+      "Local/Video Streaming/Crave/Crave2Agg.csv",
+      "Local/Video Streaming/Crave/Crave5Agg.csv",
+      "Local/Video Streaming/Crave/Crave7Agg.csv",
+      "Local/Video Streaming/Netflix/Netflix11Agg.csv",
+      "Local/Video Streaming/Netflix/Netflix4Agg.csv",
+      "Local/Video Streaming/Netflix/Netflix6Agg.csv",
+      "Local/Video Streaming/Netflix/Netflix7Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube10Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube12Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube24Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube5Agg.csv"
+    ],
+    "validation_sessions": [
+      "Global/Online Gaming/LOL/LOL2LondonAgg.csv",
+      "Global/Online Gaming/LOL/LOL2OttawaAgg.csv",
+      "Global/Online Gaming/TFT/TFT1JabriyaAgg.csv",
+      "Global/Online Gaming/TFT/TFT3CairoAgg.csv",
+      "Global/Video Streaming/YouTubeCairoAgg.csv",
+      "Global/Video Streaming/YouTubeHawallyAgg.csv",
+      "Local/Online Gaming/LOL/LOL2Agg.csv",
+      "Local/Online Gaming/LOL/LOL6Agg.csv",
+      "Local/Online Gaming/LOL/LOL8Agg.csv",
+      "Local/Online Gaming/TFT/TFT2Agg.csv",
+      "Local/Online Gaming/TFT/TFT3Agg.csv",
+      "Local/Video Streaming/Crave/Crave10Agg.csv",
+      "Local/Video Streaming/Crave/Crave8Agg.csv",
+      "Local/Video Streaming/Netflix/Netflix10Agg.csv",
+      "Local/Video Streaming/Netflix/Netflix1Agg.csv",
+      "Local/Video Streaming/PrimeVideo/Prime11Agg.csv",
+      "Local/Video Streaming/PrimeVideo/Prime2Agg.csv",
+      "Local/Video Streaming/PrimeVideo/Prime6Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube17Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube19Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube22Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube25Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube8Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube9Agg.csv"
+    ],
+    "approved_rules": {
+      "0": {
+        "kind": "majority_label",
+        "feature_index": null,
+        "threshold": null,
+        "labels": [
+          "Streaming"
+        ]
+      },
+      "2": {
+        "kind": "majority_label",
+        "feature_index": null,
+        "threshold": null,
+        "labels": [
+          "Streaming"
+        ]
+      },
+      "3": {
+        "kind": "majority_label",
+        "feature_index": null,
+        "threshold": null,
+        "labels": [
+          "Streaming"
+        ]
+      },
+      "4": {
+        "kind": "majority_label",
+        "feature_index": null,
+        "threshold": null,
+        "labels": [
+          "Streaming"
+        ]
+      },
+      "7": {
+        "kind": "majority_label",
+        "feature_index": null,
+        "threshold": null,
+        "labels": [
+          "Gaming"
+        ]
+      },
+      "9": {
+        "kind": "majority_label",
+        "feature_index": null,
+        "threshold": null,
+        "labels": [
+          "Gaming"
+        ]
+      }
+    }
+  },
+  "production": {
+    "test_session_ids": [
+      "Global/Online Gaming/LOL/LOL4LondonAgg.csv",
+      "Global/Online Gaming/LOL/LOL5LondonAgg.csv",
+      "Global/Online Gaming/TFT/TFT1OttawaAgg.csv",
+      "Global/Online Gaming/VAL/VAL1LondonAgg.csv",
+      "Global/Online Gaming/VAL/VAL3CairoAgg.csv",
+      "Global/Online Gaming/VAL/VAL5CairoAgg.csv",
+      "Global/Video Streaming/YouTubeAbuDhabiAgg.csv",
+      "Global/Video Streaming/YouTubeJabriyaAgg.csv",
+      "Global/Video Streaming/YouTubeOttawaAgg.csv",
+      "Global/Video Streaming/YouTubeTaipei2Agg.csv",
+      "Local/Online Gaming/LOL/LOL4Agg.csv",
+      "Local/Online Gaming/LOL/LOL5Agg.csv",
+      "Local/Online Gaming/LOL/LOL9Agg.csv",
+      "Local/Video Streaming/Crave/Crave2Agg.csv",
+      "Local/Video Streaming/Crave/Crave5Agg.csv",
+      "Local/Video Streaming/Crave/Crave7Agg.csv",
+      "Local/Video Streaming/Netflix/Netflix11Agg.csv",
+      "Local/Video Streaming/Netflix/Netflix4Agg.csv",
+      "Local/Video Streaming/Netflix/Netflix6Agg.csv",
+      "Local/Video Streaming/Netflix/Netflix7Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube10Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube12Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube24Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube5Agg.csv"
+    ],
+    "validation_sessions": [
+      "Global/Online Gaming/LOL/LOL1LondonAgg.csv",
+      "Global/Online Gaming/LOL/LOL3JabriyaAgg.csv",
+      "Global/Online Gaming/TFT/TFT1JabriyaAgg.csv",
+      "Global/Online Gaming/TFT/TFT2CairoAgg.csv",
+      "Global/Online Gaming/VAL/VAL1OttawaAgg.csv",
+      "Global/Online Gaming/VAL/VAL6OttawaAgg.csv",
+      "Local/Online Gaming/LOL/LOL7Agg.csv",
+      "Local/Online Gaming/TFT/TFT3Agg.csv",
+      "Local/Online Gaming/VAL/VAL2Agg.csv",
+      "Local/Video Streaming/Crave/Crave6Agg.csv",
+      "Local/Video Streaming/Netflix/Netflix12Agg.csv",
+      "Local/Video Streaming/Netflix/Netflix5Agg.csv",
+      "Local/Video Streaming/PrimeVideo/Prime1Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube11Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube15Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube17Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube18Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube19Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube20Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube21Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube25Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube4Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube7Agg.csv",
+      "Local/Video Streaming/YouTube/YouTube8Agg.csv"
+    ],
+    "approved_rules": {
+      "0": {
+        "kind": "majority_label",
+        "feature_index": null,
+        "threshold": null,
+        "labels": [
+          "Streaming"
+        ]
+      },
+      "2": {
+        "kind": "majority_label",
+        "feature_index": null,
+        "threshold": null,
+        "labels": [
+          "Streaming"
+        ]
+      },
+      "7": {
+        "kind": "majority_label",
+        "feature_index": null,
+        "threshold": null,
+        "labels": [
+          "Gaming"
+        ]
+      },
+      "8": {
+        "kind": "majority_label",
+        "feature_index": null,
+        "threshold": null,
+        "labels": [
+          "Gaming"
+        ]
+      },
+      "9": {
+        "kind": "majority_label",
+        "feature_index": null,
+        "threshold": null,
+        "labels": [
+          "Gaming"
+        ]
+      }
+    }
+  }
+}

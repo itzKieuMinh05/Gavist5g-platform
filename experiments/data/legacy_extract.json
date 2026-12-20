@@ -1,0 +1,6 @@
+{
+  "seconds": 9.51815570000008,
+  "windows": 13104,
+  "source": "run_cold_ml.load_windows_from_doris",
+  "sha256": "f00d7f8830502431f12cdcbe0062774e632bc64c204f6f81c46a018abf8301b4"
+}

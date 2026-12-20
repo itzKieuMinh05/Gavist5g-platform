@@ -1,0 +1,8 @@
+{
+  "id": "fixed_multiclass_XGBoost_ABCD60",
+  "utc": "2026-12-20T13:00:23+00:00",
+  "lock_sha256": "48f5d34391274def6868f303e3f22c0320752683cd26fe8349f9e23e2433e5fc",
+  "artifact_sha256": "38d2808b95b19522f6804db87bc2f57dc70611ef1b7413361744ac1c1af877d7",
+  "n": 1124,
+  "sha256": "ad83fce6d11bbf1bca14c457117b63641a5d3769c0a88b325ef224b99a1c08d5"
+}

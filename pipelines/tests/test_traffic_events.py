@@ -1,14 +1,17 @@
 import json
+import os
 import sys
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 from pyspark.sql import SparkSession
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from cold.batch_to_warehouse import _validated_events
+from cold.batch_to_warehouse import _chunks, _validated_events
 from cold.raw_stream import classify_raw_events
+from doris_sink import write_doris
 from traffic_events import parse_event_payload, quarantine_traffic_events, valid_traffic_events
 
 
@@ -92,6 +95,36 @@ class TrafficEventTests(unittest.TestCase):
         self.assertEqual(valid.count(), 1)
         self.assertEqual(rejected.count(), 1)
         self.assertEqual(rejected.first().reject_reason, "missing_event_id")
+
+    def test_batch_chunks_raw_files_with_a_bounded_size(self):
+        self.assertEqual(
+            list(_chunks(["a", "b", "c", "d", "e"], 2)),
+            [["a", "b"], ["c", "d"], ["e"]],
+        )
+
+    def test_doris_sink_uses_requested_jdbc_parallelism(self):
+        frame = Mock()
+        with patch("doris_sink._resolve_table", return_value="gavist5g_warehouse.traffic_event_fact"):
+            with patch.dict(
+                os.environ,
+                {
+                    "DORIS_JDBC_URL": "jdbc:mysql://doris-fe:9030/gavist5g_warehouse",
+                    "DORIS_USER": "root",
+                    "DORIS_PASSWORD": "",
+                },
+            ):
+                target = write_doris(
+                    frame,
+                    "gavist5g_warehouse.traffic_event_fact",
+                    num_partitions=2,
+                    batch_size=1000,
+                )
+
+        frame.coalesce.assert_called_once_with(2)
+        options = frame.coalesce.return_value.write.format.return_value.options
+        self.assertEqual(options.call_args.kwargs["numPartitions"], "2")
+        self.assertEqual(options.call_args.kwargs["batchsize"], "1000")
+        self.assertEqual(target, "gavist5g_warehouse.traffic_event_fact")
 
     def test_raw_classification_retains_payload_and_kafka_lineage(self):
         source = self.spark.createDataFrame(

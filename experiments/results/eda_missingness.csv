@@ -1,0 +1,17 @@
+column,n,missing,unknown
+event_time,662978,0,0
+dataset_scope,662978,0,0
+service_category,662978,0,0
+service_type,662978,0,0
+traffic_bytes,662978,0,0
+latency_ms,662978,0,0
+protocol,662978,0,0
+connection,662978,0,17266
+country,662978,0,0
+region,662978,0,0
+city,662978,0,0
+org,662978,0,1316
+kafka_partition,662978,0,0
+kafka_offset,662978,0,0
+session_id,662978,0,0
+seq,662978,0,0

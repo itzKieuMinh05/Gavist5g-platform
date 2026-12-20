@@ -1,0 +1,8 @@
+{
+  "id": "fixed_multiclass_LightGBM_ABCD30",
+  "utc": "2026-12-20T13:00:23+00:00",
+  "lock_sha256": "48f5d34391274def6868f303e3f22c0320752683cd26fe8349f9e23e2433e5fc",
+  "artifact_sha256": "224e52d7e213f97117a54676966bbae0cc5285f37b35522fa738c16ed3853c8b",
+  "n": 2325,
+  "sha256": "fd1ad352baae52fa71b809c0b5c6d2545631212e6415543ef1c81420a504c334"
+}

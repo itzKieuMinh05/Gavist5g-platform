@@ -1,0 +1,5 @@
+analysis,model,windows,sessions,correct,accuracy,macro_f1
+legacy_entire_test,rf,2316,24,2314,0.9991364421416234,0.999116259227574
+legacy_entire_test,hybrid,2316,24,1947,0.8406735751295337,0.8847219632083976
+legacy_sibling_group_removed_from_scoring,rf,1203,15,1203,1.0,1.0
+legacy_sibling_group_removed_from_scoring,hybrid,1203,15,1120,0.9310058187863675,0.9653878231859883
