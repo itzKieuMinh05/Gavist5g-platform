@@ -76,9 +76,14 @@ Core, 66,1--77,4\% trên UCC 5G Download) mà không dùng
 \texttt{ARTT}. Kiểm định chéo 5-fold StratifiedGroupKFold 
 xác nhận độ tin cậy 96,65\% $\pm$ 2,65\% (có \texttt{ARTT}) 
 và 91,62--92,33\% (không \texttt{ARTT}). Nhóm đồng thời 
-hoàn tất chuyển đổi cấu hình triển khai sang chuẩn 
-\textbf{Docker Swarm} (\texttt{docker-stack.yml} và 
-\texttt{docker-stack-pwd.yml}).
+hoàn tất chuyển đổi và \textbf{kiểm chứng thực tế cụm 
+Docker Swarm 3 node trên Cloud} (nền tảng iximiuz Labs, 
+Docker Engine 29.10.1, \texttt{docker-stack.yml} và 
+\texttt{docker-stack-pwd.yml}), vận hành phân tán 7/7 dịch 
+vụ, mở rộng ngang \texttt{spark-worker} ($2 \rightarrow 3$), 
+tự động failover khi rút \texttt{worker-02} và truy cập 
+trực tuyến Spark Master UI, Grafana/Prometheus live cùng 
+RustFS S3 qua Cloud URL.
 
 Nhìn chung, các kết quả đạt được cho thấy kiến trúc được 
 lựa chọn phù hợp với mục tiêu ban đầu của đề tài. Sự 
@@ -118,8 +123,10 @@ vẫn còn hạn chế khi phân tách hai ứng dụng OTT tương đồng
 TCP (\texttt{Crave} và \texttt{Netflix}), hiện tượng lệch 
 phân phối xuyên nhà mạng/thiết bị đo (\texttt{UCC Netflix}), 
 mức đóng góp của \texttt{ARTT} gắn với vị trí máy chủ, 
-và chưa hoàn tất đo tải phân tán đa nút trên cụm 
-Docker Swarm thực tế.
+và triển khai Docker Swarm 3 node trên Cloud mới thực 
+hiện kiểm chứng hạ tầng, mở rộng ngang và chịu lỗi trên 
+môi trường sandbox tạm thời (chưa vận hành tải đầy đủ 
+Doris/Superset dài hạn trên VM cố định).
 
 \subsection{Định hướng phát triển}
 

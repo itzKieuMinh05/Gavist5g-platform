@@ -29,11 +29,12 @@ volumes:
 services:
   kafka:
     image: confluentinc/cp-kafka:7.6.1
+    hostname: kafka
     environment:
       CLUSTER_ID: 2f8m7hR7QjKl95jG7bY1lw
       KAFKA_NODE_ID: "1"
       KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
       KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:9094,CONTROLLER://:9093
       KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:9092
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
@@ -92,6 +93,7 @@ services:
 
   spark-master:
     image: ${SPARK_IMAGE:-gavist5g-spark:local}
+    hostname: spark-master
     user: "0:0"
     environment:
       SPARK_USER: root

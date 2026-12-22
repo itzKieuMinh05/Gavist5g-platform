@@ -1017,6 +1017,8 @@ Sau khi hoàn thành phiên bản nền tảng ở trên (228.101 sự kiện, b
 
 Bộ dữ liệu GAViST5G đầy đủ gồm \textbf{7 ứng dụng} được tổ chức thành \textbf{3 nhóm QoS} theo đặc tính độ trễ và giao thức (Bảng~\ref{tab:ext_dataset_7apps}), bổ sung \textbf{lớp thứ 8 (\texttt{Unknown})} để nhận diện ứng dụng lạ hoặc lưu lượng ngoài phân phối thông qua cổng ngoại lai \texttt{HDBSCAN (-1)} kết hợp ngưỡng độ tin cậy xác suất của bộ phân loại.
 
+\textbf{Động lực thiết kế vòng lặp mở rộng (\textit{Closed-Loop Open-Set Retraining}):} Do hạn chế cố hữu của các tập dữ liệu 5G công khai (GAViST5G chỉ bao quát 7 ứng dụng, trong khi mạng thực tế liên tục phát sinh dịch vụ mới), các bộ phân loại tập đóng (\textit{closed-set}) thuần túy chắc chắn sẽ gán nhầm lưu lượng lạ vào một trong 7 nhãn cũ. Nhóm lựa chọn kiến trúc lai \texttt{HDBSCAN + Classifier} làm cổng lọc tập mở để chủ động tách các cửa sổ chưa nhận diện sang lớp \texttt{Unknown} và lưu trữ lâu dài trên nhánh COLD (\texttt{RustFS} và \texttt{Apache Doris}). Thiết kế mô-đun này hỗ trợ vòng lặp huấn luyện lại có con người kiểm duyệt (\textit{Human-in-the-Loop}): khi lượng mẫu \texttt{Unknown} tích lũy đủ lớn, người quản trị xác nhận nhãn ứng dụng mới và kích hoạt lại pipeline huấn luyện theo lô để mở rộng dần từ 7 lên $N$ ứng dụng. Tương tự, khi có dữ liệu bắt gói thô (PCAP) giàu thông tin hơn, hệ thống không cần thiết kế lại kiến trúc Lambda mà chỉ cần bổ sung đặc trưng cấp gói (như khoảng cách gói \texttt{IAT}, chuỗi kích thước gói đầu phiên) kèm bước nén chiều (\texttt{PCA/UMAP}) trước tầng \texttt{HDBSCAN}.
+
 \begin{table}[htbp]
 \centering
 \caption{Thống kê toàn bộ 122 phiên đo (913.987 sự kiện) của 7 ứng dụng GAViST5G theo nhóm QoS.}
@@ -1248,19 +1250,33 @@ UCC 5G Netflix (đối chứng)      & 5.380 & 10 &  98,5\% & 75,5 / 85,6 / 90,5
 
 \textit{Ghi chú đối chứng:} Trên tập kiểm thử GAViST5G gốc (7 app đã biết), tỷ lệ báo nhầm \texttt{Unknown} lần lượt là 11,6\%/16,6\%/21,2\% (15 đặc trưng) và 12,4\%/20,6\%/26,5\% (10 đặc trưng) ứng với $t=0{,}75/0{,}85/0{,}90$. Kết quả cho thấy mô hình \textbf{phát hiện tốt dịch vụ ngoài phân phối} (bắt đúng \textbf{100\%} lưu lượng tín hiệu 5G Core dù tốc độ trung vị chỉ 0,058 Mbps và chủ yếu UDP, cùng \textbf{66,1\%--77,4\%} tải file 5G). Đồng thời, phép đối chứng \texttt{UCC Amazon\_Prime} (vẫn nhận đúng \texttt{PrimeVideo} 68,3\% ở $t=0{,}75$) và \texttt{UCC Netflix} (bị báo \texttt{Unknown} 85,6\% do đo trên xe di chuyển với nhiều khoảng nghỉ 0 Mbps bằng G-NetTrack Pro) cho thấy nhãn \texttt{Unknown} phản ánh cả \textit{ứng dụng mới} lẫn \textit{lệch phân phối xuyên nhà mạng/thiết bị đo (domain shift)} --- một phát hiện quan trọng khi triển khai thực tế.
 
-\subsubsection{Mở rộng hạ tầng: Chuyển đổi sang Docker Swarm đa node}
+\subsubsection{Mở rộng hạ tầng: Triển khai thực tế Docker Swarm 3 node trên Cloud}
 \label{subsubsec:ext_swarm}
 
-Để đáp ứng yêu cầu mở rộng ngang (\textit{horizontal scaling}) của kiến trúc Lambda ngoài phạm vi một máy đơn lẻ, nhóm đã chuyển đổi cấu hình triển khai từ Docker Compose sang chuẩn \textbf{Docker Swarm}~\cite{docker_swarm} (phiên bản \texttt{"3.8"}, mạng \texttt{overlay}):
+Để đáp ứng yêu cầu mở rộng ngang (\textit{horizontal scaling}) và chịu lỗi (\textit{fault tolerance}) của kiến trúc Lambda ngoài phạm vi một máy đơn lẻ, nhóm đã chuyển đổi cấu hình triển khai từ Docker Compose sang chuẩn \textbf{Docker Swarm}~\cite{docker_swarm} (phiên bản \texttt{"3.8"}, mạng \texttt{overlay} \texttt{bigdata}) với hai tệp triển khai:
 \begin{itemize}
-    \item \texttt{docker-stack.yml} (13 dịch vụ đầy đủ: Kafka, Spark Master/Worker với \texttt{replicas: 2}, RustFS, PostgreSQL, Apache Doris FE/BE, HOT/COLD pipelines, Grafana, Superset và Prometheus), loại bỏ địa chỉ IP tĩnh để sử dụng DNS nội bộ của Swarm overlay.
-    \item \texttt{docker-stack-pwd.yml} (7 dịch vụ sử dụng toàn bộ image công khai, không bind-mount) cùng kịch bản \texttt{scripts/deploy\_swarm.ps1}, sẵn sàng triển khai miễn phí cụm \textbf{3 node Docker Swarm trên Play with Docker} để kiểm chứng mở rộng ngang (\texttt{spark-worker}: 2 $\rightarrow$ 3) và chịu lỗi (\texttt{docker node update --availability drain}).
+    \item \texttt{docker-stack.yml} (13 dịch vụ đầy đủ: Kafka, Spark Master/Worker với \texttt{replicas: 2}, RustFS, PostgreSQL, Apache Doris FE/BE, HOT/COLD pipelines, Grafana, Superset và Prometheus), loại bỏ địa chỉ IP tĩnh để sử dụng DNS nội bộ của Swarm overlay và thiết lập \texttt{hostname} cố định kèm \texttt{KAFKA\_CONTROLLER\_QUORUM\_VOTERS: 1@localhost:9093} nhằm tránh lỗi ràng buộc VIP trong Swarm.
+    \item \texttt{docker-stack-pwd.yml} (7 dịch vụ cốt lõi sử dụng toàn bộ image công khai, không bind-mount) cùng kịch bản \texttt{scripts/deploy\_swarm.ps1}, triển khai phân tán các dịch vụ trạng thái nhẹ qua \texttt{spread: node.id}.
 \end{itemize}
 
-% TODO: Sau khi chụp ảnh cụm 3 node Play with Docker, đặt file vào Images/ và bỏ comment:
-% \begin{figure}[htbp]
-% \centering
-% \includegraphics[width=0.92\textwidth]{Images/swarm_3nodes_proof.png}
-% \caption{Bằng chứng triển khai cụm Docker Swarm 3 node trên Cloud miễn phí (Play with Docker).}
-% \label{fig:ext_swarm_proof}
-% \end{figure}
+Nhóm đã \textbf{kiểm chứng thực tế} tệp \texttt{docker-stack-pwd.yml} trên cụm \textbf{3 máy ảo Cloud Linux} thuộc nền tảng \textbf{iximiuz Labs} (\texttt{manager} -- Leader, \texttt{worker-01}, \texttt{worker-02}; \textbf{Docker Engine 29.10.1}; thay thế dịch vụ Play with Docker đã ngừng hoạt động). Kết quả được ghi nhận tại Hình~\ref{fig:ext_swarm_cluster} và Hình~\ref{fig:ext_swarm_web}:
+\begin{itemize}
+    \item \textbf{Phân bổ đa nút:} Cả \textbf{7/7 dịch vụ} khởi chạy ổn định (\texttt{1/1} và \texttt{spark-worker 2/2}) rải đều trên cả ba máy ảo (\texttt{manager}: Kafka, PostgreSQL, Spark Master; \texttt{worker-01}: Grafana, Spark Worker; \texttt{worker-02}: Prometheus, RustFS, Spark Worker).
+    \item \textbf{Mở rộng ngang (\textit{Scale}):} Lệnh \texttt{docker service scale gavist5g\_spark-worker=3} hội tụ thành công lên \textbf{3/3 bản sao} (\textbf{6 Cores, 2,3 GiB RAM} trên Spark Master UI), mỗi máy ảo đảm nhiệm một worker.
+    \item \textbf{Tự động chịu lỗi (\textit{Failover}):} Khi rút \texttt{worker-02} khỏi cụm (\texttt{docker node update --availability drain worker-02}), tiến trình \texttt{spark-worker.1} trên \texttt{worker-02} chuyển \texttt{Shutdown} (\texttt{10.0.1.16 DEAD}) và Swarm tự động khởi tạo bản sao thay thế sang \texttt{manager} trong khoảng \textbf{5 giây}, giữ nguyên \textbf{Alive Workers: 3} không gián đoạn.
+    \item \textbf{Truy cập trực tuyến qua Cloud URL (\texttt{*.iximiuz.com}):} Thông qua HTTPS Port Publishing, cả ba giao diện đều vận hành live trên Internet gồm \textbf{Apache Spark Master Web UI} (cổng \texttt{8088}), \textbf{Grafana} (cổng \texttt{3000}, truy vấn trực tiếp DNS nội bộ \texttt{http://prometheus:9090} xuyên mạng overlay từ \texttt{worker-01} sang \texttt{worker-02}) và \textbf{RustFS S3 Console} (cổng \texttt{9001}, tạo thùng chứa \texttt{gavist5g} và lưu trữ thành công \texttt{summary.json} dung lượng 1,4 KiB).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{Images/swarm_cloud_cluster_failover.png}
+\caption{Kiểm chứng cụm Docker Swarm 3 node trên Cloud (iximiuz Labs, Docker Engine 29.10.1): (a) phân bổ 7/7 dịch vụ trên 3 máy ảo; (b) mở rộng ngang \texttt{spark-worker} (2 $\rightarrow$ 3) và tự động failover khi \texttt{drain worker-02}.}
+\label{fig:ext_swarm_cluster}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{Images/swarm_cloud_web_uis.png}
+\caption{Ba giao diện quản trị và giám sát truy cập trực tuyến qua HTTPS Cloud URL (\texttt{*.iximiuz.com}): (a) Spark Master Web UI ghi nhận \texttt{Alive Workers: 3} và worker cũ \texttt{DEAD}; (b) Grafana truy vấn live Prometheus qua mạng Swarm overlay; (c) RustFS S3 Console với thùng chứa \texttt{gavist5g}.}
+\label{fig:ext_swarm_web}
+\end{figure}

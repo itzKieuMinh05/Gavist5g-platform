@@ -1,8 +1,9 @@
 # =============================================================================
 # GAViST5G Lambda Skeleton — Zero-Build Public-Image Docker Swarm Stack
 # -----------------------------------------------------------------------------
-# Designed for FREE 3-node Cloud Docker Swarm on Play with Docker (no Visa card!)
-# https://labs.play-with-docker.com/
+# Verified on FREE 3-node Cloud Docker Swarm on iximiuz Labs (no Visa card!):
+# https://labs.iximiuz.com/playgrounds/docker-swarm
+# (manager, worker-01, worker-02 · Docker Engine 29.10.1 · 7/7 services running)
 # Zero bind-mounts & zero custom builds required — deploy directly on any Swarm.
 # =============================================================================
 
@@ -23,11 +24,12 @@ volumes:
 services:
   kafka:
     image: confluentinc/cp-kafka:7.6.1
+    hostname: kafka
     environment:
       CLUSTER_ID: 2f8m7hR7QjKl95jG7bY1lw
       KAFKA_NODE_ID: "1"
       KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
       KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:9094,CONTROLLER://:9093
       KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:9092
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
@@ -63,6 +65,7 @@ services:
 
   spark-master:
     image: apache/spark:3.5.1
+    hostname: spark-master
     user: "0:0"
     command:
       - /bin/bash
@@ -138,8 +141,8 @@ services:
     deploy:
       replicas: 1
       placement:
-        constraints:
-          - node.role == manager
+        preferences:
+          - spread: node.id
       resources:
         limits:
           memory: 512M
@@ -187,8 +190,8 @@ services:
     deploy:
       replicas: 1
       placement:
-        constraints:
-          - node.role == manager
+        preferences:
+          - spread: node.id
       resources:
         limits:
           memory: 384M
@@ -208,8 +211,8 @@ services:
     deploy:
       replicas: 1
       placement:
-        constraints:
-          - node.role == manager
+        preferences:
+          - spread: node.id
       resources:
         limits:
           memory: 384M

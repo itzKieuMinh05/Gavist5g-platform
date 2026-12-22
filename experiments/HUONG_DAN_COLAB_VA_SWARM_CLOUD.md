@@ -26,50 +26,54 @@ Tài liệu này gom gọn đúng 2 phần để bro hoàn thành **đủ số l
 
 ## Phần 2 · Triển khai Docker Swarm 3 node trên Cloud FREE (Không cần Azure, không cần thẻ Visa!)
 
-### Cách nhanh nhất: **Play with Docker** (`https://labs.play-with-docker.com/`)
-Play with Docker cấp miễn phí cụm Linux đa node thật trên Cloud (tối đa 5 node, phiên 4 tiếng, chỉ cần đăng nhập **tài khoản Docker Hub** miễn phí).
+> **Lưu ý (2026):** `labs.play-with-docker.com` đã ngừng hoạt động. Nhóm đã chuyển sang và kiểm chứng thực tế trên **iximiuz Labs** (miễn phí 1 giờ/ngày, không cần thẻ Visa, dựng sẵn cụm 3 máy ảo Linux chạy Docker Swarm).
 
-#### Bước 1: Tạo cụm 3 node Swarm (30 giây)
-1. Vào [https://labs.play-with-docker.com/](https://labs.play-with-docker.com/) → đăng nhập Docker Hub → bấm **Start**.
-2. Bấm **+ ADD NEW INSTANCE** đúng **3 lần** để có `node1`, `node2`, `node3`.
-3. Trên **`node1`** (chọn làm Manager), chạy:
-   ```bash
-   docker swarm init --advertise-addr $(hostname -i)
-   ```
-   Copy dòng lệnh `docker swarm join --token SWMTKN-...` mà terminal in ra.
-4. Dán dòng `docker swarm join ...` đó vào **`node2`** và **`node3`**.
-5. Quay lại **`node1`**, kiểm tra đủ 3 node:
+### Nền tảng đã kiểm chứng: **iximiuz Labs** (`https://labs.iximiuz.com/playgrounds/docker-swarm`)
+iximiuz Labs cấp sẵn cụm **3 máy ảo Cloud Linux thật** nối sẵn **Docker Swarm** (`manager` Leader, `worker-01`, `worker-02`, **Docker Engine `29.10.1`**) kèm tính năng **Expose Port** tạo URL công khai HTTPS (`*.iximiuz.com`).
+
+#### Bước 1: Mở cụm 3 node Swarm (20 giây)
+1. Vào [https://labs.iximiuz.com/playgrounds/docker-swarm](https://labs.iximiuz.com/playgrounds/docker-swarm) → đăng nhập miễn phí bằng **Google** hoặc **GitHub** → bấm **Start**.
+2. Vào tab **`manager`**, kiểm tra đủ 3 node đã nối sẵn:
    ```bash
    docker node ls
    ```
-   *(Chụp ảnh màn hình #1: thấy 1 Leader + 2 Worker đều `Ready / Active`!)*
+   *(Thấy `manager` Leader, `worker-01`, `worker-02` đều `Ready / Active`, Docker Engine `29.10.1`.)*
 
 #### Bước 2: Deploy Stack Lambda lên cụm 3 node
-1. Trên **`node1`**, tải hoặc tạo file `docker-stack-pwd.yml`:
-   - Cách dễ nhất: chạy `cat <<'EOF' > docker-stack-pwd.yml`, dán toàn bộ nội dung file `d:\BTL\Bigdata\docker-stack-pwd.yml`, gõ `EOF` rồi Enter.
+1. Trên **`manager`**, tạo file `docker-stack-pwd.yml`:
+   - Chạy `cat <<'EOF' > docker-stack-pwd.yml`, dán toàn bộ nội dung file `d:\BTL\Bigdata\docker-stack-pwd.yml`, gõ `EOF` rồi Enter.
 2. Triển khai Stack:
    ```bash
    docker stack deploy -c docker-stack-pwd.yml gavist5g
    ```
-3. Kiểm tra dịch vụ đang chạy rải trên 3 node (chờ ~30–60 giây để pull image):
+3. Kiểm tra dịch vụ đang chạy rải trên 3 node (chờ ~45–60 giây để pull image):
    ```bash
    docker service ls
-   docker stack ps gavist5g
+   docker stack ps gavist5g --filter "desired-state=running"
    ```
-   *(Chụp ảnh màn hình #2: thấy `gavist5g_spark-worker` 2/2 replicas chạy phân tán trên các node + Kafka, RustFS, Postgres, Grafana, Prometheus!)*
+   *(Cả 7/7 dịch vụ lên `1/1`, `gavist5g_spark-worker` `2/2` phân bổ đều trên `manager`, `worker-01`, `worker-02`.)*
 
-#### Bước 3: Thử nghiệm Scale & Fault Tolerance (ăn điểm báo cáo!)
+#### Bước 3: Thử nghiệm Scale & Fault Tolerance (đã kiểm chứng thực tế!)
 1. **Scale ngang Spark Worker `2 → 3`:**
    ```bash
    docker service scale gavist5g_spark-worker=3
-   docker service ps gavist5g_spark-worker
+   docker service ps gavist5g_spark-worker --filter "desired-state=running"
    ```
-2. **Thử nghiệm chịu lỗi (tắt/drain `node3`):**
+2. **Thử nghiệm chịu lỗi (tắt/drain `worker-02`):**
    ```bash
-   docker node update --availability drain node3
+   docker node update --availability drain worker-02
+   sleep 10
+   docker node ls
    docker service ps gavist5g_spark-worker
    ```
-   → Docker Swarm tự động dời task của `spark-worker` từ `node3` sang `node1`/`node2` mà dịch vụ không gián đoạn! *(Chụp ảnh màn hình #3!)*
+   → Task `spark-worker.1` trên `worker-02` chuyển `Shutdown` (`10.0.1.16 DEAD`) và Docker Swarm **tự động khởi tạo bản sao thay thế trên `manager`** trong ~5 giây, giữ nguyên `3/3` (`Alive Workers: 3`).
+
+#### Bước 4: Mở giao diện Web online qua HTTPS (Port Publishing)
+Ở góc trên phải `iximiuz Labs`, bấm **Expose Port** → chọn máy **`manager`** (HTTP) và thêm các cổng:
+- **`8088`** → **Apache Spark Master Web UI** (`Alive Workers: 3`, `6 Cores`, `2.3 GiB RAM`)
+- **`3000`** → **Grafana Dashboard** (`admin` / `admin123`) — thêm Data Source Prometheus với URL DNS nội bộ **`http://prometheus:9090`**
+- **`9001`** → **RustFS S3 Console** (`rustfsadmin` / `rustfsadmin123`) — tạo thùng chứa `gavist5g`
+- **`9090`** → **Prometheus UI**
 
 ---
 
@@ -77,7 +81,7 @@ Play with Docker cấp miễn phí cụm Linux đa node thật trên Cloud (tố
 
 | Phương án | Chi phí / Thẻ | Cấu hình | Phù hợp |
 |---|---|---|---|
-| **Play with Docker** (`labs.play-with-docker.com`) | 0đ, **không cần thẻ Visa** | Tối đa 5 node (phiên 4 giờ) | Demo/chụp bằng chứng **Docker Swarm 3 node Cloud** ngay trong 1 ngày |
+| **iximiuz Labs** (`labs.iximiuz.com/playgrounds/docker-swarm`) | 0đ, **không cần thẻ Visa** | 3 máy ảo Cloud Linux (1 giờ/ngày miễn phí) | Demo/quay video/chụp bằng chứng **Docker Swarm 3 node Cloud** |
 | **Oracle Cloud Always Free** | 0đ vĩnh viễn (cần thẻ debit xác minh) | 4 OCPU ARM + **24 GB RAM** | Chạy full `docker-stack.yml` (Doris + Superset + Spark + Kafka) |
 | **GCP Free Trial** | `$300` / 90 ngày (cần thẻ xác minh) | Tùy chọn 2–3 VM Ubuntu | Thử nghiệm benchmark phân tán nhiều node dài ngày |
 | **2 laptop nhóm chung Wi-Fi/LAN** | 0đ, **không cần thẻ** | Tổng RAM 2 máy (vd 8 + 16 GB) | Dùng script `.\scripts\deploy_swarm.ps1` chạy Swarm local đa máy thật |
