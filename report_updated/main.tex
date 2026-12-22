@@ -1,0 +1,338 @@
+\documentclass[a4paper]{article}
+\usepackage{a4wide,amssymb,epsfig,latexsym,multicol,array,hhline,fancyhdr}
+\usepackage[utf8]{inputenc}
+\usepackage{vntex}
+\usepackage{amsmath,lastpage,indentfirst}
+\usepackage[lined,boxed,commentsnumbered]{algorithm2e}
+\usepackage{enumerate,xcolor,graphicx,tabularx,caption,multirow,rotating,graphics,geometry,setspace,tikz}
+\usetikzlibrary{arrows,snakes,backgrounds}
+\usepackage{subcaption,pgfplots,mathrsfs,listings,booktabs,longtable,float}
+\pgfplotsset{compat=1.15}
+\usepackage{hyperref}
+\hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{bg}{HTML}{F6F8FA}
+\definecolor{keyword}{HTML}{D73A49}
+\definecolor{identifier}{HTML}{005CC5}
+\definecolor{builtin}{HTML}{6F42C1}
+\definecolor{note}{HTML}{0000FF}
+\lstdefinestyle{python}{language=Python,backgroundcolor=\color{bg},commentstyle=\color{codegreen},keywordstyle=\color{keyword}\bfseries,stringstyle=\color{codepurple},numberstyle=\tiny\color{codegray},identifierstyle=\color{identifier},basicstyle=\ttfamily\small,breaklines=true,keepspaces=true,numbers=left,numbersep=5pt,frame=single,showspaces=false,tabsize=2,showstringspaces=false,morekeywords={self},framexleftmargin=3.5mm,linewidth=0.6\linewidth,xleftmargin=12pt,aboveskip=12pt,belowskip=12pt,rulecolor=\color{codegray}}
+\DeclareMathOperator*{\argmax}{argmax}
+\DeclareMathOperator*{\argmin}{argmin}
+\AtBeginDocument{\renewcommand*\contentsname{Mục lục}\renewcommand*\refname{Tài liệu tham khảo}}
+\newcommand{\schoollogo}[1]{\IfFileExists{Images/hcmut.png}{\includegraphics[width=#1]{Images/hcmut.png}}{\makebox[#1]{\textbf{HCMUT}}}}
+\newcommand{\lecturer}{................................}
+\newcommand{\groupclass}{Nhóm ... -- L...}
+\newcommand{\semester}{HK261}
+\newcommand{\reportdate}{THÁNG ..., 20...}
+\setlength{\headheight}{40pt}
+\pagestyle{fancy}
+\fancyhead{}
+\fancyhead[L]{\begin{tabular}{rl}\schoollogo{8mm}&\begin{tabular}{l}\textbf{\ttfamily Trường Đại học Bách khoa, Tp. Hồ Chí Minh}\\\textbf{\ttfamily Khoa Khoa học và Kỹ thuật máy tính}\end{tabular}\end{tabular}}
+\fancyfoot{}
+\fancyfoot[L]{\scriptsize\ttfamily CO3137 -- Dữ liệu lớn -- \semester}
+\fancyfoot[R]{\scriptsize\ttfamily Trang {\thepage}/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{3}
+\makeatletter
+\newcounter{subsubsubsection}[subsubsection]
+\renewcommand\thesubsubsubsection{\thesubsubsection .\@alph\c@subsubsubsection}
+\newcommand\subsubsubsection{\@startsection{subsubsubsection}{4}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries}}
+\newcommand*\l@subsubsubsection{\@dottedtocline{3}{10.0em}{4.1em}}
+\newcommand*{\subsubsubsectionmark}[1]{}
+\makeatother
+\begin{document}
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay,inner sep=0,outer sep=0]
+\draw[blue!70!black,line width=4pt] ([xshift=-1.5cm,yshift=-2cm]current page.north east)--([xshift=1.5cm,yshift=-2cm]current page.north west)--([xshift=1.5cm,yshift=2cm]current page.south west)--([xshift=-1.5cm,yshift=2cm]current page.south east)--cycle;
+\end{tikzpicture}
+\begin{center}
+\textbf{\large ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH}\\
+\textbf{\large TRƯỜNG ĐẠI HỌC BÁCH KHOA}\\
+\textbf{\large KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH}
+\end{center}
+\vspace{1cm}
+\begin{center}\schoollogo{3cm}\end{center}
+\vspace{1cm}
+\begin{center}
+\begin{tabular}{c}
+\multicolumn{1}{l}{\textbf{\Large Dữ liệu lớn (CO3137)}}\\~~\\\hline\\
+\multicolumn{1}{l}{\textbf{\Large Báo cáo Bài tập lớn} }\\\\
+\textbf{\Huge Nền tảng phân tích lưu lượng
+}\\\\
+\textbf{\Huge 5G GAVIST
+}\\\\\hline
+\end{tabular}
+\end{center}
+\vspace{0.3cm}
+\begin{center}
+\begin{tabular}{rlcl}
+GVHD: & Nguyễn Quang Hùng & & \\
+SV thực hiện: & Kiều Tấn Anh Minh & -- & 2312065 \\
+ & Bùi Ngọc Minh & -- & 2312046 \\
+ & Trương Hoàng Minh & -- & 2312130 \\
+ & Nguyễn Thành Nam & -- & 2312180
+\end{tabular}
+\end{center}
+\begin{center}
+\url{https://github.com/itzKieuMinh05/Gavist5g-platform}
+\end{center}
+\vspace{2em}
+\vfill
+
+\begin{center}{\footnotesize TP. HỒ CHÍ MINH, \reportdate}\end{center}
+\end{titlepage}
+\clearpage
+\thispagestyle{empty}
+
+\begin{center}
+    {\Large\bfseries PHÂN CÔNG CÔNG VIỆC}
+\end{center}
+
+\vspace{0.5cm}
+
+\begin{center}
+    \renewcommand{\arraystretch}{1.8}
+    \begin{tabularx}{\textwidth}{
+        |>{\centering\arraybackslash}p{0.9cm}
+        |>{\centering\arraybackslash}p{2cm}
+        |X
+        |>{\centering\arraybackslash}p{2.8cm}|}
+        \hline
+        \textbf{STT} &
+        \textbf{MSSV} &
+        \multicolumn{1}{c|}{\textbf{Công việc}} &
+        \textbf{\% Đóng góp} \\
+        \hline
+
+        1 & 2312065 &
+        Thiết kế kiến trúc tổng thể và xây dựng nền tảng 
+        dữ liệu (Data Platform).
+        & 100\% \\
+        \hline
+
+        2 & 2312046 &
+        Thiết kế và xây dựng luồng xử lý dữ liệu gần 
+        thời gian thực (HOT Path).
+        & 100\% \\
+        \hline
+
+        3 & 2312130 &
+        Thiết kế và xây dựng luồng xử lý dữ liệu 
+        lịch sử (COLD Path).
+        & 100\% \\
+        \hline
+
+        4 & 2312180 &
+        Thiết kế và xây dựng luồng xử lý dữ liệu 
+        lịch sử (COLD Path).
+        & 100\% \\
+        \hline
+
+    \end{tabularx}
+\end{center}
+
+\vspace{0.3cm}
+
+\noindent
+\clearpage
+\setcounter{tocdepth}{2}
+\tableofcontents
+\newpage
+\input{abstract}
+\input{architecture}
+\input{hotpath}
+\input{coldpath}
+\input{conclusion}
+
+\clearpage
+\renewcommand{\refname}{Tài liệu tham khảo}
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+
+\begin{thebibliography}{99}
+
+\bibitem{gavist5g}
+A. Hassanein, M. R. Hashemi, and S. Shirmohammadi,
+``Descriptor: Gaming and Video Streaming Traffic for 5G 
+Dataset (GAViST5G),''
+\textit{IEEE Data Descriptions},
+vol. 2, pp. 151--162, 2025.
+\url{https://doi.org/10.1109/IEEEDATA.2025.3572868}
+
+\bibitem{gavist5g_dataset}
+A. Hassanein, M. R. Hashemi, and S. Shirmohammadi,
+\textit{Gaming and Video Streaming Traffic for 5G Research},
+IEEE DataPort, 2025.
+\url{https://www.kaggle.com/datasets/ahassanein/aggregated-gaming-and-video-streaming-traffic-for-5g}
+
+\bibitem{lambda_kappa}
+Microsoft,
+\textit{Big Data Architectures},
+Azure Architecture Center.
+\url{https://learn.microsoft.com/en-us/azure/architecture/databases/guide/big-data-architectures}
+
+\bibitem{lakehouse}
+M. Armbrust, A. Ghodsi, R. Xin, and M. Zaharia,
+``Lakehouse: A New Generation of Open Platforms that 
+Unify Data Warehousing and Advanced Analytics,''
+in \textit{Proceedings of the Conference on Innovative 
+Data Systems Research (CIDR)}, 2021.
+\url{https://www.vldb.org/cidrdb/2021/lakehouse-a-new-generation-of-open-platforms-that-unify-data-warehousing-and-advanced-analytics.html}
+
+\bibitem{kafka}
+Apache Software Foundation,
+\textit{Apache Kafka Documentation}.
+\url{https://kafka.apache.org/documentation/}
+
+\bibitem{spark_streaming}
+Apache Software Foundation,
+\textit{Apache Spark Structured Streaming Programming Guide}.
+\url{https://spark.apache.org/docs/3.5.6/structured-streaming-programming-guide.html}
+
+\bibitem{spark_sql}
+Apache Software Foundation,
+\textit{Spark SQL, DataFrames and Datasets Guide}.
+\url{https://spark.apache.org/docs/3.5.6/sql-programming-guide.html}
+
+\bibitem{flink}
+Apache Software Foundation,
+\textit{Apache Flink Documentation}.
+\url{https://nightlies.apache.org/flink/flink-docs-stable/}
+
+\bibitem{kafka_streams}
+Apache Software Foundation,
+\textit{Kafka Streams Documentation}.
+\url{https://kafka.apache.org/documentation/streams/}
+
+\bibitem{parquet}
+Apache Software Foundation,
+\textit{Apache Parquet Documentation}.
+\url{https://parquet.apache.org/docs/overview/}
+
+\bibitem{rustfs}
+RustFS,
+\textit{RustFS Documentation}.
+\url{https://docs.rustfs.com/}
+
+\bibitem{postgresql}
+PostgreSQL Global Development Group,
+\textit{PostgreSQL Documentation}.
+\url{https://www.postgresql.org/docs/}
+
+\bibitem{doris}
+Apache Software Foundation,
+\textit{Introduction to Apache Doris}.
+\url{https://doris.apache.org/docs/3.x/gettingStarted/what-is-apache-doris/}
+
+\bibitem{doris_unique_key}
+Apache Software Foundation,
+\textit{Apache Doris Unique Key Table}.
+\url{https://doris.apache.org/docs/3.x/table-design/data-model/unique/}
+
+\bibitem{doris_update}
+Apache Software Foundation,
+\textit{Apache Doris Data Update Overview}.
+\url{https://doris.apache.org/docs/3.x/data-operate/update/update-overview/}
+
+\bibitem{clickhouse}
+ClickHouse,
+\textit{ClickHouse Table Engines}.
+\url{https://clickhouse.com/docs/engines/table-engines}
+
+\bibitem{trino}
+Trino Software Foundation,
+\textit{Trino Documentation}.
+\url{https://trino.io/docs/current/overview.html}
+
+\bibitem{random_forest}
+L. Breiman,
+``Random Forests,''
+\textit{Machine Learning},
+vol. 45, pp. 5--32, 2001.
+\url{https://doi.org/10.1023/A:1010933404324}
+
+\bibitem{hdbscan}
+R. J. G. B. Campello, D. Moulavi, A. Zimek, 
+and J. Sander,
+``Hierarchical Density Estimates for Data Clustering, 
+Visualization, and Outlier Detection,''
+\textit{ACM Transactions on Knowledge Discovery from Data},
+vol. 10, no. 1, 2015.
+\url{https://doi.org/10.1145/2733381}
+
+\bibitem{superset}
+Apache Software Foundation,
+\textit{Apache Superset Documentation}.
+\url{https://superset.apache.org/docs/intro/}
+
+\bibitem{prometheus}
+Prometheus,
+\textit{Prometheus Documentation}.
+\url{https://prometheus.io/docs/introduction/overview/}
+
+\bibitem{grafana}
+Grafana Labs,
+\textit{Grafana Documentation}.
+\url{https://grafana.com/docs/grafana/latest/}
+
+\bibitem{docker_compose}
+Docker,
+\textit{Docker Compose Documentation}.
+\url{https://docs.docker.com/compose/}
+
+\bibitem{xgboost}
+T. Chen and C. Guestrin,
+``XGBoost: A Scalable Tree Boosting System,''
+in \textit{Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}, 2016, pp. 785--794.
+\url{https://doi.org/10.1145/2939672.2939785}
+
+\bibitem{lightgbm}
+G. Ke et al.,
+``LightGBM: A Highly Efficient Gradient Boosting Decision Tree,''
+in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 30, 2017.
+
+\bibitem{catboost}
+L. Prokhorenkova, G. Gusev, A. Vorobev, A. V. Dorogush, and A. Gulin,
+``CatBoost: unbiased boosting with categorical features,''
+in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 31, 2018.
+
+\bibitem{etbert}
+X. Lin, G. Xiong, G. Gou, Z. Li, J. Shi, and J. Yu,
+``ET-BERT: A Contextualized Datagram Representation with Pre-training Transformers for Encrypted Traffic Classification,''
+in \textit{Proceedings of the ACM Web Conference (WWW)}, 2022, pp. 633--642.
+\url{https://doi.org/10.1145/3485447.3512217}
+
+\bibitem{yatc}
+R. Zhao, M. Zhan, X. Deng, Y. Wang, Y. Wang, G. Gui, and Z. Xue,
+``Yet Another Traffic Classifier: A Masked Autoencoder Based Traffic Transformer with Multi-Level Flow Representation,''
+in \textit{Proceedings of the AAAI Conference on Artificial Intelligence}, vol. 37, no. 4, 2023, pp. 5420--5427.
+
+\bibitem{netmamba}
+T. Wang, X. Xie, W. Wang, C. Wang, Y. Zhao, and J. Wang,
+``NetMamba: Efficient Network Traffic Classification via Pre-training Unidirectional Mamba,''
+\textit{arXiv preprint}, 2024.
+\url{https://arxiv.org/abs/2405.11449}
+
+\bibitem{ucc5g}
+D. Raca, D. Leahy, C. J. Sreenan, and J. J. Quinlan,
+``Beyond Throughput, The Next Generation: A 5G Dataset with Channel and Context Metrics,''
+in \textit{Proceedings of the 11th ACM Multimedia Systems Conference (MMSys)}, 2020.
+\url{https://github.com/uccmisl/5Gdataset}
+
+\bibitem{western5g}
+Western-OC2-Lab,
+\textit{5G Core Networks Datasets},
+GitHub Repository.
+\url{https://github.com/Western-OC2-Lab/5G-Core-Networks-Datasets}
+
+\bibitem{docker_swarm}
+Docker,
+\textit{Docker Swarm Mode Overview}.
+\url{https://docs.docker.com/engine/swarm/}
+
+\end{thebibliography}
+\end{document}

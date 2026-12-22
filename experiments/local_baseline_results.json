@@ -1,0 +1,516 @@
+{
+  "dataset": {
+    "per_second_rows": 317279,
+    "total_events": 913987,
+    "sessions": 122,
+    "applications": [
+      "Crave",
+      "LOL",
+      "Netflix",
+      "PrimeVideo",
+      "TFT",
+      "VAL",
+      "YouTube"
+    ],
+    "n_features": 19,
+    "features": [
+      "mean_mbps",
+      "std_mbps",
+      "max_mbps",
+      "min_mbps",
+      "p50_mbps",
+      "p95_mbps",
+      "burst_ratio",
+      "cv_mbps",
+      "dl_bytes_ratio",
+      "ul_mbps_mean",
+      "pkt_len_mean",
+      "pkt_len_std",
+      "pkt_len_max",
+      "artt_mean",
+      "artt_std",
+      "artt_p95",
+      "artt_jitter",
+      "udp_ratio",
+      "events_per_sec"
+    ]
+  },
+  "window_ablation": {
+    "5s": {
+      "total_windows": 53446,
+      "train_windows": 41323,
+      "test_windows": 12123,
+      "tasks": {
+        "app_7class": {
+          "hybrid_hdbscan_rf": {
+            "acc_closed": 0.9644,
+            "f1_closed": 0.9588,
+            "acc_with_unknown_reject": 0.9152,
+            "unknown_flagged_test": 704,
+            "unknown_flagged_pct": 5.81,
+            "early_exit_pct": 3.27,
+            "approved_clusters": {
+              "2": "Netflix",
+              "20": "LOL"
+            },
+            "n_clusters": 21,
+            "fit_sec": 10.086,
+            "inf_ms_per_win": 0.2328
+          },
+          "random_forest": {
+            "acc": 0.9644,
+            "f1": 0.9598,
+            "fit_sec": 4.304,
+            "inf_ms_per_win": 0.0107
+          },
+          "hist_gbdt": {
+            "acc": 0.9417,
+            "f1": 0.9497,
+            "fit_sec": 6.554,
+            "inf_ms_per_win": 0.0238
+          }
+        },
+        "qos_3class": {
+          "hybrid_hdbscan_rf": {
+            "acc_closed": 0.9706,
+            "f1_closed": 0.9681,
+            "acc_with_unknown_reject": 0.9646,
+            "unknown_flagged_test": 142,
+            "unknown_flagged_pct": 1.17,
+            "early_exit_pct": 28.54,
+            "approved_clusters": {
+              "4": "HighRTT_Streaming",
+              "7": "eSports_Gaming",
+              "8": "eSports_Gaming",
+              "14": "eSports_Gaming",
+              "18": "eSports_Gaming",
+              "19": "eSports_Gaming",
+              "20": "eSports_Gaming"
+            },
+            "n_clusters": 21,
+            "fit_sec": 7.556,
+            "inf_ms_per_win": 0.2123
+          },
+          "random_forest": {
+            "acc": 0.9706,
+            "f1": 0.9681,
+            "fit_sec": 3.177,
+            "inf_ms_per_win": 0.009
+          },
+          "hist_gbdt": {
+            "acc": 0.9708,
+            "f1": 0.9698,
+            "fit_sec": 2.25,
+            "inf_ms_per_win": 0.007
+          }
+        }
+      }
+    },
+    "10s": {
+      "total_windows": 35877,
+      "train_windows": 27545,
+      "test_windows": 8332,
+      "tasks": {
+        "app_7class": {
+          "hybrid_hdbscan_rf": {
+            "acc_closed": 0.9722,
+            "f1_closed": 0.9668,
+            "acc_with_unknown_reject": 0.9251,
+            "unknown_flagged_test": 441,
+            "unknown_flagged_pct": 5.29,
+            "early_exit_pct": 4.13,
+            "approved_clusters": {
+              "10": "LOL",
+              "17": "PrimeVideo"
+            },
+            "n_clusters": 19,
+            "fit_sec": 6.516,
+            "inf_ms_per_win": 0.186
+          },
+          "random_forest": {
+            "acc": 0.9725,
+            "f1": 0.9675,
+            "fit_sec": 2.906,
+            "inf_ms_per_win": 0.0121
+          },
+          "hist_gbdt": {
+            "acc": 0.9735,
+            "f1": 0.9709,
+            "fit_sec": 5.76,
+            "inf_ms_per_win": 0.0277
+          }
+        },
+        "qos_3class": {
+          "hybrid_hdbscan_rf": {
+            "acc_closed": 0.9754,
+            "f1_closed": 0.9774,
+            "acc_with_unknown_reject": 0.9711,
+            "unknown_flagged_test": 218,
+            "unknown_flagged_pct": 2.62,
+            "early_exit_pct": 24.9,
+            "approved_clusters": {
+              "4": "eSports_Gaming",
+              "6": "eSports_Gaming",
+              "9": "eSports_Gaming",
+              "13": "eSports_Gaming",
+              "14": "eSports_Gaming",
+              "15": "eSports_Gaming",
+              "18": "HighRTT_Streaming",
+              "19": "HighRTT_Streaming"
+            },
+            "n_clusters": 21,
+            "fit_sec": 6.78,
+            "inf_ms_per_win": 0.1718
+          },
+          "random_forest": {
+            "acc": 0.9755,
+            "f1": 0.9777,
+            "fit_sec": 2.199,
+            "inf_ms_per_win": 0.0125
+          },
+          "hist_gbdt": {
+            "acc": 0.9782,
+            "f1": 0.9798,
+            "fit_sec": 1.778,
+            "inf_ms_per_win": 0.0066
+          }
+        }
+      }
+    },
+    "15s": {
+      "total_windows": 27506,
+      "train_windows": 20979,
+      "test_windows": 6527,
+      "tasks": {
+        "app_7class": {
+          "hybrid_hdbscan_rf": {
+            "acc_closed": 0.9724,
+            "f1_closed": 0.9571,
+            "acc_with_unknown_reject": 0.9191,
+            "unknown_flagged_test": 432,
+            "unknown_flagged_pct": 6.62,
+            "early_exit_pct": 7.74,
+            "approved_clusters": {
+              "11": "LOL",
+              "18": "LOL",
+              "20": "PrimeVideo"
+            },
+            "n_clusters": 22,
+            "fit_sec": 5.539,
+            "inf_ms_per_win": 0.1646
+          },
+          "random_forest": {
+            "acc": 0.9727,
+            "f1": 0.9576,
+            "fit_sec": 2.138,
+            "inf_ms_per_win": 0.0178
+          },
+          "hist_gbdt": {
+            "acc": 0.9835,
+            "f1": 0.9739,
+            "fit_sec": 6.675,
+            "inf_ms_per_win": 0.0363
+          }
+        },
+        "qos_3class": {
+          "hybrid_hdbscan_rf": {
+            "acc_closed": 0.9795,
+            "f1_closed": 0.9803,
+            "acc_with_unknown_reject": 0.9717,
+            "unknown_flagged_test": 72,
+            "unknown_flagged_pct": 1.1,
+            "early_exit_pct": 22.48,
+            "approved_clusters": {
+              "4": "eSports_Gaming",
+              "5": "eSports_Gaming",
+              "10": "eSports_Gaming",
+              "14": "eSports_Gaming",
+              "15": "eSports_Gaming",
+              "18": "HighRTT_Streaming",
+              "20": "HighRTT_Streaming"
+            },
+            "n_clusters": 23,
+            "fit_sec": 6.171,
+            "inf_ms_per_win": 0.189
+          },
+          "random_forest": {
+            "acc": 0.9796,
+            "f1": 0.9806,
+            "fit_sec": 1.63,
+            "inf_ms_per_win": 0.0162
+          },
+          "hist_gbdt": {
+            "acc": 0.981,
+            "f1": 0.9826,
+            "fit_sec": 2.834,
+            "inf_ms_per_win": 0.012
+          }
+        }
+      }
+    },
+    "30s": {
+      "total_windows": 13104,
+      "train_windows": 10025,
+      "test_windows": 3079,
+      "tasks": {
+        "app_7class": {
+          "hybrid_hdbscan_rf": {
+            "acc_closed": 0.9769,
+            "f1_closed": 0.9542,
+            "acc_with_unknown_reject": 0.9493,
+            "unknown_flagged_test": 113,
+            "unknown_flagged_pct": 3.67,
+            "early_exit_pct": 17.8,
+            "approved_clusters": {
+              "7": "LOL",
+              "13": "TFT",
+              "14": "LOL",
+              "17": "PrimeVideo"
+            },
+            "n_clusters": 19,
+            "fit_sec": 3.778,
+            "inf_ms_per_win": 0.1838
+          },
+          "random_forest": {
+            "acc": 0.9769,
+            "f1": 0.9542,
+            "fit_sec": 0.887,
+            "inf_ms_per_win": 0.0307
+          },
+          "hist_gbdt": {
+            "acc": 0.988,
+            "f1": 0.9538,
+            "fit_sec": 3.083,
+            "inf_ms_per_win": 0.0194
+          }
+        },
+        "qos_3class": {
+          "hybrid_hdbscan_rf": {
+            "acc_closed": 0.9815,
+            "f1_closed": 0.984,
+            "acc_with_unknown_reject": 0.9763,
+            "unknown_flagged_test": 72,
+            "unknown_flagged_pct": 2.34,
+            "early_exit_pct": 7.47,
+            "approved_clusters": {
+              "1": "HighRTT_Streaming",
+              "3": "eSports_Gaming",
+              "4": "eSports_Gaming",
+              "9": "eSports_Gaming",
+              "14": "eSports_Gaming",
+              "17": "HighRTT_Streaming"
+            },
+            "n_clusters": 19,
+            "fit_sec": 3.79,
+            "inf_ms_per_win": 0.167
+          },
+          "random_forest": {
+            "acc": 0.9815,
+            "f1": 0.984,
+            "fit_sec": 0.716,
+            "inf_ms_per_win": 0.0435
+          },
+          "hist_gbdt": {
+            "acc": 0.9974,
+            "f1": 0.9965,
+            "fit_sec": 2.029,
+            "inf_ms_per_win": 0.0134
+          }
+        }
+      }
+    },
+    "60s": {
+      "total_windows": 6317,
+      "train_windows": 4839,
+      "test_windows": 1478,
+      "tasks": {
+        "app_7class": {
+          "hybrid_hdbscan_rf": {
+            "acc_closed": 0.9919,
+            "f1_closed": 0.9232,
+            "acc_with_unknown_reject": 0.9655,
+            "unknown_flagged_test": 44,
+            "unknown_flagged_pct": 2.98,
+            "early_exit_pct": 19.01,
+            "approved_clusters": {
+              "6": "LOL",
+              "10": "TFT",
+              "11": "LOL",
+              "12": "PrimeVideo"
+            },
+            "n_clusters": 14,
+            "fit_sec": 1.624,
+            "inf_ms_per_win": 0.1828
+          },
+          "random_forest": {
+            "acc": 0.9919,
+            "f1": 0.9232,
+            "fit_sec": 0.591,
+            "inf_ms_per_win": 0.044
+          },
+          "hist_gbdt": {
+            "acc": 0.9899,
+            "f1": 0.9142,
+            "fit_sec": 4.188,
+            "inf_ms_per_win": 0.057
+          }
+        },
+        "qos_3class": {
+          "hybrid_hdbscan_rf": {
+            "acc_closed": 0.9966,
+            "f1_closed": 0.9929,
+            "acc_with_unknown_reject": 0.9919,
+            "unknown_flagged_test": 8,
+            "unknown_flagged_pct": 0.54,
+            "early_exit_pct": 9.13,
+            "approved_clusters": {
+              "3": "eSports_Gaming",
+              "4": "eSports_Gaming",
+              "7": "eSports_Gaming",
+              "8": "eSports_Gaming",
+              "11": "eSports_Gaming",
+              "12": "HighRTT_Streaming"
+            },
+            "n_clusters": 14,
+            "fit_sec": 1.628,
+            "inf_ms_per_win": 0.1431
+          },
+          "random_forest": {
+            "acc": 0.9966,
+            "f1": 0.9929,
+            "fit_sec": 0.414,
+            "inf_ms_per_win": 0.0354
+          },
+          "hist_gbdt": {
+            "acc": 0.9966,
+            "f1": 0.9929,
+            "fit_sec": 1.365,
+            "inf_ms_per_win": 0.0241
+          }
+        }
+      }
+    }
+  },
+  "openset_loao_10s": {
+    "Crave": {
+      "window_sec": 10,
+      "known_test": 7054,
+      "unseen_test": 2089,
+      "methods": {
+        "hybrid_hdbscan_rf_t65": {
+          "known_acc": 0.9498,
+          "unknown_recall": 0.0,
+          "unknown_precision": 0.0,
+          "unknown_f1": 0.0,
+          "overall_macro_f1": 0.7708,
+          "unknown_auroc": 0.2409
+        },
+        "hybrid_hdbscan_rf_t75": {
+          "known_acc": 0.9356,
+          "unknown_recall": 0.0,
+          "unknown_precision": 0.0,
+          "unknown_f1": 0.0,
+          "overall_macro_f1": 0.7672,
+          "unknown_auroc": 0.2409
+        },
+        "hybrid_hdbscan_rf_t85": {
+          "known_acc": 0.9115,
+          "unknown_recall": 0.001,
+          "unknown_precision": 0.0038,
+          "unknown_f1": 0.0015,
+          "overall_macro_f1": 0.7589,
+          "unknown_auroc": 0.2409
+        },
+        "hybrid_hdbscan_rf_t90": {
+          "known_acc": 0.8866,
+          "unknown_recall": 0.0029,
+          "unknown_precision": 0.0082,
+          "unknown_f1": 0.0043,
+          "overall_macro_f1": 0.7516,
+          "unknown_auroc": 0.2409
+        },
+        "rf_softmax_t75": {
+          "known_acc": 0.9315,
+          "unknown_recall": 0.0,
+          "unknown_f1": 0.0,
+          "overall_macro_f1": 0.7676,
+          "unknown_auroc": 0.4063
+        },
+        "rf_softmax_t85": {
+          "known_acc": 0.9026,
+          "unknown_recall": 0.001,
+          "unknown_f1": 0.0015,
+          "overall_macro_f1": 0.7573,
+          "unknown_auroc": 0.4063
+        },
+        "isolation_forest_rf": {
+          "known_acc": 0.8774,
+          "unknown_recall": 0.0086,
+          "unknown_f1": 0.0132,
+          "overall_macro_f1": 0.7537,
+          "unknown_auroc": 0.5245
+        }
+      }
+    },
+    "VAL": {
+      "window_sec": 10,
+      "known_test": 7347,
+      "unseen_test": 2919,
+      "methods": {
+        "hybrid_hdbscan_rf_t65": {
+          "known_acc": 0.9407,
+          "unknown_recall": 0.2336,
+          "unknown_precision": 0.7357,
+          "unknown_f1": 0.3547,
+          "overall_macro_f1": 0.7928,
+          "unknown_auroc": 0.9263
+        },
+        "hybrid_hdbscan_rf_t75": {
+          "known_acc": 0.9309,
+          "unknown_recall": 0.4008,
+          "unknown_precision": 0.7826,
+          "unknown_f1": 0.5301,
+          "overall_macro_f1": 0.8189,
+          "unknown_auroc": 0.9263
+        },
+        "hybrid_hdbscan_rf_t85": {
+          "known_acc": 0.9113,
+          "unknown_recall": 0.5718,
+          "unknown_precision": 0.7763,
+          "unknown_f1": 0.6585,
+          "overall_macro_f1": 0.8283,
+          "unknown_auroc": 0.9263
+        },
+        "hybrid_hdbscan_rf_t90": {
+          "known_acc": 0.8923,
+          "unknown_recall": 0.7441,
+          "unknown_precision": 0.7765,
+          "unknown_f1": 0.76,
+          "overall_macro_f1": 0.8421,
+          "unknown_auroc": 0.9263
+        },
+        "rf_softmax_t75": {
+          "known_acc": 0.9126,
+          "unknown_recall": 0.4108,
+          "unknown_f1": 0.5168,
+          "overall_macro_f1": 0.8157,
+          "unknown_auroc": 0.899
+        },
+        "rf_softmax_t85": {
+          "known_acc": 0.8733,
+          "unknown_recall": 0.5868,
+          "unknown_f1": 0.6242,
+          "overall_macro_f1": 0.8191,
+          "unknown_auroc": 0.899
+        },
+        "isolation_forest_rf": {
+          "known_acc": 0.9155,
+          "unknown_recall": 0.0,
+          "unknown_f1": 0.0,
+          "overall_macro_f1": 0.7289,
+          "unknown_auroc": 0.7172
+        }
+      }
+    }
+  }
+}

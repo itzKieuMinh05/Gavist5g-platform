@@ -1,0 +1,1191 @@
+
+\section{Luồng xử lý dữ liệu thời gian thực (HOT Path)}
+\label{sec:hot_path}
+
+\subsection{Tổng quan và mục tiêu}
+
+Trong kiến trúc Lambda của hệ thống phân tích lưu lượng
+mạng 5G, nhánh HOT (Speed Layer) đảm nhiệm việc tiếp nhận,
+xử lý và tổng hợp dữ liệu gần thời gian thực. Khác với
+nhánh COLD tập trung vào lưu trữ và phân tích dữ liệu
+lịch sử, nhánh HOT ưu tiên tốc độ xử lý và khả năng
+cung cấp kết quả trong thời gian ngắn.
+
+Dữ liệu từ bộ dữ liệu GAViST5G được phát lại thông qua
+Python Producer nhằm mô phỏng quá trình phát sinh dữ liệu
+liên tục. Các sự kiện được truyền đến Apache Kafka,
+xử lý bằng Apache Spark Structured Streaming và lưu
+kết quả tổng hợp vào PostgreSQL. Dữ liệu sau xử lý được
+khai thác thông qua Grafana và Apache Superset.
+
+Các mục tiêu chính của nhánh HOT bao gồm:
+
+\begin{itemize}
+    \item Tiếp nhận và xử lý liên tục dữ liệu lưu lượng
+    mạng từ nguồn dữ liệu.
+
+    \item Kiểm tra tính hợp lệ và hạn chế sự trùng lặp
+    của các sự kiện.
+
+    \item Tổng hợp các chỉ số lưu lượng mạng theo
+    cửa sổ thời gian.
+
+    \item Cung cấp kết quả phục vụ giám sát và phân tích
+    dữ liệu gần thời gian thực.
+
+    \item Hỗ trợ khả năng khôi phục tiến trình xử lý
+    khi xảy ra gián đoạn.
+
+    \item Giám sát hiệu năng và mức sử dụng tài nguyên
+    của hệ thống.
+\end{itemize}
+
+
+% =========================================================
+\subsection{Kiến trúc và quy trình xử lý}
+
+Nhánh HOT được xây dựng từ các thành phần đảm nhiệm
+những chức năng riêng biệt, bao gồm tiếp nhận dữ liệu,
+xử lý dữ liệu luồng, lưu trữ kết quả và trực quan hóa.
+
+% Bỏ dấu % sau khi đã thêm hình kiến trúc vào thư mục images.
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.95\textwidth]
+%     {images/hot_path_architecture.png}
+%     \caption{Kiến trúc tổng thể của nhánh HOT}
+%     \label{fig:hot_architecture}
+% \end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Các thành phần trong kiến trúc nhánh HOT}
+    \label{tab:hot_components}
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabularx}{\textwidth}{|p{3cm}|p{3.2cm}|X|}
+        \hline
+        \textbf{Thành phần} &
+        \textbf{Công nghệ} &
+        \textbf{Chức năng} \\
+        \hline
+
+        Nguồn dữ liệu &
+        GAViST5G CSV &
+        Cung cấp dữ liệu lưu lượng mạng. \\
+        \hline
+
+        Data Producer &
+        Python &
+        Đọc, chuẩn hóa và phát lại dữ liệu nguồn. \\
+        \hline
+
+        Message Broker &
+        Apache Kafka &
+        Tiếp nhận và truyền tải dữ liệu giữa các
+        thành phần. \\
+        \hline
+
+        Stream Processing &
+        Spark Structured Streaming &
+        Kiểm tra, loại trùng và tổng hợp dữ liệu
+        theo thời gian. \\
+        \hline
+
+        Serving Layer &
+        PostgreSQL &
+        Lưu trữ kết quả tổng hợp và phục vụ truy vấn. \\
+        \hline
+
+        Visualization &
+        Grafana, Superset &
+        Trực quan hóa các chỉ số lưu lượng mạng. \\
+        \hline
+
+        Monitoring &
+        Prometheus, Exporters &
+        Thu thập các chỉ số vận hành của hệ thống. \\
+        \hline
+
+        Fault Recovery &
+        Spark Checkpoint &
+        Lưu tiến độ và trạng thái xử lý dữ liệu. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+
+\subsubsection{Tiếp nhận dữ liệu}
+
+Dữ liệu nguồn được đọc từ các tập tin CSV thông qua
+chương trình Python Producer. Mỗi bản ghi được chuyển đổi
+sang định dạng JSON và được gán một mã định danh
+\texttt{event\_id} dựa trên tập tin nguồn và vị trí
+của bản ghi trong tập tin.
+
+Các sự kiện sau đó được gửi đến Apache Kafka thông qua
+topic \texttt{gavist5g\_traffic}. Kafka đóng vai trò
+trung gian giữa nguồn dữ liệu và các thành phần xử lý,
+giúp giảm sự phụ thuộc trực tiếp giữa Producer và Spark.
+
+Cả nhánh HOT và nhánh COLD đều tiếp nhận dữ liệu từ
+topic Kafka này nhưng sử dụng các tiến trình xử lý
+và checkpoint độc lập. Điều này cho phép mỗi nhánh
+hoạt động theo mục tiêu riêng mà không cần chờ kết quả
+xử lý của nhánh còn lại.
+
+
+\subsubsection{Xử lý dữ liệu luồng}
+
+Apache Spark Structured Streaming được sử dụng làm
+công cụ xử lý dữ liệu chính của nhánh HOT. Hệ thống
+áp dụng cơ chế Micro-batch Processing với chu kỳ
+kích hoạt được thiết lập là 10 giây.
+
+Tiến trình xử lý dữ liệu bao gồm các bước sau:
+
+\begin{enumerate}
+    \item Đọc dữ liệu từ Apache Kafka.
+
+    \item Phân tích dữ liệu JSON dựa trên schema
+    đã được định nghĩa.
+
+    \item Kiểm tra và loại bỏ các bản ghi không hợp lệ.
+
+    \item Xác định mã định danh của sự kiện.
+
+    \item Loại bỏ các sự kiện trùng lặp trong phạm vi
+    watermark.
+
+    \item Tổng hợp dữ liệu theo cửa sổ thời gian một phút.
+
+    \item Ghi kết quả tổng hợp vào PostgreSQL.
+\end{enumerate}
+
+\paragraph{Xử lý theo thời gian sự kiện (Event Time).}
+
+Hệ thống sử dụng thời điểm phát sinh sự kiện thay vì
+thời điểm dữ liệu được Spark tiếp nhận. Phương pháp này
+cho phép dữ liệu được phân loại vào đúng khoảng thời gian
+tương ứng, kể cả khi các sự kiện đến hệ thống không
+đúng thứ tự.
+
+\paragraph{Tổng hợp theo cửa sổ thời gian (Window Aggregation).}
+
+Dữ liệu được tổng hợp theo các cửa sổ thời gian cố định
+(Tumbling Window) có kích thước một phút. Các cửa sổ
+liên tiếp không chồng lấn lên nhau.
+
+Với kích thước cửa sổ $T = 60$ giây, thời điểm bắt đầu
+và kết thúc của cửa sổ chứa sự kiện có thời gian $t$
+được xác định như sau:
+
+\begin{equation}
+    t_{\mathrm{start}}
+    =
+    \left\lfloor \frac{t}{T} \right\rfloor T
+\end{equation}
+
+\begin{equation}
+    t_{\mathrm{end}}
+    =
+    t_{\mathrm{start}} + T
+\end{equation}
+
+Các sự kiện thuộc cùng một cửa sổ và cùng nhóm chiều
+phân tích được tổng hợp để tính toán tổng lưu lượng,
+độ trễ trung bình và số lượng sự kiện.
+
+\paragraph{Quản lý dữ liệu đến muộn (Watermark).}
+
+Trong quá trình truyền tải, các sự kiện có thể đến
+hệ thống không đúng thứ tự. Để quản lý dữ liệu đến muộn
+và giới hạn trạng thái xử lý, hệ thống sử dụng watermark
+với ngưỡng trễ hai phút.
+
+Về nguyên tắc, watermark được xác định dựa trên thời gian
+sự kiện lớn nhất đã được quan sát:
+
+\begin{equation}
+    W = t_{\max} - \Delta t
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $W$ là thời điểm watermark.
+
+    \item $t_{\max}$ là thời gian sự kiện lớn nhất
+    đã được quan sát.
+
+    \item $\Delta t$ là ngưỡng trễ được cấu hình,
+    tương ứng với 120 giây.
+\end{itemize}
+
+Với chế độ xuất dữ liệu Append đang được sử dụng,
+kết quả tổng hợp chỉ được ghi xuống PostgreSQL khi
+watermark đã đi qua thời điểm kết thúc của cửa sổ.
+
+Cơ chế này giúp kiểm soát trạng thái xử lý và dữ liệu
+đến muộn, tuy nhiên cũng làm tăng thời gian xuất hiện
+kết quả trên dashboard.
+
+\paragraph{Loại bỏ dữ liệu trùng lặp (Deduplication).}
+
+Mỗi sự kiện được nhận diện thông qua thuộc tính
+\texttt{event\_id}. Trong trường hợp Kafka message
+không có key, hệ thống sử dụng thông tin topic,
+partition và offset làm mã định danh thay thế.
+
+Spark thực hiện loại bỏ các sự kiện trùng lặp trong
+phạm vi trạng thái được quản lý bởi watermark.
+Điều này giúp hạn chế việc tính toán nhiều lần đối với
+cùng một sự kiện.
+
+\paragraph{Khôi phục trạng thái xử lý (Checkpointing).}
+
+Spark Checkpoint được sử dụng để lưu tiến độ đọc
+dữ liệu từ Kafka và trạng thái của tiến trình xử lý.
+
+Khi xảy ra gián đoạn, Spark có thể sử dụng checkpoint
+để khôi phục trạng thái và tiếp tục xử lý từ vị trí
+phù hợp. Việc kết hợp checkpoint với cơ chế Upsert
+tại PostgreSQL giúp hạn chế các dòng tổng hợp trùng lặp
+khi một micro-batch được thực hiện lại.
+
+
+\subsubsection{Lưu trữ và phục vụ truy vấn}
+
+PostgreSQL được sử dụng làm Serving Layer của nhánh HOT.
+Thay vì lưu trữ toàn bộ sự kiện gốc, hệ thống chỉ lưu
+các kết quả đã được Spark tổng hợp theo từng cửa sổ
+thời gian và các chiều phân tích.
+
+Cách tiếp cận này giúp giảm khối lượng dữ liệu cần
+lưu trữ tại Serving Layer, đồng thời hạn chế việc
+thực hiện các phép tổng hợp phức tạp tại thời điểm
+dashboard truy vấn.
+
+Spark thực hiện ghi dữ liệu thông qua cơ chế Upsert.
+Nếu một kết quả tổng hợp có khóa chính trùng với
+bản ghi đã tồn tại, hệ thống cập nhật bản ghi tương ứng
+thay vì tạo thêm một bản ghi mới.
+
+
+\subsubsection{Giám sát và trực quan hóa}
+
+Grafana và Apache Superset được sử dụng để khai thác
+dữ liệu tổng hợp trong PostgreSQL.
+
+Các nội dung trực quan hóa bao gồm:
+
+\begin{itemize}
+    \item Biến động lưu lượng mạng theo thời gian.
+
+    \item Độ trễ RTT trung bình theo dịch vụ.
+
+    \item Phân bố lưu lượng mạng theo khu vực địa lý.
+
+    \item So sánh lưu lượng giữa các loại kết nối
+    và giao thức mạng.
+
+    \item Số lượng sự kiện được ghi nhận trong
+    từng khoảng thời gian.
+\end{itemize}
+
+Bên cạnh việc trực quan hóa dữ liệu nghiệp vụ,
+Prometheus kết hợp với các Exporter được sử dụng
+để thu thập các chỉ số vận hành, phục vụ việc giám sát
+trạng thái và mức sử dụng tài nguyên của hệ thống.
+
+
+% =========================================================
+\subsection{Thiết kế dữ liệu đầu ra}
+
+Kết quả xử lý của nhánh HOT được lưu trữ tại bảng
+\texttt{hot.traffic\_minute\_agg} trong PostgreSQL.
+
+Bảng dữ liệu bao gồm ba nhóm thuộc tính chính:
+thuộc tính thời gian, các chiều phân tích và
+các chỉ số tổng hợp.
+
+\begin{table}[H]
+    \centering
+    \caption{Cấu trúc bảng dữ liệu đầu ra của nhánh HOT}
+    \label{tab:hot_output_schema}
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabularx}{\textwidth}{|l|X|}
+        \hline
+        \textbf{Thuộc tính} & \textbf{Ý nghĩa} \\
+        \hline
+
+        \texttt{window\_start} &
+        Thời điểm bắt đầu cửa sổ tổng hợp. \\
+        \hline
+
+        \texttt{window\_end} &
+        Thời điểm kết thúc cửa sổ tổng hợp. \\
+        \hline
+
+        \texttt{dataset\_scope} &
+        Phạm vi dữ liệu. \\
+        \hline
+
+        \texttt{service\_category} &
+        Nhóm dịch vụ mạng. \\
+        \hline
+
+        \texttt{service\_type} &
+        Loại dịch vụ mạng. \\
+        \hline
+
+        \texttt{country} &
+        Quốc gia. \\
+        \hline
+
+        \texttt{region} &
+        Khu vực. \\
+        \hline
+
+        \texttt{city} &
+        Thành phố. \\
+        \hline
+
+        \texttt{protocol} &
+        Giao thức mạng. \\
+        \hline
+
+        \texttt{connection} &
+        Loại kết nối mạng. \\
+        \hline
+
+        \texttt{org} &
+        Tổ chức hoặc nhà mạng. \\
+        \hline
+
+        \texttt{traffic\_bytes} &
+        Tổng lưu lượng dữ liệu. \\
+        \hline
+
+        \texttt{avg\_rtt\_ms} &
+        Độ trễ RTT trung bình. \\
+        \hline
+
+        \texttt{event\_count} &
+        Tổng số sự kiện được tổng hợp. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Khóa chính của bảng được xây dựng từ thuộc tính
+\texttt{window\_start} kết hợp với toàn bộ các chiều
+phân tích, nhằm xác định duy nhất mỗi nhóm dữ liệu
+trong một cửa sổ thời gian.
+
+Trong mỗi nhóm dữ liệu, hệ thống thực hiện ba phép
+tổng hợp chính.
+
+\paragraph{Tổng lưu lượng dữ liệu.}
+
+Tổng lưu lượng được xác định bằng tổng giá trị lưu lượng
+của các sự kiện thuộc cùng một nhóm phân tích:
+
+\begin{equation}
+    \mathrm{TrafficBytes}
+    =
+    \sum_{i=1}^{N} v_i
+\end{equation}
+
+Trong đó, $N$ là tổng số sự kiện thuộc nhóm phân tích
+và $v_i$ là lưu lượng của sự kiện thứ $i$, được chuẩn hóa
+về đơn vị byte.
+
+\paragraph{Độ trễ RTT trung bình.}
+
+Độ trễ trung bình được xác định từ các giá trị RTT
+hợp lệ thuộc nhóm phân tích:
+
+\begin{equation}
+    \mathrm{AvgRTT}
+    =
+    \frac{1}{M}\sum_{i=1}^{M} r_i,
+    \qquad M > 0
+\end{equation}
+
+Trong đó, $M$ là số sự kiện có giá trị RTT hợp lệ
+và $r_i$ là độ trễ của sự kiện thứ $i$, tính bằng
+mili giây.
+
+\paragraph{Tổng số sự kiện.}
+
+Tổng số sự kiện được xác định sau khi thực hiện quá trình
+kiểm tra tính hợp lệ và loại bỏ dữ liệu trùng lặp:
+
+\begin{equation}
+    \mathrm{EventCount} = N
+\end{equation}
+
+Các chỉ số tổng hợp trên được sử dụng để phục vụ
+việc phân tích và trực quan hóa lưu lượng mạng theo
+thời gian, dịch vụ và khu vực địa lý.
+
+
+% =========================================================
+\subsection{Thiết kế thực nghiệm}
+
+\subsubsection{Mục tiêu thực nghiệm}
+
+Quá trình thực nghiệm được thực hiện nhằm đánh giá
+khả năng xử lý dữ liệu của nhánh HOT tại các mức
+khối lượng dữ liệu khác nhau.
+
+Các nội dung đánh giá chính bao gồm thông lượng xử lý
+đầu cuối, thời gian xuất hiện kết quả đầu tiên,
+thời gian xử lý micro-batch, mức sử dụng bộ nhớ,
+tỷ lệ dữ liệu được tổng hợp và hiệu năng truy vấn
+PostgreSQL.
+
+Thông qua các kết quả thực nghiệm, nhóm xác định
+những hạn chế hiện tại của hệ thống và đề xuất
+các hướng cải tiến phù hợp.
+
+
+\subsubsection{Môi trường thực nghiệm}
+
+Hệ thống được triển khai trong môi trường Docker,
+với các thành phần được tổ chức thành các container
+độc lập.
+
+\begin{table}[H]
+    \centering
+    \caption{Cấu hình tham chiếu của môi trường thực nghiệm HOT}
+    \label{tab:hot_environment}
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabularx}{\textwidth}{|X|X|}
+        \hline
+        \textbf{Thành phần} & \textbf{Cấu hình} \\
+        \hline
+
+        Môi trường triển khai & Docker Desktop \\
+        \hline
+
+        CPU cấp cho Docker & 12 CPU \\
+        \hline
+
+        RAM cấp cho Docker & 7,6 GiB \\
+        \hline
+
+        Kafka Broker & 1 broker \\
+        \hline
+
+        Kafka Partition & 3 partitions \\
+        \hline
+
+        Kafka Retention & 24 giờ \\
+        \hline
+
+        Spark Driver Memory & 768 MiB \\
+        \hline
+
+        Spark Executor Memory & 512 MiB \\
+        \hline
+
+        Spark Maximum Core & 1 core \\
+        \hline
+
+        Micro-batch Trigger & 10 giây \\
+        \hline
+
+        Window Size & 1 phút \\
+        \hline
+
+        Watermark & 2 phút \\
+        \hline
+
+        Output Mode & Append \\
+        \hline
+
+        Serving Database & PostgreSQL \\
+        \hline
+
+        Write Strategy & Upsert \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+% TODO: Đối chiếu cấu hình trên với máy và tài nguyên
+% thực tế được sử dụng trong từng lần benchmark.
+
+
+\subsubsection{Phương pháp thực nghiệm}
+
+Hệ thống được thực nghiệm với năm mức khối lượng
+dữ liệu lần lượt là 2.000, 10.000, 50.000, 100.000
+và 200.000 sự kiện.
+
+Tại mỗi lần thực nghiệm, Producer phát dữ liệu vào
+Apache Kafka. Spark Structured Streaming tiếp nhận,
+xử lý và ghi kết quả tổng hợp vào PostgreSQL.
+
+Các chỉ số hiệu năng được thu thập trong suốt quá trình
+xử lý. Giá trị trung vị (Median) được sử dụng để tổng hợp
+kết quả tại từng mức khối lượng dữ liệu, nhằm hạn chế
+ảnh hưởng của các giá trị bất thường.
+
+Do số lần chạy giữa các mức dữ liệu hiện chưa đồng đều,
+các kết quả được sử dụng để đánh giá hiệu năng bước đầu
+của hệ thống.
+
+
+\subsubsection{Các chỉ số đánh giá}
+
+\begin{table}[H]
+    \centering
+    \caption{Các chỉ số đánh giá hiệu năng nhánh HOT}
+    \label{tab:hot_metrics}
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabularx}{\textwidth}{|p{4cm}|X|l|}
+        \hline
+        \textbf{Chỉ số} &
+        \textbf{Ý nghĩa} &
+        \textbf{Đơn vị} \\
+        \hline
+
+        Published Records &
+        Số sự kiện được Kafka xác nhận tiếp nhận. &
+        Events \\
+        \hline
+
+        Producer Rate &
+        Tốc độ phát dữ liệu của Producer. &
+        Events/s \\
+        \hline
+
+        Time to First Row &
+        Thời gian từ khi bắt đầu gửi đến khi xuất hiện
+        kết quả tổng hợp đầu tiên. &
+        s \\
+        \hline
+
+        Completion Time &
+        Thời gian đến điểm kết thúc đo của benchmark. &
+        s \\
+        \hline
+
+        End-to-end Throughput &
+        Thông lượng xử lý dữ liệu đầu cuối. &
+        Events/s \\
+        \hline
+
+        Captured Events &
+        Tỷ lệ sự kiện xuất hiện trong kết quả tổng hợp. &
+        \% \\
+        \hline
+
+        Max Micro-batch Duration &
+        Thời gian xử lý micro-batch dài nhất. &
+        ms \\
+        \hline
+
+        Peak Memory &
+        Mức sử dụng bộ nhớ cao nhất của hot-stream. &
+        MiB \\
+        \hline
+
+        Query Latency &
+        Thời gian thực thi truy vấn PostgreSQL. &
+        ms \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Thông lượng xử lý đầu cuối được xác định bằng số lượng
+sự kiện đã được tổng hợp trên thời gian xử lý
+quan sát được:
+
+\begin{equation}
+    Q_{\mathrm{E2E}}
+    =
+    \frac{N_{\mathrm{captured}}}
+         {T_{\mathrm{observed}}}
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $Q_{\mathrm{E2E}}$ là thông lượng xử lý
+    đầu cuối, tính bằng events/s.
+
+    \item $N_{\mathrm{captured}}$ là số sự kiện xuất hiện
+    trong kết quả tổng hợp.
+
+    \item $T_{\mathrm{observed}}$ là thời gian xử lý
+    quan sát được, tính bằng giây.
+\end{itemize}
+
+Tỷ lệ sự kiện được tổng hợp được xác định bởi:
+
+\begin{equation}
+    R_{\mathrm{captured}}
+    =
+    \frac{N_{\mathrm{captured}}}
+         {N_{\mathrm{published}}}
+    \times 100\%
+\end{equation}
+
+Trong đó, $N_{\mathrm{published}}$ là tổng số sự kiện
+được Producer gửi thành công đến Kafka.
+
+Chỉ số này phản ánh mức độ hoàn tất xử lý tại thời điểm
+đo, không trực tiếp đại diện cho tỷ lệ mất dữ liệu
+của hệ thống.
+
+
+% =========================================================
+\subsection{Kết quả và đánh giá thực nghiệm}
+
+\subsubsection{Kết quả Live Monitoring}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Images/spark_ui_hot_path.png}
+    \caption{Thông tin job trong Spark UI khi chạy Hot Path}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Images/grafana_monitoring_hot_path.jpg}
+    \caption{Một số Metric được Grafana ghi nhận được qua 5 lần chạy liên tiếp (1)}
+    \label{fig:placeholder}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Images/grafana_monitoring_hot_path_2.jpg}
+    \caption{Một số Metric được Grafana ghi nhận được qua 5 lần chạy liên tiếp (2)}
+    \label{fig:placeholder}
+\end{figure}
+
+
+\subsubsection{Thông lượng xử lý đầu cuối}
+
+Kết quả đo thông lượng xử lý đầu cuối tại các mức
+khối lượng dữ liệu được trình bày trong
+Bảng \ref{tab:hot_throughput}.
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả đo thông lượng xử lý nhánh HOT}
+    \label{tab:hot_throughput}
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabular}{rrrr}
+        \toprule
+        \textbf{Số sự kiện} &
+        \textbf{Số lần chạy} &
+        \textbf{Events/s} &
+        \textbf{Captured (\%)} \\
+        \midrule
+
+        2.000   & 2  & 73,51    & 87,95 \\
+        10.000  & 13 & 291,40   & 92,55 \\
+        50.000  & 4  & 712,56   & 99,49 \\
+        100.000 & 6  & 1.104,97 & 99,75 \\
+        200.000 & 2  & 1.684,17 & 99,96 \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            ybar,
+            width=0.95\textwidth,
+            height=6.5cm,
+            bar width=22pt,
+            xlabel={Số lượng sự kiện},
+            ylabel={Throughput (events/s)},
+            symbolic x coords={2K,10K,50K,100K,200K},
+            xtick=data,
+            ymin=0,
+            ymax=2000,
+            ymajorgrids=true,
+            grid style={dashed,gray!30},
+            enlarge x limits=0.15,
+            nodes near coords,
+            nodes near coords style={font=\scriptsize}
+        ]
+
+        \addplot[
+            fill=blue!55,
+            draw=blue!75
+        ] coordinates {
+            (2K,73.51)
+            (10K,291.40)
+            (50K,712.56)
+            (100K,1104.97)
+            (200K,1684.17)
+        };
+
+        \end{axis}
+    \end{tikzpicture}
+
+    \caption{Thông lượng xử lý đầu cuối theo khối lượng dữ liệu}
+    \label{fig:hot_throughput}
+\end{figure}
+
+Kết quả thực nghiệm cho thấy thông lượng xử lý tăng
+khi khối lượng dữ liệu đầu vào tăng. Tại mức 2.000
+sự kiện, hệ thống đạt thông lượng trung vị
+73,51 events/s. Khi khối lượng dữ liệu tăng lên
+200.000 sự kiện, thông lượng đạt 1.684,17 events/s.
+
+Xu hướng này phù hợp với đặc điểm của hệ thống xử lý
+micro-batch, trong đó chi phí khởi tạo tác vụ, điều phối
+và ghi dữ liệu được phân bổ trên số lượng sự kiện
+lớn hơn.
+
+Tuy nhiên, kết quả trên chưa đủ để xác định thông lượng
+tối đa hoặc thông lượng bền vững của hệ thống,
+do các lần thực nghiệm được thực hiện với khối lượng
+dữ liệu hữu hạn.
+
+
+\subsubsection{Thời gian xử lý đầu cuối}
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả đo thời gian xử lý đầu cuối}
+    \label{tab:hot_latency}
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabular}{rrr}
+        \toprule
+        \textbf{Số sự kiện} &
+        \textbf{First Row (s)} &
+        \textbf{Completion (s)} \\
+        \midrule
+
+        2.000   & 24,11 & 24,11 \\
+        10.000  & 28,69 & 31,76 \\
+        50.000  & 55,12 & 72,41 \\
+        100.000 & 44,03 & 90,32 \\
+        200.000 & 46,35 & 119,52 \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=0.95\textwidth,
+            height=6.5cm,
+            xlabel={Số lượng sự kiện},
+            ylabel={Thời gian (giây)},
+            symbolic x coords={2K,10K,50K,100K,200K},
+            xtick=data,
+            ymin=0,
+            ymax=140,
+            ymajorgrids=true,
+            grid style={dashed,gray!30},
+            legend pos=north west,
+            enlarge x limits=0.1
+        ]
+
+        \addplot[
+            blue!75,
+            thick,
+            mark=*
+        ] coordinates {
+            (2K,24.11)
+            (10K,28.69)
+            (50K,55.12)
+            (100K,44.03)
+            (200K,46.35)
+        };
+
+        \addlegendentry{Time to First Row}
+
+        \addplot[
+            orange!85!black,
+            thick,
+            mark=square*
+        ] coordinates {
+            (2K,24.11)
+            (10K,31.76)
+            (50K,72.41)
+            (100K,90.32)
+            (200K,119.52)
+        };
+
+        \addlegendentry{Completion Time}
+
+        \end{axis}
+    \end{tikzpicture}
+
+    \caption{Thời gian xuất hiện kết quả đầu tiên
+    và thời gian kết thúc đo}
+    \label{fig:hot_latency}
+\end{figure}
+
+Thời gian xuất hiện kết quả đầu tiên tại PostgreSQL
+dao động từ khoảng 24 đến 55 giây giữa các mức
+thực nghiệm.
+
+Khi khối lượng dữ liệu tăng, thời gian kết thúc đo
+có xu hướng tăng. Tuy nhiên, thời gian xuất hiện
+kết quả đầu tiên không tăng tuyến tính theo
+số lượng sự kiện.
+
+Chỉ số này chịu ảnh hưởng bởi nhiều yếu tố như thời gian
+khởi động tiến trình, chu kỳ kích hoạt micro-batch,
+tốc độ phát dữ liệu và quá trình tiến triển của watermark.
+
+Do dữ liệu được phát lại từ CSV, thời gian sự kiện
+có thể tiến triển nhanh hơn thời gian thực tế.
+Vì vậy, kết quả hiện tại chưa phản ánh trực tiếp
+độ trễ của hệ thống khi tiếp nhận dữ liệu phát sinh
+theo thời gian thực.
+
+Ngoài ra, một số lần đo chưa đạt tỷ lệ Captured Events
+95\%. Do đó, thời gian kết thúc đo không được xem
+là thời gian xử lý hoàn toàn hoặc độ trễ P95.
+
+
+\subsubsection{Hiệu năng xử lý Micro-batch}
+
+Chu kỳ kích hoạt micro-batch của Spark Structured
+Streaming được thiết lập là 10 giây.
+
+Để đánh giá khả năng xử lý của hệ thống, giá trị trung vị
+của thời gian micro-batch dài nhất tại mỗi lần chạy
+được so sánh với chu kỳ kích hoạt đã cấu hình.
+
+\begin{table}[H]
+    \centering
+    \caption{Thời gian xử lý Micro-batch tại các mức dữ liệu}
+    \label{tab:hot_microbatch}
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabular}{rrrl}
+        \toprule
+        \textbf{Số sự kiện} &
+        \textbf{Max Batch (ms)} &
+        \textbf{Trigger (ms)} &
+        \textbf{Đánh giá} \\
+        \midrule
+
+        2.000   & 8.589  & 10.000 & Trong ngưỡng \\
+        10.000  & 10.504 & 10.000 & Vượt ngưỡng \\
+        50.000  & 20.081 & 10.000 & Vượt ngưỡng \\
+        100.000 & 16.727 & 10.000 & Vượt ngưỡng \\
+        200.000 & 18.456 & 10.000 & Vượt ngưỡng \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=0.95\textwidth,
+            height=6.5cm,
+            xlabel={Số lượng sự kiện},
+            ylabel={Thời gian (giây)},
+            symbolic x coords={2K,10K,50K,100K,200K},
+            xtick=data,
+            ymin=0,
+            ymax=26,
+            ymajorgrids=true,
+            grid style={dashed,gray!30},
+            enlarge x limits=0.15,
+            legend pos=north west
+        ]
+
+        \addplot[
+            ybar,
+            bar width=25pt,
+            fill=orange!65,
+            draw=orange!85!black,
+            nodes near coords,
+            nodes near coords style={font=\scriptsize}
+        ] coordinates {
+            (2K,8.589)
+            (10K,10.504)
+            (50K,20.081)
+            (100K,16.727)
+            (200K,18.456)
+        };
+
+        \addlegendentry{Max Micro-batch}
+
+        \addplot[
+            red,
+            dashed,
+            very thick,
+            no marks
+        ] coordinates {
+            (2K,10)
+            (10K,10)
+            (50K,10)
+            (100K,10)
+            (200K,10)
+        };
+
+        \addlegendentry{Trigger 10 giây}
+
+        \end{axis}
+    \end{tikzpicture}
+
+    \caption{So sánh thời gian Micro-batch với chu kỳ kích hoạt}
+    \label{fig:hot_microbatch}
+\end{figure}
+
+Tại mức 2.000 sự kiện, giá trị trung vị của thời gian
+micro-batch dài nhất vẫn nằm trong ngưỡng 10 giây.
+
+Từ mức 10.000 sự kiện trở lên, thời gian micro-batch
+bắt đầu vượt quá chu kỳ kích hoạt. Đặc biệt, tại các
+mức từ 50.000 đến 200.000 sự kiện, thời gian xử lý
+dao động từ khoảng 16 đến 20 giây đối với chỉ số
+đang xét.
+
+Kết quả cho thấy hệ thống chưa đảm bảo hoàn thành
+tất cả các micro-batch trong khoảng thời gian
+kích hoạt mong muốn.
+
+Nếu tình trạng này diễn ra liên tục, lượng dữ liệu
+chưa được xử lý có thể tích lũy trong Kafka và làm
+tăng độ trễ đầu cuối của hệ thống.
+
+
+\subsubsection{Mức sử dụng tài nguyên}
+
+\begin{table}[H]
+    \centering
+    \caption{Mức sử dụng bộ nhớ đỉnh của container hot-stream}
+    \label{tab:hot_memory}
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabular}{rr}
+        \toprule
+        \textbf{Số sự kiện} &
+        \textbf{Peak Memory (MiB)} \\
+        \midrule
+
+        2.000   & 516,8 \\
+        10.000  & 532,0 \\
+        50.000  & 545,5 \\
+        100.000 & 572,1 \\
+        200.000 & 580,2 \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=0.95\textwidth,
+            height=6.5cm,
+            xlabel={Số lượng sự kiện},
+            ylabel={Bộ nhớ (MiB)},
+            symbolic x coords={2K,10K,50K,100K,200K},
+            xtick=data,
+            ymin=0,
+            ymax=900,
+            ymajorgrids=true,
+            grid style={dashed,gray!30},
+            legend pos=south east,
+            enlarge x limits=0.1
+        ]
+
+        \addplot[
+            blue!75,
+            thick,
+            mark=*,
+            nodes near coords,
+            nodes near coords style={font=\scriptsize}
+        ] coordinates {
+            (2K,516.8)
+            (10K,532.0)
+            (50K,545.5)
+            (100K,572.1)
+            (200K,580.2)
+        };
+
+        \addlegendentry{Peak Memory}
+
+        \addplot[
+            red,
+            dashed,
+            thick,
+            no marks
+        ] coordinates {
+            (2K,768)
+            (10K,768)
+            (50K,768)
+            (100K,768)
+            (200K,768)
+        };
+
+        \addlegendentry{Giới hạn tham chiếu 768 MiB}
+
+        \end{axis}
+    \end{tikzpicture}
+
+    \caption{Mức sử dụng bộ nhớ theo khối lượng dữ liệu}
+    \label{fig:hot_memory}
+\end{figure}
+
+Mức sử dụng bộ nhớ đỉnh của container \texttt{hot-stream}
+tăng theo khối lượng dữ liệu thực nghiệm, từ khoảng
+517 MiB tại mức 2.000 sự kiện lên khoảng 580 MiB
+tại mức 200.000 sự kiện.
+
+Trong các lần thực nghiệm tham chiếu, hệ thống không
+ghi nhận tình trạng container bị dừng do thiếu bộ nhớ
+hoặc khởi động lại.
+
+Tuy nhiên, kết quả trên chỉ phản ánh mức sử dụng bộ nhớ
+của container \texttt{hot-stream}, chưa đại diện cho
+tổng tài nguyên của toàn bộ nhánh HOT.
+
+
+\subsubsection{Phân tích chi tiết tại mức 200.000 sự kiện}
+
+Để đánh giá cụ thể hơn khả năng xử lý của hệ thống,
+một lần thực nghiệm với 200.000 sự kiện được sử dụng
+để phân tích chi tiết.
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả chi tiết của lần thực nghiệm 200.000 sự kiện}
+    \label{tab:hot_detail_200k}
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabularx}{\textwidth}{Xr}
+        \toprule
+        \textbf{Chỉ số} & \textbf{Kết quả} \\
+        \midrule
+
+        Số sự kiện đầu vào & 200.000 \\
+
+        Producer Rate & 1.757,31 events/s \\
+
+        End-to-end Throughput & 1.545,39 events/s \\
+
+        Time to First Row & 64,55 giây \\
+
+        Completion Time & 129,37 giây \\
+
+        Số sự kiện được tổng hợp & 199.920 \\
+
+        Captured Events & 99,96\% \\
+
+        Số Micro-batch có dữ liệu & 9 \\
+
+        Average Micro-batch Duration & 8,007 giây \\
+
+        Maximum Micro-batch Duration & 25,495 giây \\
+
+        Peak Memory & 583,4 MiB \\
+
+        Container Memory Limit & 768 MiB \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Trong lần thực nghiệm này, Producer gửi thành công
+200.000 sự kiện đến Kafka. Tại thời điểm kết thúc đo,
+PostgreSQL ghi nhận kết quả tổng hợp tương ứng với
+199.920 sự kiện, đạt tỷ lệ 99,96\%.
+
+Phần chênh lệch 80 sự kiện có thể liên quan đến các
+cửa sổ thời gian chưa đóng tại thời điểm kết thúc đo.
+Tuy nhiên, cần đối chiếu trạng thái watermark và các
+chỉ số dữ liệu bị lọc để xác định nguyên nhân chính xác.
+
+Mặc dù thời gian micro-batch trung bình đạt khoảng
+8 giây, micro-batch dài nhất mất 25,495 giây,
+gấp khoảng 2,55 lần chu kỳ kích hoạt đã thiết lập.
+
+Kết quả này cho thấy thời gian xử lý trung bình
+chưa phản ánh đầy đủ sự biến động hiệu năng của
+hệ thống trong quá trình xử lý dữ liệu luồng.
+
+
+\subsubsection{Hiệu năng truy vấn PostgreSQL}
+
+Hiệu năng của Serving Layer được đánh giá thông qua
+các truy vấn đại diện bằng câu lệnh
+\texttt{EXPLAIN ANALYZE} trong PostgreSQL.
+
+\begin{table}[H]
+    \centering
+    \caption{Kết quả đo hiệu năng truy vấn PostgreSQL}
+    \label{tab:hot_postgresql}
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabularx}{\textwidth}{Xr}
+        \toprule
+        \textbf{Truy vấn} &
+        \textbf{Thời gian trung vị (ms)} \\
+        \midrule
+
+        Đếm số dòng dữ liệu tổng hợp & 1,03 \\
+
+        Thống kê lưu lượng theo phút & 3,03 \\
+
+        Thống kê quốc gia có lưu lượng cao & 2,57 \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Các truy vấn thử nghiệm có thời gian thực thi trung vị
+ở mức vài mili giây. Kết quả bước đầu cho thấy
+PostgreSQL đáp ứng được nhu cầu truy vấn dữ liệu
+đã tổng hợp tại quy mô thực nghiệm hiện tại.
+
+Việc tổng hợp dữ liệu trước khi lưu trữ giúp giảm
+khối lượng dữ liệu cần xử lý tại thời điểm truy vấn,
+qua đó hỗ trợ việc trực quan hóa kết quả trên dashboard.
+
+Tuy nhiên, kết quả trên chưa bao gồm thời gian truyền
+dữ liệu qua mạng, thời gian xử lý tại ứng dụng và
+thời gian hiển thị trên dashboard.
+
+
+\subsubsection{Đánh giá tính ổn định của hệ thống}
+
+Bên cạnh hiệu năng xử lý, quá trình thực nghiệm còn
+kiểm tra trạng thái hoạt động của các dịch vụ,
+số lượng dữ liệu được tiếp nhận và tình trạng
+sử dụng tài nguyên.
+
+Trong lần thực nghiệm tham chiếu với 200.000 sự kiện,
+Kafka ghi nhận đúng số lượng sự kiện Producer đã phát.
+Các dịch vụ cốt lõi hoạt động bình thường và container
+\texttt{hot-stream} không ghi nhận tình trạng khởi động
+lại hoặc bị dừng do thiếu bộ nhớ.
+
+Cơ chế checkpoint, deduplication và Upsert đã được
+tích hợp nhằm hỗ trợ khả năng phục hồi và hạn chế
+dữ liệu trùng lặp.
+
+Tuy nhiên, cần bổ sung các bài kiểm thử chủ động
+làm gián đoạn hệ thống để xác minh khả năng khôi phục
+và tính nhất quán của dữ liệu khi xảy ra sự cố.
+\newpage

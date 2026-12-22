@@ -1,0 +1,69 @@
+{
+  "dataset_events": 913987,
+  "dataset_sessions": 122,
+  "applications": [
+    "Crave",
+    "LOL",
+    "Netflix",
+    "PrimeVideo",
+    "TFT",
+    "VAL",
+    "YouTube"
+  ],
+  "n_features": 19,
+  "features": [
+    "mean_mbps",
+    "std_mbps",
+    "max_mbps",
+    "min_mbps",
+    "p50_mbps",
+    "p95_mbps",
+    "burst_ratio",
+    "cv_mbps",
+    "dl_bytes_ratio",
+    "ul_mbps_mean",
+    "pkt_len_mean",
+    "pkt_len_std",
+    "pkt_len_max",
+    "artt_mean",
+    "artt_std",
+    "artt_p95",
+    "artt_jitter",
+    "udp_ratio",
+    "events_per_sec"
+  ],
+  "windows_tested": [
+    5,
+    10,
+    15,
+    30,
+    60
+  ],
+  "device": "cuda",
+  "best_10s_sota": {
+    "window_sec": 10,
+    "family": "Tabular SOTA",
+    "model": "XGBoost",
+    "accuracy": 0.9759961593855017,
+    "macro_f1": 0.9700717683089655,
+    "weighted_f1": 0.9759046563300542,
+    "train_sec": 4.162739947999967,
+    "inf_ms_per_win": 0.007310948991829041,
+    "throughput_win_s": 136781.14853730114,
+    "model_size_mb": 3.010211944580078,
+    "early_exit_pct": 0.0
+  },
+  "best_30s_sota": {
+    "window_sec": 30,
+    "family": "Tabular SOTA",
+    "model": "CatBoost",
+    "accuracy": 0.9827866190321533,
+    "macro_f1": 0.9751586161182763,
+    "weighted_f1": 0.9828175054459178,
+    "train_sec": 3.2209565189999694,
+    "inf_ms_per_win": 0.0015595417343021514,
+    "throughput_win_s": 641214.0040917022,
+    "model_size_mb": 1.2091922760009766,
+    "early_exit_pct": 0.0
+  }
+}

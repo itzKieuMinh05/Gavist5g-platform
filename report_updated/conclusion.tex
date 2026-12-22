@@ -1,0 +1,174 @@
+\newpage
+\section{Kết luận}
+
+\subsection{Kết quả đạt được}
+
+Thông qua quá trình nghiên cứu, thiết kế và triển khai, 
+nhóm đã xây dựng được nền tảng phân tích lưu lượng mạng 
+GAVIST 5G dựa trên kiến trúc Lambda, kết hợp giữa xử lý 
+dữ liệu gần thời gian thực và phân tích dữ liệu lịch sử. 
+Hệ thống hình thành một quy trình xử lý dữ liệu tương đối 
+hoàn chỉnh, từ tiếp nhận, truyền tải, lưu trữ và chuyển đổi 
+đến khai thác thông tin thông qua các công cụ trực quan hóa 
+và mô hình học máy. Việc phân chia thành hai nhánh HOT Path 
+và COLD Path cho phép tổ chức quá trình xử lý phù hợp với 
+yêu cầu về độ trễ, tính đầy đủ của dữ liệu và mục đích 
+phân tích.
+
+Về mặt kiến trúc, nhóm đã tích hợp Apache Kafka, Apache Spark, 
+RustFS, PostgreSQL và Apache Doris trong cùng một nền tảng 
+dữ liệu. Các thành phần được triển khai thông qua Docker 
+Compose, tạo điều kiện thuận lợi cho quá trình cấu hình, 
+quản lý dịch vụ và tái lập môi trường thực nghiệm. Bên cạnh 
+đó, hệ thống giám sát và trực quan hóa hỗ trợ theo dõi 
+hoạt động của các pipeline cũng như khai thác những 
+đặc trưng của dữ liệu lưu lượng mạng.
+
+Đối với nhánh HOT Path, Apache Spark Structured Streaming 
+được sử dụng để tiếp nhận, kiểm tra, loại bỏ sự kiện trùng 
+lặp và tổng hợp dữ liệu theo cửa sổ thời gian. Kết quả 
+thực nghiệm tại mức 200.000 sự kiện ghi nhận thông lượng 
+xử lý đầu cuối trung vị đạt 1.684,17 sự kiện/giây, với 
+tỷ lệ sự kiện được phản ánh trong kết quả tổng hợp đạt 
+99,96\%. Việc lưu trữ dữ liệu đã tổng hợp tại PostgreSQL 
+giúp các truy vấn phục vụ giám sát có thời gian thực thi 
+ở mức vài mili giây, đáp ứng nhu cầu khai thác dữ liệu 
+gần thời gian thực trong phạm vi thực nghiệm.
+
+Đối với nhánh COLD Path, hệ thống đã xây dựng được quy 
+trình lưu trữ dữ liệu lịch sử trên RustFS, chuyển đổi 
+dữ liệu bằng Apache Spark và tổ chức dữ liệu phân tích 
+tại Apache Doris. Kết quả đối soát trên tập 228.101 sự 
+kiện cho thấy sự nhất quán giữa bảng dữ kiện và các bảng 
+tổng hợp, không ghi nhận sai lệch về số lượng sự kiện 
+và tổng dung lượng truyền tải. Các bảng tổng hợp theo 
+dịch vụ, ngày và giờ giúp giảm đáng kể khối lượng dữ 
+liệu cần truy xuất, hỗ trợ các truy vấn OLAP và hệ thống 
+dashboard trên Apache Superset.
+
+Ngoài các chức năng xử lý và phân tích dữ liệu, nhóm đã 
+tích hợp mô hình Random Forest và mô hình lai HDBSCAN 
+kết hợp Random Forest nhằm phân loại lưu lượng Online 
+Gaming và Video Streaming. Cả hai mô hình đều đạt 
+Accuracy và Macro F1 ở mức 99,91\% trên tập kiểm thử. 
+Mô hình lai không cải thiện độ chính xác so với Random 
+Forest trong thực nghiệm hiện tại, nhưng cung cấp thêm 
+khả năng khám phá cấu trúc phân bố của dữ liệu, nhận 
+diện các nhóm lưu lượng và phát hiện những quan sát 
+ngoại lai.
+
+Ở phần mở rộng thực nghiệm trên toàn bộ 100\% bộ dữ liệu 
+GAViST5G (122 phiên, 913.987 sự kiện) với 19 đặc trưng 
+hành vi và bài toán 8 lớp (7 ứng dụng cộng lớp 
+\texttt{Unknown}), khảo sát cửa sổ 5s--60s (1 phút) cho 
+thấy cửa sổ 10s đạt điểm cân bằng tốt nhất (97,53\% 
+Accuracy, 96,95\% Macro-F1 với \texttt{Hybrid HDBSCAN + 
+LightGBM}), trong khi hạ xuống 5s vẫn giữ 96,31\% 
+(\texttt{Hybrid HDBSCAN + RF}) để đáp ứng trò chơi trực 
+tuyến. Đối chứng SOTA (2022--2026) khẳng định các mô hình 
+cây đạt ngang nhau ở bài toán đóng (97,43--97,60\% tại 
+10s) và vượt các mô hình Deep Learning tự huấn luyện từ 
+đầu, đồng thời \texttt{Hybrid HDBSCAN + RF} thể hiện rõ 
+ưu thế phát hiện lớp \texttt{Unknown} trên kịch bản 
+Leave-One-App-Out (\texttt{VAL}: 76,19\% recall, AUROC 
+0,9431) lẫn dữ liệu 5G bên ngoài (100\% trên Western 5G 
+Core, 66,1--77,4\% trên UCC 5G Download) mà không dùng 
+\texttt{ARTT}. Kiểm định chéo 5-fold StratifiedGroupKFold 
+xác nhận độ tin cậy 96,65\% $\pm$ 2,65\% (có \texttt{ARTT}) 
+và 91,62--92,33\% (không \texttt{ARTT}). Nhóm đồng thời 
+hoàn tất chuyển đổi cấu hình triển khai sang chuẩn 
+\textbf{Docker Swarm} (\texttt{docker-stack.yml} và 
+\texttt{docker-stack-pwd.yml}).
+
+Nhìn chung, các kết quả đạt được cho thấy kiến trúc được 
+lựa chọn phù hợp với mục tiêu ban đầu của đề tài. Sự 
+kết hợp giữa xử lý luồng, xử lý theo lô, lưu trữ phân 
+tích và học máy giúp nền tảng không chỉ phục vụ nhu cầu 
+giám sát lưu lượng mạng mà còn hỗ trợ khai thác dữ liệu 
+lịch sử ở nhiều mức độ chi tiết khác nhau.
+
+\subsection{Hạn chế của hệ thống}
+
+Mặc dù đã đáp ứng được các mục tiêu chính, hệ thống vẫn 
+còn một số hạn chế về hiệu năng, quy mô thực nghiệm và 
+khả năng vận hành. Đối với nhánh HOT Path, thời gian xử 
+lý của một số micro-batch vượt quá chu kỳ kích hoạt 
+10 giây, cho thấy khả năng phát sinh dữ liệu tồn đọng 
+khi tốc độ đầu vào được duy trì ở mức cao. Các kết quả 
+thông lượng hiện tại được đo trên những tập dữ liệu hữu 
+hạn, do đó chưa đủ cơ sở để xác định năng lực xử lý bền 
+vững của hệ thống trong điều kiện hoạt động liên tục.
+
+Đối với nhánh COLD Path, quá trình thực nghiệm mới được 
+thực hiện trên một phần của bộ dữ liệu GAViST5G do giới 
+hạn về tài nguyên phần cứng. Mặc dù quá trình tiếp nhận 
+dữ liệu đã hỗ trợ xử lý tăng dần, việc làm mới các bảng 
+tổng hợp vẫn yêu cầu tính toán lại trên toàn bộ bảng 
+dữ kiện, có thể làm tăng chi phí xử lý khi khối lượng 
+dữ liệu lịch sử mở rộng.
+
+Bên cạnh đó, dữ liệu đầu vào được mô phỏng thông qua 
+cơ chế phát lại các tập tin CSV thay vì kết nối trực 
+tiếp với nguồn lưu lượng mạng thực tế. Khả năng phục 
+hồi sau sự cố, mở rộng trên nhiều nút tính toán và mức 
+độ ổn định khi vận hành trong thời gian dài chưa được 
+đánh giá đầy đủ. Kết quả của các mô hình học máy cũng đã mở rộng kiểm 
+chứng lên bài toán 8 lớp và dữ liệu 5G ngoài; tuy nhiên 
+vẫn còn hạn chế khi phân tách hai ứng dụng OTT tương đồng 
+TCP (\texttt{Crave} và \texttt{Netflix}), hiện tượng lệch 
+phân phối xuyên nhà mạng/thiết bị đo (\texttt{UCC Netflix}), 
+mức đóng góp của \texttt{ARTT} gắn với vị trí máy chủ, 
+và chưa hoàn tất đo tải phân tán đa nút trên cụm 
+Docker Swarm thực tế.
+
+\subsection{Định hướng phát triển}
+
+Trong tương lai, nền tảng có thể tiếp tục được hoàn 
+thiện theo các hướng sau:
+
+\begin{itemize}
+    \item \textbf{Tối ưu hiệu năng xử lý luồng:}
+    Điều chỉnh cấu hình phân vùng Kafka, tài nguyên 
+    Apache Spark, chu kỳ micro-batch và phương thức 
+    ghi dữ liệu xuống PostgreSQL nhằm nâng cao thông 
+    lượng, giảm độ trễ và hạn chế tình trạng tồn đọng 
+    sự kiện.
+
+    \item \textbf{Tối ưu quá trình xử lý dữ liệu lịch sử:}
+    Chuyển từ phương thức tính toán lại toàn bộ bảng 
+    tổng hợp sang cập nhật tăng dần theo các phân vùng 
+    dữ liệu bị ảnh hưởng. Đồng thời, khảo sát khả năng 
+    sử dụng Materialized View của Apache Doris để 
+    giảm chi phí tính toán và nâng cao hiệu năng 
+    truy vấn.
+
+    \item \textbf{Nâng cao khả năng tự động hóa:}
+    Bổ sung cơ chế điều phối tập trung cho các tác vụ 
+    ETL, kiểm tra chất lượng dữ liệu, đối soát kết quả 
+    và huấn luyện lại mô hình học máy. Hoàn thiện hệ 
+    thống cảnh báo nhằm phát hiện sớm các bất thường 
+    trong quá trình vận hành.
+
+    \item \textbf{Mở rộng quy mô thực nghiệm:}
+    Tiến hành đánh giá trên toàn bộ bộ dữ liệu GAViST5G 
+    và các tập dữ liệu có quy mô lớn hơn. Bổ sung các 
+    kịch bản kiểm thử tải liên tục, khả năng phục hồi 
+    sau sự cố, độ trễ P95, P99 và thông lượng xử lý 
+    bền vững.
+
+    \item \textbf{Phát triển khả năng phân tích thông minh:}
+    Mở rộng tập đặc trưng và phạm vi kiểm thử của các 
+    mô hình học máy, nghiên cứu khả năng nhận diện 
+    những loại lưu lượng chưa biết, phát hiện bất 
+    thường và theo dõi sự thay đổi của đặc trưng 
+    lưu lượng mạng theo thời gian.
+\end{itemize}
+
+Với những kết quả đã đạt được, nền tảng GAVIST 5G có 
+thể được sử dụng làm cơ sở cho các nghiên cứu và thử 
+nghiệm tiếp theo về hệ thống dữ liệu lớn trong lĩnh 
+vực phân tích lưu lượng mạng. Đề tài đồng thời thể 
+hiện khả năng ứng dụng các kiến thức về xử lý dữ liệu 
+phân tán, kiến trúc dữ liệu, truy vấn phân tích và học 
+máy vào quá trình xây dựng một nền tảng dữ liệu tích 
+hợp.
