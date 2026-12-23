@@ -1,0 +1,6 @@
+Paper / System,Backbone,Task,Hardware,Open-Set Unknown
+ET-BERT (WWW 2022),BERT Pre-trained (Encrypted Bytes),Encrypted App Traffic,GPU Server,No
+YaTC (AAAI 2023),Masked Autoencoder + ViT,Multi-dataset Traffic,GPU Server,No
+NetMamba (2024),Pre-trained Mamba State-Space,Encrypted Network Traffic,GPU Server,No
+GAViST5G (IEEE Data Desc. 2025),"Benchmark Dataset (11 Ops, 9 Countries)",5G Gaming & Streaming QoS,N/A,N/A
+Ours: Hybrid HDBSCAN + RF/LGBM,Density Early-Exit + Tree Ensemble,7-App + Unknown (8-Class) + 3-QoS,CPU / Docker Edge,Yes (HDBSCAN -1 + Conf Gate)

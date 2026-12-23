@@ -1,0 +1,11 @@
+source,status,model,task,metric,value,setting
+https://arxiv.org/pdf/2307.07756,Published,LightGBM / XGB / CatBoost,"2 classes, physical channel",accuracy,>95%,"section IV, Fig 7, 10 ms, th=150"
+https://arxiv.org/pdf/2307.07756,Published,LightGBM,"2 classes, physical channel",batch inference,>2000 samples in <1 s,"section IV, p.5"
+https://arxiv.org/pdf/2307.07756,Published,LightGBM,"2 classes, physical channel",accuracy,92% to 96%,"section IV text Fig 9, 10 ms, th=75 to 300"
+../results/sota_literature_2022_2026.csv,Not Reproduced,ET-BERT,encrypted traffic,qualitative,not measured,different representation
+../results/sota_literature_2022_2026.csv,Not Reproduced,YaTC,encrypted traffic,qualitative,not measured,different representation
+../results/sota_literature_2022_2026.csv,Not Reproduced,NetMamba,encrypted traffic,qualitative,not measured,different representation
+model_comparison.csv,Internal,CatBoost,7 apps,accuracy,97.9553%,30 s / 19 features
+model_comparison.csv,Internal,XGB,7 apps,accuracy,95.1534%,30 s / 15 features
+legacy_replay.csv,Reproduced internal baseline,RF,7 apps,accuracy,97.4667%,"notebook split, 30 s"
+legacy_replay.csv,Reproduced internal baseline,LGBM,7 apps,accuracy,99.1556%,"notebook split, 30 s"

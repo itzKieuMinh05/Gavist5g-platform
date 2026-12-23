@@ -1,0 +1,28 @@
+{
+  "RF": {
+    "n_estimators": 128,
+    "max_depth": 8,
+    "min_samples_leaf": 5,
+    "min_samples_split": 5,
+    "max_features": "sqrt",
+    "class_weight": "balanced"
+  },
+  "LGBM": {
+    "num_leaves": 24,
+    "max_depth": 6,
+    "min_child_samples": 30,
+    "learning_rate": 0.06,
+    "n_estimators": 119,
+    "reg_alpha": 0.2,
+    "reg_lambda": 2,
+    "subsample": 0.85,
+    "colsample_bytree": 0.85
+  },
+  "HDBSCAN": {
+    "size": 40,
+    "samples": 8,
+    "method": "leaf",
+    "strength": 0.7,
+    "purity": 0.9
+  }
+}

@@ -1,0 +1,1048 @@
+\section{Kiến trúc hệ thống}
+
+\subsection{Kiến trúc xử lý dữ liệu}
+
+Trong quá trình xây dựng các nền tảng dữ liệu lớn, việc lựa chọn 
+kiến trúc xử lý phụ thuộc vào đặc điểm của nguồn dữ liệu cũng như 
+yêu cầu khai thác thông tin của hệ thống. Đối với những nguồn dữ liệu 
+phát sinh liên tục như lưu lượng mạng, hệ thống không chỉ cần cung cấp 
+các kết quả thống kê trong thời gian ngắn mà còn phải duy trì khả năng 
+lưu trữ và phân tích dữ liệu lịch sử. Sự khác biệt giữa hai nhóm yêu 
+cầu này dẫn đến những cách tiếp cận khác nhau trong việc tổ chức 
+pipeline, quản lý trạng thái và phân phối tài nguyên xử lý. Trong đó, 
+Lambda Architecture và Kappa Architecture là hai mô hình kiến trúc 
+thường được xem xét khi xây dựng các hệ thống xử lý dữ liệu luồng.
+
+\subsubsection{Lambda Architecture}
+
+Lambda Architecture tiếp cận bài toán xử lý dữ liệu lớn thông qua 
+việc phân chia quá trình tính toán thành hai luồng có đặc điểm thực 
+thi khác nhau. Dữ liệu đầu vào được chuyển đến Batch Layer và Speed 
+Layer, trong đó Batch Layer lưu giữ dữ liệu lịch sử và thực hiện 
+các tác vụ tính toán trên tập dữ liệu hữu hạn, còn Speed Layer xử lý 
+những sự kiện mới phát sinh nhằm cung cấp kết quả với độ trễ thấp hơn. 
+Kết quả từ hai tầng được tổ chức tại Serving Layer để phục vụ các 
+ứng dụng, hệ thống truy vấn và công cụ trực quan hóa.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {Images/01_lambda.png}
+    \caption{Mô hình Lambda Architecture}
+    \label{fig:lambda_architecture}
+\end{figure}
+
+Cách tổ chức này cho phép mỗi luồng sử dụng phương thức xử lý và 
+cấu hình tài nguyên phù hợp với nhiệm vụ được phân công. Trong khi 
+Speed Layer ưu tiên thời gian phản hồi, Batch Layer có thể thực hiện 
+những phép tính phức tạp hơn mà không bị ràng buộc trực tiếp bởi 
+yêu cầu độ trễ của luồng thời gian thực. Tuy nhiên, việc duy trì 
+đồng thời hai pipeline cũng làm tăng độ phức tạp trong quá trình 
+phát triển và vận hành, đặc biệt khi cùng một logic nghiệp vụ cần 
+được hiện thực tại cả hai tầng hoặc khi kết quả giữa các luồng 
+cần được đối soát.
+
+\subsubsection{Kappa Architecture}
+
+Thay vì phân chia quá trình tính toán thành hai pipeline riêng biệt, 
+Kappa Architecture tổ chức hệ thống xung quanh một luồng xử lý thống 
+nhất, trong đó các sự kiện được lưu giữ dưới dạng nhật ký sự kiện 
+(Event Log). Dữ liệu mới được xử lý liên tục thông qua Stream 
+Processing, còn việc tính toán lại dữ liệu lịch sử được thực hiện 
+bằng cách phát lại những sự kiện đã lưu trữ. Nhờ sử dụng chung một 
+pipeline, hệ thống có thể hạn chế sự trùng lặp logic xử lý và giảm 
+chi phí bảo trì khi các yêu cầu nghiệp vụ thay đổi.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]
+    {Images/02_kappa.png}
+    \caption{Mô hình Kappa Architecture}
+    \label{fig:kappa_architecture}
+\end{figure}
+
+Mặc dù đơn giản hơn về cách tổ chức pipeline, Kappa Architecture 
+đặt ra yêu cầu đối với khả năng lưu giữ và phát lại dữ liệu của 
+hệ thống. Khi khối lượng dữ liệu lịch sử tăng lên, quá trình replay 
+có thể tiêu tốn đáng kể tài nguyên tính toán. Bên cạnh đó, những 
+tác vụ như tổng hợp dữ liệu trên phạm vi thời gian dài, phân tích 
+chuyên sâu hoặc huấn luyện mô hình học máy vẫn có thể cần đến 
+các thành phần xử lý chuyên biệt.
+
+\subsubsection{So sánh và lựa chọn kiến trúc}
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh Lambda và Kappa Architecture}
+    \label{tab:lambda_kappa}
+    \begin{tabularx}{\textwidth}{|p{3.5cm}|X|X|}
+        \hline
+        \textbf{Tiêu chí} &
+        \textbf{Lambda Architecture} &
+        \textbf{Kappa Architecture} \\ \hline
+
+        Mô hình xử lý &
+        Hai luồng xử lý chính &
+        Một luồng xử lý thống nhất \\ \hline
+
+        Xử lý dữ liệu lịch sử &
+        Batch Processing &
+        Event Replay \\ \hline
+
+        Xử lý dữ liệu mới &
+        Speed Layer &
+        Stream Processing \\ \hline
+
+        Logic xử lý &
+        Có thể phát sinh trùng lặp &
+        Có khả năng tái sử dụng \\ \hline
+
+        Độ phức tạp vận hành &
+        Nhiều pipeline cần quản lý &
+        Ít pipeline xử lý hơn \\ \hline
+
+        Phân tích lịch sử &
+        Thuận tiện với các tác vụ theo lô &
+        Phụ thuộc khả năng replay \\ \hline
+    \end{tabularx}
+\end{table}
+
+Đối với bài toán phân tích lưu lượng mạng GAVIST 5G, nhu cầu giám sát 
+các chỉ số lưu lượng và độ trễ trong những khoảng thời gian ngắn có 
+đặc điểm khác biệt so với quá trình khai thác dữ liệu lịch sử và 
+huấn luyện mô hình học máy. Vì vậy, Lambda Architecture được lựa 
+chọn nhằm phân tách hai nhóm tác vụ thành HOT Path và COLD Path, 
+cho phép điều chỉnh chu kỳ xử lý, phương thức lưu trữ và tài nguyên 
+tính toán theo từng mục đích. Cách tiếp cận này cũng hạn chế việc 
+các tác vụ phân tích lịch sử phải thực hiện trực tiếp trong pipeline 
+giám sát.
+
+So với mô hình Lambda truyền thống, kiến trúc của đề tài có sự 
+điều chỉnh tại Serving Layer khi sử dụng PostgreSQL và Apache Doris 
+làm hai hệ thống phục vụ truy vấn riêng biệt. Kết quả từ hai nhánh 
+được khai thác thông qua các công cụ trực quan hóa mà không bắt 
+buộc phải hợp nhất thành một bảng dữ liệu chung.
+\subsection{Mô hình lưu trữ dữ liệu}
+
+\subsubsection{Data Lake, Data Warehouse và Data Lakehouse}
+
+Trong các nền tảng dữ liệu lớn, lớp lưu trữ không chỉ đảm nhận việc 
+duy trì dữ liệu mà còn ảnh hưởng trực tiếp đến phương thức xử lý 
+và khả năng khai thác thông tin của hệ thống. Data Lake hướng đến 
+việc lưu giữ dữ liệu ở nhiều định dạng và mức độ xử lý khác nhau, 
+thường được xây dựng trên các hệ thống lưu trữ phân tán hoặc Object 
+Storage. Việc giữ lại dữ liệu gốc cho phép các công cụ xử lý thực 
+hiện kiểm tra, chuyển đổi và tái sử dụng dữ liệu khi yêu cầu phân 
+tích thay đổi. Tuy nhiên, bản thân Data Lake không mặc định cung 
+cấp đầy đủ các cơ chế quản lý giao dịch, phiên bản bảng và tổ chức 
+dữ liệu phục vụ truy vấn.
+
+Khác với cách tiếp cận của Data Lake, Data Warehouse tập trung 
+vào việc tổ chức dữ liệu theo cấu trúc phù hợp với các tác vụ phân 
+tích. Dữ liệu thường trải qua quá trình chuẩn hóa và chuyển đổi 
+trước khi được đưa vào các bảng dữ kiện, bảng chiều hoặc bảng 
+tổng hợp. Cách tổ chức này tạo điều kiện thuận lợi cho các truy 
+vấn thống kê, phân nhóm và tổng hợp theo nhiều chiều, nhưng có 
+thể làm phát sinh nhu cầu xây dựng lại cấu trúc dữ liệu khi mục 
+đích khai thác thay đổi.
+
+Data Lakehouse được phát triển theo hướng kết hợp khả năng lưu 
+trữ linh hoạt của Data Lake với các cơ chế quản lý dữ liệu của 
+Data Warehouse. Thông qua những định dạng bảng như Apache Iceberg, 
+Delta Lake hoặc Apache Hudi, hệ thống có thể bổ sung khả năng 
+quản lý metadata, giao dịch và phiên bản dữ liệu trực tiếp trên 
+Object Storage. Các công cụ xử lý và truy vấn tương thích có 
+thể cùng khai thác những bảng dữ liệu này mà không bắt buộc 
+phải sao chép toàn bộ dữ liệu sang một kho phân tích riêng biệt.
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh các mô hình lưu trữ dữ liệu}
+    \label{tab:storage_comparison}
+    \small
+    \begin{tabularx}{\textwidth}{|p{3cm}|X|X|X|}
+        \hline
+        \textbf{Tiêu chí} &
+        \textbf{Data Lake} &
+        \textbf{Data Warehouse} &
+        \textbf{Data Lakehouse} \\ \hline
+
+        Loại dữ liệu &
+        Đa dạng &
+        Chủ yếu có cấu trúc &
+        Đa dạng \\ \hline
+
+        Lưu trữ dữ liệu gốc &
+        Phù hợp &
+        Không phải mục tiêu chính &
+        Phù hợp \\ \hline
+
+        Quản lý giao dịch &
+        Không mặc định &
+        Có hỗ trợ &
+        Có ở tầng bảng hỗ trợ \\ \hline
+
+        Truy vấn OLAP &
+        Cần công cụ bổ sung &
+        Phù hợp &
+        Phù hợp \\ \hline
+
+        Tái xử lý dữ liệu &
+        Thuận tiện &
+        Phụ thuộc dữ liệu lưu trữ &
+        Thuận tiện \\ \hline
+
+        Quản lý phiên bản bảng &
+        Không mặc định &
+        Tùy hệ thống &
+        Có thể hỗ trợ \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection{Mô hình lưu trữ của hệ thống}
+
+Dựa trên đặc điểm của dữ liệu lưu lượng mạng và nhu cầu phân tích, 
+đề tài lựa chọn mô hình kết hợp Data Lake và Data Warehouse. Trong 
+kiến trúc này, RustFS cung cấp lớp lưu trữ đối tượng tương thích 
+giao thức S3, phục vụ việc lưu giữ dữ liệu thô, dữ liệu đã qua xử lý 
+và các bản ghi không hợp lệ. Apache Spark đảm nhận quá trình chuyển 
+đổi dữ liệu từ Data Lake sang Apache Doris, nơi dữ liệu được tổ chức 
+thành các bảng có cấu trúc phục vụ truy vấn OLAP và phân tích học máy.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=\textwidth,
+        height=0.40\textheight,
+        keepaspectratio
+    ]{Images/03_storage_models.png}
+    \caption{So sánh mô hình Data Lake kết hợp Data Warehouse 
+    và Data Lakehouse}
+    \label{fig:storage_models}
+\end{figure}
+
+Việc duy trì hai lớp lưu trữ cho phép hệ thống giữ lại dữ liệu 
+lịch sử phục vụ đối soát và tái xử lý, đồng thời khai thác các 
+cơ chế lưu trữ và thực thi truy vấn chuyên biệt của Apache Doris. 
+Đổi lại, hệ thống cần duy trì quá trình đồng bộ dữ liệu thông qua 
+pipeline ETL và chấp nhận khả năng phát sinh dữ liệu lưu trữ 
+trùng lặp. Do dữ liệu trên RustFS hiện được quản lý dưới dạng 
+các tập tin Parquet thay vì thông qua một lớp quản lý bảng mở, 
+kiến trúc lưu trữ của đề tài thuộc mô hình Data Lake kết hợp 
+Data Warehouse, chưa triển khai theo hướng Data Lakehouse.
+
+\subsubsection{Định dạng dữ liệu}
+
+Các định dạng dữ liệu được lựa chọn tương ứng với đặc điểm của 
+từng giai đoạn trong pipeline. Dữ liệu nguồn GAViST5G được cung 
+cấp dưới dạng CSV, sau đó chuyển đổi sang JSON để thuận tiện 
+cho quá trình tuần tự hóa và truyền tải sự kiện qua Apache Kafka. 
+Tại lớp lưu trữ lịch sử, Apache Parquet được sử dụng nhằm tận 
+dụng phương thức tổ chức dữ liệu theo cột, khả năng nén và thông 
+tin schema được lưu cùng tập tin. Đối với những tác vụ phân tích 
+chỉ sử dụng một số thuộc tính như thời gian, lưu lượng hoặc độ 
+trễ, công cụ xử lý có thể hạn chế việc đọc các cột không cần 
+thiết, qua đó giảm lượng dữ liệu phải truy xuất từ Object Storage.
+
+\subsection{Xử lý dữ liệu phân tán}
+
+\subsubsection{Batch Processing và Stream Processing}
+
+Sự khác biệt giữa Batch Processing và Stream Processing xuất 
+phát từ đặc điểm của tập dữ liệu đầu vào và thời điểm thực 
+hiện tính toán. Với Batch Processing, hệ thống làm việc trên 
+một tập dữ liệu hữu hạn đã được xác định, cho phép thực hiện 
+các phép biến đổi, kết hợp và tổng hợp trên phạm vi dữ liệu 
+cần xử lý. Phương thức này phù hợp với những tác vụ như ETL, 
+xây dựng bảng thống kê lịch sử và chuẩn bị dữ liệu phục vụ 
+huấn luyện mô hình học máy.
+
+Trong Stream Processing, dữ liệu được tiếp nhận liên tục và 
+không nhất thiết có thời điểm kết thúc xác định. Quá trình 
+tính toán có thể thực hiện trên từng sự kiện (Event-at-a-time) 
+hoặc trên những nhóm sự kiện được gom thành các lô nhỏ 
+(Micro-batch). Đối với Micro-batch Processing, chi phí khởi 
+tạo và điều phối tác vụ được phân bổ trên nhiều bản ghi thay 
+vì thực hiện riêng biệt cho từng sự kiện. Tuy nhiên, độ trễ 
+đầu ra còn phụ thuộc vào chu kỳ kích hoạt, thời gian thực thi 
+mỗi lô và các cơ chế quản lý trạng thái của hệ thống.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]
+    {Images/04_processing_models.png}
+    \caption{Các phương thức xử lý dữ liệu}
+    \label{fig:processing_models}
+\end{figure}
+
+Trong kiến trúc GAVIST 5G, Micro-batch Processing được áp dụng 
+cho quá trình tiếp nhận dữ liệu từ Kafka tại cả hai nhánh 
+HOT và COLD. Nhánh HOT thực hiện tổng hợp dữ liệu theo cửa 
+sổ thời gian, trong khi tiến trình streaming của nhánh COLD 
+chủ yếu đảm nhận việc lưu giữ các sự kiện lịch sử. Những 
+tác vụ chuẩn hóa dữ liệu, xây dựng bảng tổng hợp và chuẩn 
+bị dữ liệu học máy được thực hiện theo lô, cho phép phân 
+chia quá trình tính toán phù hợp với yêu cầu của từng giai đoạn.
+
+\subsubsection{So sánh các công nghệ xử lý luồng}
+
+Apache Spark Structured Streaming, Apache Flink và Kafka Streams 
+đều cung cấp các cơ chế xử lý dữ liệu luồng, nhưng có sự khác 
+biệt về mô hình thực thi và cách thức triển khai. Apache Spark 
+tích hợp khả năng xử lý luồng vào hệ sinh thái xử lý dữ liệu 
+phân tán thông qua DataFrame và Dataset API, với Micro-batch 
+Processing được sử dụng làm mô hình thực thi mặc định. Trong 
+khi đó, Apache Flink tập trung vào việc thực thi các tác vụ 
+có trạng thái trên luồng dữ liệu liên tục, phù hợp với các 
+ứng dụng có yêu cầu độ trễ thấp và quản lý trạng thái phức tạp.
+
+Khác với Spark và Flink, Kafka Streams được triển khai dưới 
+dạng thư viện tích hợp trực tiếp vào ứng dụng, tận dụng cơ chế 
+phân vùng và lưu trữ sự kiện của Apache Kafka. Cách tiếp cận 
+này giúp giảm nhu cầu triển khai một cụm xử lý riêng biệt, 
+đặc biệt đối với những ứng dụng có nguồn dữ liệu và kết quả 
+xử lý chủ yếu được tổ chức thông qua Kafka.
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh các công nghệ xử lý dữ liệu luồng}
+    \label{tab:stream_engine_comparison}
+    \small
+    \begin{tabularx}{\textwidth}{|p{3cm}|X|X|X|}
+        \hline
+        \textbf{Tiêu chí} &
+        \textbf{Spark Structured Streaming} &
+        \textbf{Apache Flink} &
+        \textbf{Kafka Streams} \\ \hline
+
+        Loại công nghệ &
+        Distributed Engine &
+        Distributed Engine &
+        Thư viện ứng dụng \\ \hline
+
+        Mô hình thực thi phổ biến &
+        Micro-batch &
+        Continuous Streaming &
+        Event Processing \\ \hline
+
+        Batch Processing &
+        Có hỗ trợ &
+        Có hỗ trợ &
+        Không phải mục tiêu chính \\ \hline
+
+        Stateful Processing &
+        Có &
+        Có &
+        Có \\ \hline
+
+        Hỗ trợ Python &
+        PySpark &
+        PyFlink &
+        Không chính thức \\ \hline
+
+        Phạm vi ứng dụng &
+        ETL và phân tích dữ liệu &
+        Xử lý luồng có trạng thái &
+        Ứng dụng Kafka \\ \hline
+    \end{tabularx}
+\end{table}
+
+Xét trên phạm vi triển khai của đề tài, Apache Spark được lựa 
+chọn do khả năng kết hợp xử lý dữ liệu theo lô và xử lý dữ 
+liệu luồng trong cùng một hệ sinh thái. Việc sử dụng chung 
+DataFrame API tạo điều kiện thống nhất các phép biến đổi dữ 
+liệu giữa HOT Path và COLD Path, đồng thời giảm số lượng công 
+nghệ cần triển khai. Bên cạnh đó, Spark hỗ trợ tích hợp trực 
+tiếp với Kafka, đọc ghi tập tin Parquet trên Object Storage 
+và kết nối với các hệ quản trị cơ sở dữ liệu thông qua JDBC. 
+Những đặc điểm này phù hợp với quy trình xử lý của hệ thống, 
+trong đó dữ liệu cần được chuyển đổi và phân phối đến nhiều 
+lớp lưu trữ khác nhau.
+\subsection{Hệ thống lưu trữ và truy vấn phân tích}
+
+\subsubsection{PostgreSQL và Apache Doris}
+
+Các hệ quản trị cơ sở dữ liệu thường được thiết kế và tối ưu 
+dựa trên đặc điểm của những nhóm tác vụ mà hệ thống cần đáp 
+ứng. Trong mô hình OLTP (Online Transaction Processing), các 
+thao tác chủ yếu tập trung vào việc đọc, ghi và cập nhật một 
+hoặc một nhóm nhỏ bản ghi, đồng thời duy trì tính nhất quán 
+trong quá trình thực hiện giao dịch. Ngược lại, OLAP (Online 
+Analytical Processing) hướng đến các truy vấn trên phạm vi 
+dữ liệu lớn, trong đó những phép lọc, phân nhóm, tổng hợp và 
+kết hợp dữ liệu được sử dụng thường xuyên để phục vụ phân tích.
+
+PostgreSQL tiếp cận bài toán quản lý dữ liệu thông qua mô hình 
+quan hệ, kết hợp các cơ chế giao dịch, chỉ mục và ràng buộc 
+khóa nhằm hỗ trợ truy xuất và cập nhật dữ liệu. Trong khi đó, 
+Apache Doris được phát triển theo hướng phục vụ các workload 
+phân tích, sử dụng phương thức lưu trữ theo cột và kiến trúc 
+xử lý song song MPP (Massively Parallel Processing). Sự khác 
+biệt trong cách tổ chức dữ liệu và thực thi truy vấn tạo cơ sở 
+cho việc sử dụng hai hệ quản trị này tại những vị trí khác 
+nhau trong nền tảng GAVIST 5G.
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh PostgreSQL và Apache Doris}
+    \label{tab:postgresql_doris}
+    \begin{tabularx}{\textwidth}{|p{3.5cm}|X|X|}
+        \hline
+        \textbf{Tiêu chí} &
+        \textbf{PostgreSQL} &
+        \textbf{Apache Doris} \\ \hline
+
+        Loại hệ thống &
+        Relational Database &
+        Analytical Database \\ \hline
+
+        Phương thức lưu trữ chính &
+        Theo hàng &
+        Theo cột \\ \hline
+
+        Workload thế mạnh &
+        Giao dịch và truy vấn quan hệ &
+        Truy vấn OLAP \\ \hline
+
+        Cập nhật theo khóa &
+        Upsert &
+        Unique Key \\ \hline
+
+        Xử lý phân tán &
+        Cần giải pháp bổ sung &
+        Kiến trúc MPP \\ \hline
+
+        Vai trò trong đề tài &
+        HOT Path &
+        COLD Path \\ \hline
+    \end{tabularx}
+\end{table}
+
+Đối với nhánh HOT, dữ liệu đầu ra đã được Spark tổng hợp theo 
+cửa sổ thời gian và các chiều phân tích trước khi đưa vào lớp 
+lưu trữ. Do đó, PostgreSQL có thể đảm nhận việc cập nhật kết 
+quả theo khóa và cung cấp các truy vấn trên tập dữ liệu đã 
+được thu gọn mà không cần thực hiện lại toàn bộ quá trình 
+tổng hợp. Tại nhánh COLD, dữ liệu được lưu trữ ở mức chi tiết 
+cao hơn và cần phục vụ nhiều hình thức phân tích lịch sử, 
+bao gồm thống kê theo dịch vụ, khu vực địa lý và thời gian. 
+Apache Doris được lựa chọn cho nhóm tác vụ này nhằm tận dụng 
+khả năng tổ chức dữ liệu theo cột và thực thi các truy vấn 
+phân tích song song.
+
+Việc sử dụng hai hệ thống lưu trữ riêng biệt giúp phân chia 
+workload theo mục đích khai thác, hạn chế sự cạnh tranh trực 
+tiếp giữa các truy vấn giám sát và các tác vụ phân tích lịch 
+sử. Tuy nhiên, phương án này cũng làm tăng số lượng dịch vụ 
+cần quản lý và đòi hỏi sự thống nhất về cách xác định các chỉ 
+số nghiệp vụ giữa hai nhánh.
+\subsubsection{Kiến trúc Apache Doris}
+
+Apache Doris được xây dựng dựa trên kiến trúc xử lý song song 
+MPP, trong đó quá trình quản lý metadata, lập kế hoạch truy 
+vấn và thực thi tính toán được phân chia giữa hai nhóm thành 
+phần chính là Frontend (FE) và Backend (BE). Cách tổ chức này 
+cho phép hệ thống quản lý tập trung các thông tin liên quan 
+đến cấu trúc dữ liệu, đồng thời phân phối các tác vụ tính toán 
+đến những thành phần trực tiếp đảm nhận việc lưu trữ và xử lý.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=\textwidth,
+        height=0.45\textheight,
+        keepaspectratio
+    ]{Images/05_doris.png}
+    \caption{Kiến trúc tổng quát của Apache Doris}
+    \label{fig:doris_architecture}
+\end{figure}
+
+Frontend đảm nhận việc tiếp nhận câu lệnh SQL từ ứng dụng 
+thông qua giao thức tương thích MySQL, kiểm tra cú pháp, phân 
+tích cấu trúc truy vấn và xây dựng kế hoạch thực thi. Dựa trên 
+metadata của các bảng dữ liệu và thông tin về những Backend 
+đang hoạt động, Frontend điều phối các thành phần của kế hoạch 
+truy vấn đến những vị trí thực thi phù hợp. Ngoài quá trình xử 
+lý truy vấn, Frontend còn quản lý thông tin về cơ sở dữ liệu, 
+cấu trúc bảng và trạng thái của các thành phần trong hệ thống.
+
+Backend trực tiếp quản lý dữ liệu lưu trữ và thực hiện các 
+phép tính được phân phối từ Frontend, bao gồm đọc dữ liệu, 
+lọc, kết hợp và tổng hợp. Với kiến trúc MPP, một truy vấn có 
+thể được chia thành nhiều tác vụ thực thi song song, trong 
+đó các kết quả trung gian được trao đổi và hợp nhất để tạo 
+thành kết quả cuối cùng. Khi hệ thống được triển khai trên 
+nhiều Backend, quá trình phân phối dữ liệu và tính toán cho 
+phép tận dụng tài nguyên từ nhiều nút thay vì phụ thuộc vào 
+một tiến trình thực thi duy nhất.
+
+Bên cạnh kiến trúc thực thi, Apache Doris tổ chức dữ liệu 
+theo cột nhằm phù hợp với đặc điểm của các truy vấn OLAP. 
+Đối với những truy vấn thống kê chỉ sử dụng một số thuộc 
+tính, chẳng hạn tổng lưu lượng theo dịch vụ hoặc độ trễ 
+trung bình theo khu vực, hệ thống có thể tập trung đọc các 
+cột liên quan thay vì truy xuất toàn bộ nội dung của từng 
+bản ghi. Phương thức tổ chức này cũng tạo điều kiện áp dụng 
+các kỹ thuật nén dữ liệu trên những giá trị có cùng kiểu.
+
+Trong phạm vi đề tài, Apache Doris được triển khai với một 
+Frontend và một Backend để phù hợp với tài nguyên của môi 
+trường thực nghiệm. Cấu hình này cho phép khảo sát cơ chế 
+lưu trữ và thực thi truy vấn của hệ thống, nhưng chưa đại 
+diện cho khả năng mở rộng và xử lý phân tán trên nhiều nút 
+của Apache Doris.
+\subsubsection{Các mô hình bảng trong Apache Doris}
+
+Cách tổ chức bảng trong Apache Doris được xác định dựa trên 
+yêu cầu lưu trữ, cập nhật và tổng hợp dữ liệu của từng nhóm 
+workload. Với Duplicate Key, các bản ghi có cùng giá trị khóa 
+vẫn được giữ lại độc lập, phù hợp với những nguồn dữ liệu 
+dạng nhật ký hoặc sự kiện cần duy trì đầy đủ các lần xuất 
+hiện. Aggregate Key thực hiện hợp nhất các bản ghi theo khóa 
+và áp dụng những hàm tổng hợp đã được định nghĩa, qua đó hỗ 
+trợ việc tổ chức dữ liệu phục vụ thống kê. Trong khi đó, 
+Unique Key duy trì một bản ghi logic tương ứng với mỗi giá 
+trị khóa, phù hợp với các tập dữ liệu có yêu cầu cập nhật 
+và nạp lại trong quá trình vận hành.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Các mô hình bảng trong Apache Doris}
+    \label{tab:doris_table_models}
+    \begin{tabularx}{\textwidth}{|p{3cm}|X|X|}
+        \hline
+        \textbf{Mô hình} &
+        \textbf{Đặc điểm} &
+        \textbf{Ứng dụng} \\ \hline
+
+        Duplicate Key &
+        Giữ lại các bản ghi có cùng khóa. &
+        Nhật ký và dữ liệu sự kiện. \\ \hline
+
+        Aggregate Key &
+        Tổng hợp giá trị theo khóa và hàm tổng hợp 
+        được định nghĩa. &
+        Dữ liệu thống kê. \\ \hline
+
+        Unique Key &
+        Duy trì một bản ghi logic tương ứng với mỗi khóa. &
+        Dữ liệu cần cập nhật theo khóa. \\ \hline
+    \end{tabularx}
+\end{table}
+
+Trong hệ thống GAVIST 5G, dữ liệu từ RustFS có thể được nạp 
+lại khi thực hiện tái xử lý hoặc khi một tác vụ ETL gặp gián 
+đoạn. Nếu sử dụng phương thức ghi bổ sung mà không kiểm soát 
+khóa định danh, cùng một sự kiện có thể xuất hiện nhiều lần 
+trong kho dữ liệu và làm sai lệch kết quả thống kê. Để hạn 
+chế vấn đề này, các bảng trong Apache Doris được xây dựng 
+theo mô hình Unique Key kết hợp cơ chế Merge-on-Write, cho 
+phép xử lý những bản ghi có khóa trùng nhau trong quá trình 
+ghi dữ liệu.
+
+Đối với bảng dữ kiện lưu lượng mạng, thuộc tính 
+\texttt{event\_id} được sử dụng làm khóa định danh để duy trì 
+một bản ghi logic cho mỗi sự kiện. Khi pipeline thực hiện 
+nạp lại dữ liệu có cùng định danh, bản ghi tương ứng được 
+cập nhật thay vì làm tăng số lượng sự kiện trong kết quả 
+truy vấn. Cơ chế này kết hợp với việc quản lý manifest tại 
+nhánh COLD nhằm hỗ trợ tính lũy đẳng của quá trình nạp dữ 
+liệu và duy trì tính nhất quán giữa bảng dữ kiện với các 
+bảng tổng hợp.
+
+% Các mục bổ sung dùng tabularx và hyperref trong tài liệu chính.
+\subsubsection{Quy trình thực thi truy vấn trong Apache Doris}
+\label{sec:gavist_doris_execution}
+
+Một truy vấn phân tích thường chỉ trả về vài dòng kết quả dù phải xử lý nhiều bản ghi đầu
+vào. Chẳng hạn, để so sánh lưu lượng và độ trễ khứ hồi (Round-Trip Time, RTT) giữa các dịch
+vụ, hệ thống cần xác định những sự kiện thuộc cùng một dịch vụ, cộng số byte đã truyền và
+tính trung bình các giá trị RTT hợp lệ. Trong Apache Doris, công việc này được phân chia
+thành các bước lập kế hoạch, đọc dữ liệu, tổng hợp cục bộ và hợp nhất kết
+quả.\footnote{Apache Doris,
+\href{https://doris.apache.org/docs/dev/key-features/mpp/}{\textit{MPP Architecture}}.}
+
+\paragraph{Phân tích câu lệnh và lập kế hoạch.}
+Khi nhận câu lệnh SQL, Frontend (FE) kiểm tra cú pháp, xác định bảng và cột được tham
+chiếu, đồng thời kiểm tra kiểu dữ liệu của các biểu thức. Từ đó, FE xây dựng kế hoạch logic
+mô tả các phép toán cần thực hiện. Với truy vấn trên, kế hoạch logic bao gồm việc đọc bảng
+sự kiện, chọn các thuộc tính cần thiết và nhóm dữ liệu theo dịch vụ.
+
+Một kế hoạch logic có thể được thực hiện theo nhiều cách. Bộ tối ưu Nereids xem xét các
+phép biến đổi tương đương về ngữ nghĩa và lựa chọn phương án thực thi dựa trên chi phí ước
+lượng. Chẳng hạn, nếu nhiều sự kiện thuộc cùng một dịch vụ, việc cộng trước số byte tại nơi
+đọc dữ liệu có thể giảm đáng kể số bản ghi phải chuyển sang bước tiếp theo. Nếu mỗi nhóm
+chỉ có một vài sự kiện, lợi ích của việc tổng hợp sớm sẽ nhỏ hơn.\footnote{Apache Doris
+3.x,
+\href{https://doris.apache.org/docs/3.x/query-acceleration/optimization-technology-principle/statistics/}{\textit{Statistics}}.}
+
+\paragraph{Phân chia và điều phối công việc.}
+FE chia kế hoạch vật lý thành các phần thực thi gọi là \textit{fragment}. Khi một phép toán
+cần nhận dữ liệu từ nhiều phần khác nhau, toán tử \textit{Exchange} đảm nhận việc trao đổi
+dữ liệu theo cách phân phối mà bước tiếp theo yêu cầu. Chẳng hạn, để hoàn tất phép nhóm
+theo dịch vụ, các kết quả cục bộ của cùng một dịch vụ có thể được chuyển đến cùng một tác
+vụ để hợp nhất.
+
+Tại Backend (BE), mỗi fragment được tổ chức thành các chuỗi toán tử gọi là
+\textit{pipeline}. Trong một pipeline, toán tử đọc có thể chuyển từng khối dữ liệu sang
+toán tử lọc và tổng hợp ngay khi khối đó sẵn sàng. Khi một tác vụ phải chờ dữ liệu đầu vào,
+bộ lập lịch có thể dành luồng xử lý cho tác vụ khác. Cơ chế này cho phép khai thác nhiều
+lõi xử lý ngay cả khi hệ thống chỉ có một BE.\footnote{Apache Doris 3.x,
+\href{https://doris.apache.org/docs/3.x/query-acceleration/optimization-technology-principle/pipeline-execution-engine/}{\textit{Parallel
+Execution}}.}
+
+\paragraph{Hợp nhất kết quả.}
+Đối với tổng lưu lượng, hệ thống chỉ cần cộng các tổng cục bộ. Riêng với RTT trung bình,
+mỗi tác vụ cần chuyển cả tổng RTT và số quan sát hợp lệ. Giả sử một tác vụ ghi nhận hai giá
+trị RTT có trung bình 20~ms và tác vụ khác ghi nhận tám giá trị có trung bình 50~ms. Trung
+bình của cả nhóm bằng $(2\times20+8\times50)/10=44$~ms. Nếu lấy trung bình cộng của hai giá
+trị cục bộ, kết quả sẽ là 35~ms. Sự khác biệt này cũng cần được lưu ý khi thiết kế các bảng
+tổng hợp phục vụ truy vấn ở nhiều mức thời gian.
+
+\subsubsection{Các kỹ thuật tối ưu truy vấn trong Apache Doris}
+\label{sec:gavist_doris_optimization}
+
+Chi phí của một truy vấn OLAP phụ thuộc vào lượng dữ liệu phải đọc, khối lượng tính toán
+trên từng phần dữ liệu và lượng kết quả trung gian cần trao đổi. Ba yếu tố này có thể thay
+đổi ngay cả khi số dòng trả về giống nhau. Chẳng hạn, hai truy vấn cùng trả về tổng lưu
+lượng của sáu dịch vụ có thể quét những phạm vi dữ liệu rất khác nhau nếu một truy vấn chỉ
+xét một ngày, còn truy vấn kia xét toàn bộ lịch sử.
+
+\paragraph{Giới hạn phạm vi đọc.}
+Doris tổ chức dữ liệu trong bảng nội bộ theo phân vùng (\textit{partition}) và chia mỗi
+phân vùng thành các đơn vị phân phối (\textit{bucket}). Với bảng phân vùng theo tháng, điều
+kiện lọc trực tiếp trên cột ngày có thể giúp bộ tối ưu loại bỏ những tháng nằm ngoài khoảng
+cần xét. Trong một phân vùng được phân phối bằng hàm băm, điều kiện bằng trên đầy đủ các
+cột phân phối còn có thể giúp xác định bucket cần đọc. Hai cơ chế này phụ thuộc vào thiết
+kế vật lý của từng bảng và điều kiện trong câu truy vấn.\footnote{Apache Doris 3.x,
+\href{https://doris.apache.org/docs/3.x/query-acceleration/tuning/tuning-plan/optimizing-table-scanning/}{\textit{Optimizing
+Table Scanning}}.}
+
+\paragraph{Giảm chi phí tính toán.}
+Lưu trữ theo cột cho phép hệ thống tập trung đọc các thuộc tính mà truy vấn sử dụng. Sau
+khi đọc, cơ chế thực thi theo vectơ xử lý một nhóm giá trị trong mỗi lần gọi toán tử, qua
+đó giảm chi phí lặp lại thao tác điều khiển trên từng dòng. Với truy vấn tính tổng số byte
+theo dịch vụ, các cột mô tả nguồn gốc của bản ghi Kafka có thể được bỏ qua nếu chúng không
+tham gia điều kiện lọc hoặc phép tổng hợp.\footnote{Apache Doris,
+\href{https://doris.apache.org/docs/dev/key-features/vectorized-execution/}{\textit{Vectorized
+Execution}}.}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Các kỹ thuật tối ưu và điều kiện áp dụng trong Apache Doris}
+    \label{tab:doris_tuning}
+    \small
+    \renewcommand{\arraystretch}{1.16}
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.19\linewidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+        \hline
+        \textbf{Kỹ thuật} &
+        \textbf{Cơ chế} &
+        \textbf{Điều kiện và giới hạn} \\ \hline
+        Cắt tỉa phân vùng &
+        Bỏ qua các phân vùng nằm ngoài phạm vi lọc. &
+        Điều kiện lọc phải giúp xác định được phân vùng liên quan. \\ \hline
+        Lọc sớm &
+        Áp dụng điều kiện gần bước đọc để giảm số dòng chuyển tiếp. &
+        Mức giảm phụ thuộc vào tỷ lệ bản ghi thỏa điều kiện. \\ \hline
+        Tổng hợp cục bộ &
+        Gộp các bản ghi cùng nhóm trước khi trao đổi dữ liệu. &
+        Hiệu quả hơn khi số nhóm nhỏ so với số dòng đầu vào. \\ \hline
+        Tối ưu dựa trên chi phí &
+        Dùng số dòng và số giá trị phân biệt để ước lượng chi phí của từng kế hoạch. &
+        Thống kê cũ hoặc dữ liệu lệch có thể làm sai lệch ước lượng. \\ \hline
+        Khung nhìn vật hóa &
+        Lưu sẵn kết quả truy vấn để tái sử dụng. &
+        Cần thêm dung lượng và tài nguyên để làm mới kết quả. \\ \hline
+    \end{tabularx}
+\end{table}
+
+\paragraph{Tái sử dụng kết quả.}
+Với những truy vấn lặp lại, khung nhìn vật hóa (\textit{materialized view}) cho phép chuyển
+một phần chi phí tính toán sang thời điểm làm mới dữ liệu. Doris có thể viết lại một truy
+vấn đủ điều kiện để sử dụng kết quả đã lưu.\footnote{Apache Doris 3.x,
+\href{https://doris.apache.org/docs/3.x/query-acceleration/materialized-view/async-materialized-view/functions-and-demands/}{\textit{Asynchronous
+Materialized Views}}.} Trong GAViST5G, các bảng tổng hợp theo dịch vụ, ngày và giờ do tác
+vụ ETL cập nhật. Cách tổ chức này cũng tận dụng kết quả tính trước, nhưng trách nhiệm làm
+mới dữ liệu thuộc về tác vụ ETL.
+
+\subsubsection{So sánh Apache Doris với các hệ thống phân tích khác}
+\label{sec:gavist_doris_comparison}
+
+Việc lựa chọn công nghệ phục vụ truy vấn phụ thuộc vào nơi lưu trữ dữ liệu, cách xử lý các
+bản ghi được nạp lại và tần suất sử dụng kết quả. Trong phạm vi này, ClickHouse được xem
+xét ở vai trò cơ sở dữ liệu phân tích, Trino ở vai trò truy vấn dữ liệu trên nhiều nguồn và
+Spark SQL ở vai trò xử lý dữ liệu có cấu trúc. Mỗi phép so sánh tập trung vào một quyết
+định thiết kế của nhánh COLD.
+
+\paragraph{Apache Doris và ClickHouse.}
+Cả hai hệ quản trị đều hỗ trợ lưu trữ theo cột và xử lý song song các phép lọc, phân nhóm,
+tổng hợp. Một khác biệt quan trọng xuất hiện khi cùng một sự kiện được ghi nhiều lần. Trong
+Doris, mô hình Unique Key kết hợp Merge-on-Write xử lý các bản ghi trùng khóa khi ghi. Sau
+khi giao dịch ghi có hiệu lực, truy vấn đọc một bản ghi logic cho mỗi khóa.\footnote{Apache
+Doris 3.x,
+\href{https://doris.apache.org/docs/3.x/table-design/data-model/unique/}{\textit{Unique Key
+Table}}.}
+
+Trong ClickHouse, họ bảng MergeTree tổ chức dữ liệu thành các phần (\textit{part}) được sắp
+xếp theo khóa và hợp nhất dần ở chế độ nền. Với ReplacingMergeTree, các dòng có cùng giá
+trị của biểu thức \texttt{ORDER BY} có thể được thay thế trong quá trình hợp nhất. Khi cần
+đọc trạng thái đã loại trùng trước khi quá trình này hoàn tất, truy vấn có thể dùng
+\texttt{FINAL}. Việc hợp nhất tại thời điểm đọc có thể làm tăng chi phí truy vấn tùy lượng
+dữ liệu liên quan.\footnote{ClickHouse,
+\href{https://clickhouse.com/docs/engines/table-engines/mergetree-family/replacingmergetree}{\textit{ReplacingMergeTree
+Table Engine}}.}
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh Apache Doris và ClickHouse khi nạp lại sự kiện}
+    \label{tab:doris_clickhouse}
+    \label{tab:olap_engine_comparison}
+    \small
+    \renewcommand{\arraystretch}{1.16}
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.19\linewidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+        \hline
+        \textbf{Tiêu chí} &
+        \textbf{Apache Doris} &
+        \textbf{ClickHouse} \\ \hline
+        Mô hình xét đến &
+        Bảng Unique Key sử dụng Merge-on-Write. &
+        Bảng ReplacingMergeTree thuộc họ MergeTree. \\ \hline
+        Nhận diện bản ghi trùng &
+        Dựa trên các cột khai báo trong khóa duy nhất. &
+        Dựa trên toàn bộ biểu thức sắp xếp trong \texttt{ORDER BY}. \\ \hline
+        Thời điểm xử lý &
+        Xác định bản ghi có hiệu lực trong quá trình ghi. &
+        Hợp nhất các phiên bản khi gộp các phần dữ liệu hoặc khi đọc với \texttt{FINAL}. \\ \hline
+        Thứ tự phiên bản &
+        Có thể dùng cột thứ tự để xử lý bản cập nhật đến sai thứ tự. &
+        Có thể khai báo cột phiên bản để ưu tiên giá trị lớn hơn. \\ \hline
+        Đánh đổi khi thiết kế &
+        Phát sinh công việc kiểm tra và xử lý khóa trong quá trình nạp. &
+        Cần phối hợp khóa sắp xếp, cách phân vùng và yêu cầu nhất quán khi đọc. \\ \hline
+    \end{tabularx}
+\end{table}
+
+Giả sử một tệp Parquet được nạp lại sau khi tác vụ ETL bị gián đoạn. Nếu mỗi sự kiện giữ
+nguyên \texttt{event\_id}, bảng Unique Key của Doris cho phép tính tổng lưu lượng trực tiếp
+trên các bản ghi có hiệu lực. Với ReplacingMergeTree, người thiết kế cần bảo đảm hai lần
+ghi tạo ra cùng khóa sắp xếp. Nếu khóa này chứa thời điểm nạp và giá trị đó thay đổi sau
+mỗi lần chạy, hai bản ghi sẽ được xem là khác nhau dù cùng mã sự kiện.
+
+\paragraph{Apache Doris và Trino.}
+Một hệ thống phân tích có thể nạp dữ liệu vào các bảng nội bộ trước khi phục vụ truy vấn
+hoặc giữ dữ liệu tại nguồn và truy cập thông qua một lớp SQL phân tán. Với phương án thứ
+nhất, hệ thống chủ động thiết kế phân vùng, khóa và bảng tổng hợp theo nhu cầu khai thác.
+Với phương án thứ hai, người dùng có thể phân tích dữ liệu ở nhiều nguồn mà không phải sao
+chép toàn bộ dữ liệu về cùng một kho.
+
+Trino tổ chức việc truy cập nguồn dữ liệu thông qua các \textit{catalog}. Mỗi catalog gắn
+với một \textit{connector} và cấu hình kết nối cụ thể. Khi nhận câu lệnh SQL, Coordinator
+lập kế hoạch và phân công công việc cho các Worker. Tùy khả năng của connector, một số phép
+lọc, chọn cột hoặc tổng hợp có thể được chuyển xuống nguồn dữ liệu để giảm lượng dữ liệu
+phải đưa về Trino. Cơ chế này được gọi là \textit{pushdown}.\footnote{Trino,
+\href{https://trino.io/docs/current/overview/concepts.html}{\textit{Trino Concepts}},
+Trino, \href{https://trino.io/docs/current/optimizer/pushdown.html}{\textit{Pushdown}}.}
+
+Doris cũng hỗ trợ truy cập dữ liệu bên ngoài thông qua External Catalog. Vì vậy, cả hai hệ
+thống đều có thể tham gia vào kiến trúc truy vấn đa nguồn. Điểm cần cân nhắc là hệ thống có
+cần đồng thời quản lý một bản dữ liệu nội bộ với các quy tắc cập nhật, phân phối và tổng
+hợp riêng hay không.\footnote{Apache Doris 3.x,
+\href{https://doris.apache.org/docs/3.x/lakehouse/catalog-overview/}{\textit{Data Catalog
+Overview}}.}
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh Apache Doris và Trino trong kiến trúc truy vấn phân tích}
+    \label{tab:doris_trino}
+    \small
+    \renewcommand{\arraystretch}{1.16}
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.19\linewidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+        \hline
+        \textbf{Tiêu chí} &
+        \textbf{Apache Doris} &
+        \textbf{Trino} \\ \hline
+        Vai trò chính &
+        Quản lý bảng nội bộ và thực thi truy vấn OLAP, đồng thời có thể đọc nguồn ngoài. &
+        Cung cấp lớp SQL phân tán để truy vấn các nguồn thông qua connector. \\ \hline
+        Điều phối &
+        FE lập kế hoạch và điều phối các tác vụ trên BE. &
+        Coordinator chia kế hoạch thành các giai đoạn và phân công cho Worker. \\ \hline
+        Tổ chức dữ liệu &
+        Có thể xác định khóa, phân vùng và cách phân phối dữ liệu trong bảng nội bộ. &
+        Định dạng bảng và cách lưu trữ phụ thuộc vào hệ thống được kết nối. \\ \hline
+        Cập nhật dữ liệu &
+        Bảng Unique Key hỗ trợ cập nhật theo khóa. &
+        Khả năng ghi, cập nhật và hợp nhất phụ thuộc vào connector và bảng đích. \\ \hline
+        Tối ưu truy vấn &
+        Khai thác cấu trúc bảng nội bộ, thống kê và kết quả tính trước. &
+        Tận dụng thống kê, lọc động và khả năng đẩy phép toán xuống nguồn. \\ \hline
+        Chi phí vận hành &
+        Khi nạp từ Data Lake, cần duy trì bản sao và đồng bộ dữ liệu. &
+        Khi đọc tại nguồn, cần quản lý metadata, quyền truy cập và chi phí đọc từ xa. \\ \hline
+    \end{tabularx}
+\end{table}
+
+Trong GAViST5G, Trino có thể khai thác các tệp Parquet trên RustFS sau khi khai báo lược
+đồ, vị trí tệp và catalog phù hợp. Phương án này thuận tiện khi cần khảo sát thêm các thuộc
+tính ít xuất hiện trên dashboard. Nếu dữ liệu nguồn còn chứa bản ghi lặp, quy tắc chọn
+phiên bản hợp lệ vẫn phải được thực hiện ở bước xử lý hoặc trong lớp truy vấn. Việc nạp vào
+Doris cho phép áp dụng quy tắc này khi xây dựng bảng sự kiện chung cho các truy vấn tiếp
+theo.
+
+\paragraph{Apache Doris và Spark SQL.}
+Spark SQL cung cấp khả năng xử lý dữ liệu có cấu trúc thông qua câu lệnh SQL và các phép
+biến đổi trên DataFrame. Spark xây dựng kế hoạch cho các phép biến đổi, sau đó phân chia
+công việc thành các tác vụ có thể chạy song song trên các phân vùng dữ
+liệu.\footnote{Apache Spark,
+\href{https://spark.apache.org/docs/3.5.7/sql-programming-guide.html}{\textit{Spark SQL and
+DataFrames}}.}
+
+Khi thực hiện phép nhóm, Spark có thể cần phân phối lại dữ liệu giữa các phân vùng tính
+toán (\textit{shuffle}) để đưa các bản ghi cùng khóa về cùng nơi xử lý. Cơ chế Adaptive
+Query Execution (AQE) sử dụng thống kê thu được trong quá trình chạy để điều chỉnh kế hoạch
+thực thi, chẳng hạn gộp các phân vùng nhỏ sau shuffle hoặc thay đổi chiến lược thực hiện
+phép nối.\footnote{Apache Spark,
+\href{https://spark.apache.org/docs/3.5.7/sql-performance-tuning.html}{\textit{Performance
+Tuning, Adaptive Query Execution}}.}
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh Apache Doris và Spark SQL trong xử lý dữ liệu lịch sử}
+    \label{tab:doris_spark_sql}
+    \small
+    \renewcommand{\arraystretch}{1.16}
+    \setlength{\tabcolsep}{5pt}
+    \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{0.19\linewidth}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+        \hline
+        \textbf{Tiêu chí} &
+        \textbf{Apache Doris} &
+        \textbf{Spark SQL} \\ \hline
+        Phạm vi sử dụng &
+        Quản lý dữ liệu phân tích và phục vụ truy vấn SQL trên các bảng đã tổ chức. &
+        Thực hiện truy vấn SQL và xây dựng quy trình biến đổi dữ liệu nhiều bước. \\ \hline
+        Đơn vị thực thi &
+        Kế hoạch được chia thành các fragment và tác vụ pipeline trên BE. &
+        Công việc được chia thành các giai đoạn và tác vụ xử lý trên từng phân vùng. \\ \hline
+        Đọc và ghi dữ liệu &
+        Quản lý trực tiếp bảng nội bộ, có thể truy cập thêm nguồn ngoài. &
+        Đọc và ghi qua các nguồn dữ liệu như Parquet, JDBC hoặc định dạng bảng tương thích. \\ \hline
+        Tối ưu hóa &
+        Tận dụng thông tin phân vùng, thống kê và cấu trúc lưu trữ của bảng. &
+        Tối ưu kế hoạch và có thể điều chỉnh cách thực thi theo thống kê lúc chạy. \\ \hline
+        Kết quả dùng lại &
+        Có thể cung cấp bảng tổng hợp hoặc khung nhìn vật hóa cho nhiều truy vấn. &
+        Có thể lưu đệm DataFrame hoặc ghi kết quả ra tệp và bảng để dùng lại. \\ \hline
+        Vai trò trong đề tài &
+        Lưu bảng sự kiện, bảng tổng hợp và kết quả phân tích phục vụ Superset. &
+        Đọc dữ liệu trên RustFS, chuẩn hóa sự kiện và chuẩn bị dữ liệu để nạp vào kho. \\ \hline
+    \end{tabularx}
+\end{table}
+
+Cả Spark SQL và Doris đều có thể tính tổng lưu lượng theo ngày. Khi quy tắc làm sạch thay
+đổi, Spark có thể đọc lại các tệp nguồn để tính lại dữ liệu lịch sử. Với những truy vấn lặp
+lại trên dashboard, Doris có thể đọc bảng tổng hợp đã chuẩn bị sẵn, miễn là bảng còn giữ đủ
+các chiều phân tích mà người dùng cần.
+
+\paragraph{Nhận xét chung.}
+Trong nhánh COLD, việc lựa chọn Doris xuất phát từ nhu cầu duy trì một bản ghi hợp lệ cho
+mỗi sự kiện và dùng chung dữ liệu đã chuẩn hóa giữa nhiều truy vấn. Đổi lại, nhóm phải duy
+trì bước nạp từ RustFS và bảo đảm các bảng tổng hợp được cập nhật sau khi dữ liệu chi tiết
+thay đổi. Sự phân công này phản ánh yêu cầu của đề tài. Việc xếp hạng hiệu năng giữa các
+công nghệ cần có thực nghiệm đối chứng trên cùng dữ liệu và nhóm truy vấn.
+
+\subsection{Kiến trúc tổng thể của hệ thống}
+
+Dựa trên những phân tích về kiến trúc xử lý, mô hình lưu trữ 
+và các công nghệ được lựa chọn, nền tảng phân tích lưu lượng 
+mạng GAVIST 5G được tổ chức theo hướng kết hợp xử lý dữ liệu 
+gần thời gian thực và xử lý dữ liệu lịch sử. Hai nhánh HOT 
+và COLD cùng tiếp nhận dữ liệu từ Apache Kafka nhưng được 
+triển khai thành những tiến trình độc lập, cho phép điều 
+chỉnh phương thức thực thi theo yêu cầu của từng nhóm tác 
+vụ. Kiến trúc tổng thể của hệ thống được minh họa tại 
+Hình~\ref{fig:system_architecture}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=\textwidth,
+        height=0.65\textheight,
+        keepaspectratio
+    ]{Images/06_system_architecture.png}
+    \caption{Kiến trúc tổng thể nền tảng GAVIST 5G}
+    \label{fig:system_architecture}
+\end{figure}
+
+Quá trình xử lý bắt đầu từ bộ dữ liệu GAViST5G, trong đó 
+các tập tin CSV được đọc, chuẩn hóa và phát lại thông qua 
+Python Producer nhằm mô phỏng nguồn dữ liệu phát sinh liên 
+tục. Mỗi bản ghi được chuyển đổi sang định dạng JSON và 
+truyền đến topic \texttt{gavist5g\_traffic} trên Apache Kafka. 
+Việc sử dụng Kafka làm lớp trung gian giúp giảm sự phụ thuộc 
+trực tiếp giữa nguồn dữ liệu và các thành phần xử lý, đồng 
+thời cho phép hai nhánh HOT và COLD tiếp nhận cùng một tập 
+sự kiện với tiến độ đọc và checkpoint độc lập. Trong trường 
+hợp tốc độ xử lý tạm thời thấp hơn tốc độ phát dữ liệu, Kafka 
+có thể tiếp tục lưu giữ các sự kiện chưa được xử lý trong 
+phạm vi chính sách retention đã cấu hình.
+
+Tại nhánh HOT, Apache Spark Structured Streaming thực hiện 
+kiểm tra tính hợp lệ, loại bỏ các sự kiện trùng lặp và tổng 
+hợp dữ liệu theo cửa sổ thời gian một phút. Thay vì lưu giữ 
+toàn bộ sự kiện chi tiết, nhánh này chỉ ghi các kết quả tổng 
+hợp xuống PostgreSQL, bao gồm tổng lưu lượng truyền tải, độ 
+trễ trung bình và số lượng sự kiện theo những chiều phân 
+tích được xác định. Cách tiếp cận này giúp giảm khối lượng 
+dữ liệu cần truy xuất tại lớp phục vụ, đồng thời cung cấp 
+nguồn dữ liệu cho các bảng điều khiển giám sát gần thời gian 
+thực trên Grafana và Apache Superset.
+
+Song song với quá trình xử lý tại nhánh HOT, một tiến trình 
+Spark Structured Streaming khác tiếp nhận dữ liệu từ Kafka 
+và lưu trữ dưới định dạng Parquet trên RustFS. Dữ liệu tại 
+lớp lưu trữ này bao gồm nội dung sự kiện cùng các thông tin 
+phục vụ truy vết nguồn gốc và kiểm tra tính hợp lệ. Apache 
+Spark Batch tiếp tục thực hiện quá trình chuyển đổi dữ liệu, 
+loại bỏ trùng lặp và nạp các bản ghi hợp lệ vào Apache Doris. 
+Tại Data Warehouse, dữ liệu được tổ chức thành bảng dữ kiện 
+chi tiết và các bảng tổng hợp theo dịch vụ, ngày và giờ, 
+tạo cơ sở cho những truy vấn phân tích trên phạm vi dữ liệu 
+lịch sử.
+
+Bên cạnh các tác vụ phân tích OLAP, dữ liệu trong Apache Doris 
+được sử dụng để xây dựng mô hình phân loại lưu lượng mạng. 
+Quá trình học máy thực hiện trích xuất các đặc trưng theo 
+cửa sổ thời gian 30 giây, sau đó áp dụng Random Forest và 
+mô hình kết hợp HDBSCAN với Random Forest để khảo sát khả 
+năng phân cụm, phân loại và nhận diện những mẫu lưu lượng 
+chưa đủ độ tin cậy. Kết quả dự đoán, thông tin phân cụm và 
+các chỉ số đánh giá mô hình được lưu trở lại Data Warehouse, 
+cho phép Apache Superset khai thác trực tiếp cùng với dữ 
+liệu phân tích lưu lượng mạng.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Các thành phần công nghệ trong kiến trúc hệ thống}
+    \label{tab:system_technologies}
+    \small
+    \begin{tabularx}{\textwidth}{|p{3.2cm}|p{3.8cm}|X|}
+        \hline
+        \textbf{Thành phần} &
+        \textbf{Công nghệ} &
+        \textbf{Vai trò} \\ \hline
+
+        Data Ingestion &
+        Python, Apache Kafka &
+        Tiếp nhận và phân phối dữ liệu. \\ \hline
+
+        Data Processing &
+        Apache Spark &
+        Xử lý dữ liệu luồng và dữ liệu theo lô. \\ \hline
+
+        Data Lake &
+        RustFS, Apache Parquet &
+        Lưu trữ dữ liệu lịch sử. \\ \hline
+
+        HOT Serving &
+        PostgreSQL &
+        Lưu kết quả tổng hợp theo phút. \\ \hline
+
+        Data Warehouse &
+        Apache Doris &
+        Lưu trữ và phục vụ truy vấn OLAP. \\ \hline
+
+        Machine Learning &
+        HDBSCAN, Random Forest &
+        Phân cụm và phân loại lưu lượng. \\ \hline
+
+        Visualization &
+        Apache Superset, Grafana &
+        Phân tích và trực quan hóa dữ liệu. \\ \hline
+
+        Monitoring &
+        Prometheus, Exporters &
+        Thu thập các chỉ số vận hành. \\ \hline
+
+        Deployment &
+        Docker Compose &
+        Quản lý môi trường triển khai. \\ \hline
+    \end{tabularx}
+\end{table}
+
+Việc tổ chức hệ thống thành các lớp chức năng riêng biệt 
+cho phép thay đổi hoặc mở rộng từng thành phần mà không 
+cần thiết kế lại toàn bộ pipeline. Tuy nhiên, do các dịch 
+vụ hiện được triển khai trên cùng một môi trường Docker, 
+hai nhánh vẫn có thể cạnh tranh tài nguyên tính toán và 
+lưu trữ trong quá trình hoạt động đồng thời. Quy trình 
+xử lý, thiết kế dữ liệu và kết quả đánh giá thực nghiệm 
+của từng nhánh được trình bày chi tiết trong các phần 
+tiếp theo.
+\subsection{Triển khai và giám sát hệ thống}
+
+\subsubsection{Môi trường triển khai}
+
+Để thống nhất môi trường phát triển và thực nghiệm, các 
+thành phần của nền tảng GAVIST 5G được đóng gói và triển 
+khai thông qua Docker Compose. Mỗi dịch vụ được tổ chức 
+thành một hoặc nhiều container với cấu hình, phương thức 
+kết nối và giới hạn tài nguyên được quản lý tập trung 
+thông qua các tập tin cấu hình. Các thành phần trao đổi 
+dữ liệu qua mạng nội bộ Docker, trong khi Docker Volume 
+được sử dụng để duy trì dữ liệu và trạng thái của những 
+dịch vụ cần lưu trữ lâu dài. Cách tổ chức này giúp giảm 
+sự khác biệt giữa các môi trường triển khai và tạo điều 
+kiện tái lập những kịch bản thực nghiệm với các mức tài 
+nguyên khác nhau.
+
+Trong quá trình vận hành, các pipeline Spark Structured 
+Streaming được duy trì nhằm tiếp nhận và xử lý dữ liệu 
+liên tục từ Apache Kafka. Đối với những tác vụ theo lô, 
+hệ thống sử dụng các kịch bản thực thi để điều phối quá 
+trình chuyển đổi dữ liệu và phân tích học máy theo thứ 
+tự phụ thuộc. Pipeline ETL được thực hiện trước để cập 
+nhật dữ liệu trong Apache Doris, sau đó tiến trình học 
+máy khai thác dữ liệu đã được chuẩn hóa để xây dựng 
+kết quả phân tích. Phương án triển khai này phù hợp với 
+phạm vi thực nghiệm của đề tài, đồng thời cho phép nhóm 
+chủ động kiểm soát tài nguyên giữa các tác vụ xử lý.
+
+\subsubsection{Giám sát hệ thống}
+
+Bên cạnh khả năng xử lý và khai thác dữ liệu, việc theo 
+dõi trạng thái hoạt động của các thành phần đóng vai 
+trò quan trọng trong quá trình đánh giá nền tảng dữ liệu 
+lớn. Hệ thống sử dụng Prometheus để thu thập các chỉ số 
+vận hành thông qua những giao diện metrics và Exporter 
+tương ứng. Các chỉ số được tổ chức dưới dạng dữ liệu 
+chuỗi thời gian, cho phép theo dõi sự thay đổi về trạng 
+thái và mức sử dụng tài nguyên của các dịch vụ trong 
+suốt quá trình thực nghiệm.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=\textwidth,
+        height=0.40\textheight,
+        keepaspectratio
+    ]{Images/07_monitoring.png}
+    \caption{Kiến trúc giám sát hệ thống}
+    \label{fig:monitoring_architecture}
+\end{figure}
+
+Grafana khai thác dữ liệu từ Prometheus để xây dựng các 
+bảng điều khiển giám sát, tập trung vào những chỉ số liên 
+quan đến thông lượng tiếp nhận và xử lý dữ liệu, thời gian 
+thực thi micro-batch, mức sử dụng CPU, bộ nhớ và trạng thái 
+hoạt động của các container. Thông qua việc theo dõi sự 
+thay đổi của các chỉ số theo thời gian, nhóm có thể đối 
+chiếu tốc độ phát sinh dữ liệu với khả năng xử lý thực tế, 
+xác định những giai đoạn có dấu hiệu tích lũy dữ liệu và 
+đánh giá mức độ phù hợp của cấu hình tài nguyên. Các thông 
+tin thu thập được sử dụng kết hợp với kết quả benchmark 
+để phân tích hiệu năng và nhận diện những điểm nghẽn trong 
+quá trình vận hành hệ thống.
+\newpage

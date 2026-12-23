@@ -1,0 +1,259 @@
+{
+  "window_sec": 10,
+  "gavist5g_train_windows": 27545,
+  "gavist5g_test_windows": 8332,
+  "eval_a_ucc_5g": {
+    "features": [
+      "mean_mbps",
+      "std_mbps",
+      "max_mbps",
+      "min_mbps",
+      "p50_mbps",
+      "p95_mbps",
+      "burst_ratio",
+      "cv_mbps",
+      "dl_bytes_ratio",
+      "ul_mbps_mean"
+    ],
+    "gavist5g_known_acc_closed": 0.8827,
+    "datasets": {
+      "Download": {
+        "known_n": 8332,
+        "ext_n": 3191,
+        "known_hdbscan_outlier_pct": 58.82,
+        "ext_hdbscan_outlier_pct": 98.37,
+        "auroc_vs_known_test": 0.8338,
+        "thresholds": {
+          "t75": {
+            "known_acc_with_reject": 0.7945,
+            "known_false_unknown_pct": 12.42,
+            "ext_unknown_pct": 48.23,
+            "ext_pred_breakdown": {
+              "Unknown": 1539,
+              "YouTube": 1174,
+              "PrimeVideo": 192,
+              "Netflix": 170,
+              "Crave": 110,
+              "VAL": 6
+            }
+          },
+          "t85": {
+            "known_acc_with_reject": 0.7234,
+            "known_false_unknown_pct": 20.58,
+            "ext_unknown_pct": 66.12,
+            "ext_pred_breakdown": {
+              "Unknown": 2110,
+              "YouTube": 747,
+              "PrimeVideo": 169,
+              "Netflix": 122,
+              "Crave": 38,
+              "VAL": 5
+            }
+          },
+          "t90": {
+            "known_acc_with_reject": 0.6711,
+            "known_false_unknown_pct": 26.51,
+            "ext_unknown_pct": 77.41,
+            "ext_pred_breakdown": {
+              "Unknown": 2470,
+              "YouTube": 486,
+              "PrimeVideo": 144,
+              "Netflix": 82,
+              "VAL": 5,
+              "Crave": 4
+            }
+          }
+        },
+        "meta": {
+          "files": 21,
+          "windows": 3191,
+          "raw_dl_kbps_p50": 19965.0,
+          "raw_dl_kbps_p95": 225830.8,
+          "raw_dl_kbps_max": 532905.0,
+          "win_mean_mbps_p50": 33.994,
+          "win_mean_mbps_p95": 184.581,
+          "win_ul_mbps_p50": 0.134
+        }
+      },
+      "Netflix": {
+        "known_n": 8332,
+        "ext_n": 5380,
+        "known_hdbscan_outlier_pct": 58.82,
+        "ext_hdbscan_outlier_pct": 98.46,
+        "auroc_vs_known_test": 0.8863,
+        "thresholds": {
+          "t75": {
+            "known_acc_with_reject": 0.7945,
+            "known_false_unknown_pct": 12.42,
+            "ext_unknown_pct": 75.54,
+            "ext_pred_breakdown": {
+              "Unknown": 4064,
+              "YouTube": 1226,
+              "PrimeVideo": 86,
+              "TFT": 3,
+              "VAL": 1
+            }
+          },
+          "t85": {
+            "known_acc_with_reject": 0.7234,
+            "known_false_unknown_pct": 20.58,
+            "ext_unknown_pct": 85.63,
+            "ext_pred_breakdown": {
+              "Unknown": 4607,
+              "YouTube": 697,
+              "PrimeVideo": 73,
+              "TFT": 2,
+              "VAL": 1
+            }
+          },
+          "t90": {
+            "known_acc_with_reject": 0.6711,
+            "known_false_unknown_pct": 26.51,
+            "ext_unknown_pct": 90.54,
+            "ext_pred_breakdown": {
+              "Unknown": 4871,
+              "YouTube": 446,
+              "PrimeVideo": 60,
+              "TFT": 2,
+              "VAL": 1
+            }
+          }
+        },
+        "meta": {
+          "files": 33,
+          "windows": 5380,
+          "raw_dl_kbps_p50": 0.0,
+          "raw_dl_kbps_p95": 1382.6,
+          "raw_dl_kbps_max": 137583.0,
+          "win_mean_mbps_p50": 0.004,
+          "win_mean_mbps_p95": 3.651,
+          "win_ul_mbps_p50": 0.002
+        }
+      },
+      "Amazon_Prime": {
+        "known_n": 8332,
+        "ext_n": 4864,
+        "known_hdbscan_outlier_pct": 58.82,
+        "ext_hdbscan_outlier_pct": 83.31,
+        "auroc_vs_known_test": 0.6849,
+        "thresholds": {
+          "t75": {
+            "known_acc_with_reject": 0.7945,
+            "known_false_unknown_pct": 12.42,
+            "ext_unknown_pct": 29.44,
+            "ext_pred_breakdown": {
+              "PrimeVideo": 3320,
+              "Unknown": 1432,
+              "YouTube": 105,
+              "VAL": 5,
+              "TFT": 2
+            }
+          },
+          "t85": {
+            "known_acc_with_reject": 0.7234,
+            "known_false_unknown_pct": 20.58,
+            "ext_unknown_pct": 45.93,
+            "ext_pred_breakdown": {
+              "PrimeVideo": 2584,
+              "Unknown": 2234,
+              "YouTube": 39,
+              "VAL": 5,
+              "TFT": 2
+            }
+          },
+          "t90": {
+            "known_acc_with_reject": 0.6711,
+            "known_false_unknown_pct": 26.51,
+            "ext_unknown_pct": 52.73,
+            "ext_pred_breakdown": {
+              "Unknown": 2565,
+              "PrimeVideo": 2263,
+              "YouTube": 29,
+              "VAL": 5,
+              "TFT": 2
+            }
+          }
+        },
+        "meta": {
+          "files": 29,
+          "windows": 4864,
+          "raw_dl_kbps_p50": 275.0,
+          "raw_dl_kbps_p95": 11042.0,
+          "raw_dl_kbps_max": 194256.0,
+          "win_mean_mbps_p50": 1.978,
+          "win_mean_mbps_p95": 6.086,
+          "win_ul_mbps_p50": 0.024
+        }
+      }
+    }
+  },
+  "eval_b_western_5g_core": {
+    "features": [
+      "mean_mbps",
+      "std_mbps",
+      "max_mbps",
+      "min_mbps",
+      "p50_mbps",
+      "p95_mbps",
+      "burst_ratio",
+      "cv_mbps",
+      "dl_bytes_ratio",
+      "ul_mbps_mean",
+      "pkt_len_mean",
+      "pkt_len_std",
+      "pkt_len_max",
+      "udp_ratio",
+      "events_per_sec"
+    ],
+    "gavist5g_known_acc_closed": 0.9121,
+    "meta": {
+      "raw_packets": 52185,
+      "per_second_rows": 959,
+      "windows": 96,
+      "top_protocols": {
+        "UDP": 36886,
+        "TCP": 5862,
+        "GTP <TCP>": 5009,
+        "HTTP2": 2308,
+        "GTP <HTTP>": 694,
+        "HTTP": 694
+      },
+      "win_mean_mbps_p50": 0.0581,
+      "win_pkt_len_mean_p50": 145.1,
+      "win_events_per_sec_p50": 51.4
+    },
+    "result": {
+      "known_n": 8332,
+      "ext_n": 96,
+      "known_hdbscan_outlier_pct": 60.75,
+      "ext_hdbscan_outlier_pct": 100.0,
+      "auroc_vs_known_test": 0.9814,
+      "thresholds": {
+        "t75": {
+          "known_acc_with_reject": 0.8275,
+          "known_false_unknown_pct": 11.55,
+          "ext_unknown_pct": 100.0,
+          "ext_pred_breakdown": {
+            "Unknown": 96
+          }
+        },
+        "t85": {
+          "known_acc_with_reject": 0.7841,
+          "known_false_unknown_pct": 16.65,
+          "ext_unknown_pct": 100.0,
+          "ext_pred_breakdown": {
+            "Unknown": 96
+          }
+        },
+        "t90": {
+          "known_acc_with_reject": 0.7418,
+          "known_false_unknown_pct": 21.23,
+          "ext_unknown_pct": 100.0,
+          "ext_pred_breakdown": {
+            "Unknown": 96
+          }
+        }
+      }
+    }
+  }
+}

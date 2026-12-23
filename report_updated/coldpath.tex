@@ -1,0 +1,1282 @@
+% =========================================================
+% CHƯƠNG / MỤC: LUỒNG XỬ LÝ DỮ LIỆU LỊCH SỬ VÀ PHÂN TÍCH AI (COLD PATH)
+% Tương thích trực tiếp với main.tex (vntex, utf8, pgfplots, booktabs, tabularx, tikz)
+% Không phụ thuộc gói float (dùng [htbp]) để biên dịch an toàn trên mọi cấu hình Overleaf/TeXstudio.
+% =========================================================
+
+\section{Luồng xử lý dữ liệu lịch sử và phân tích AI (COLD Path)}
+\label{sec:cold_path}
+
+\subsection{Tổng quan và mục tiêu}
+
+Trong kiến trúc Lambda của nền tảng phân tích lưu lượng mạng 5G GAVIST, nhánh COLD (Batch Layer kết hợp Serving OLAP và phân tích học máy) đảm nhiệm việc lưu trữ dài hạn toàn bộ sự kiện thô, tổng hợp đa mức độ chính xác toàn cục và thực thi mô hình trí tuệ nhân tạo phân loại lưu lượng. Nếu nhánh HOT ưu tiên độ trễ thấp với cửa sổ một phút để giám sát gần thời gian thực (chấp nhận khả năng rơi sự kiện đến muộn vượt ngưỡng watermark), thì nhánh COLD ưu tiên tính toàn vẹn tuyệt đối của dữ liệu lịch sử, khả năng đối soát và chiều sâu phân tích.
+
+Cụ thể, dữ liệu phát lại từ bộ GAViST5G qua Apache Kafka được nhánh COLD tiêu thụ độc lập bằng Spark Structured Streaming để ghi thành các tệp Parquet thô có đầy đủ nguồn gốc Kafka (Kafka lineage) trên RustFS (Object Storage tương thích S3). Tiếp đó, tiến trình Spark Batch đọc tăng dần các tệp Parquet chưa xử lý, chuẩn hóa và loại trùng toàn cục theo khóa \texttt{event\_id}, nạp vào kho dữ liệu cột Apache Doris gồm bảng sự kiện chi tiết \texttt{traffic\_event\_fact} cùng ba bảng tổng hợp OLAP (\texttt{service\_summary}, \texttt{traffic\_daily}, \texttt{traffic\_hourly}). Từ kho dữ liệu Doris, quy trình học máy lai (Hybrid HDBSCAN + Random Forest) trích xuất các cửa sổ đặc trưng 30 giây để phân loại lưu lượng Gaming và Streaming, ghi kết quả ngược lại vào Doris để Apache Superset trực quan hóa đồng bộ trên cùng một bảng điều khiển.
+
+Các mục tiêu chính của nhánh COLD bao gồm:
+
+\begin{itemize}
+    \item Lưu trữ bền vững 100\% sự kiện thô (cả bản ghi hợp lệ và bản ghi cách ly lỗi) dưới định dạng cột Parquet trên RustFS kèm thông tin Kafka lineage nhằm phục vụ đối soát và chạy lại (replay/backfill).
+
+    \item Xây dựng tiến trình xử lý theo lô tăng dần có tính lũy đẳng (idempotent) thông qua cơ chế manifest và bảng khóa duy nhất (Unique Key) trên Apache Doris, đảm bảo không mất hoặc đếm trùng dữ liệu khi chạy lặp lại.
+
+    \item Cung cấp tầng phân tích OLAP đa độ mịn theo dịch vụ, theo ngày (1 ngày) và theo giờ (1 giờ), đối soát khớp tuyệt đối với bảng sự kiện gốc.
+
+    \item Triển khai mô hình học máy lai \texttt{Hybrid HDBSCAN + Random Forest} trên cửa sổ đặc trưng 30 giây nhằm đạt độ chính xác phân loại cao, gán nhãn sớm theo cụm mật độ thuần khiết và khoanh vùng các mẫu ngoại lai bất thường.
+
+    \item Xây dựng bộ 9 biểu đồ trực quan hóa trên Apache Superset kèm cơ chế tự động đóng gói và nhập (auto-import) khi khởi tạo hệ thống, vận hành ổn định ngay cả trên máy giới hạn 8 GB RAM.
+\end{itemize}
+
+
+% =========================================================
+\subsection{Kiến trúc và quy trình xử lý}
+
+Kiến trúc tổng thể của nhánh COLD được thiết kế thành năm tầng tách biệt: tiếp nhận dữ liệu thô (Raw Ingestion), kho dữ liệu thô dạng hồ (Data Lake trên RustFS), xử lý theo lô và kho dữ liệu OLAP (Spark Batch + Apache Doris), tầng phân tích học máy (Hybrid ML Pipeline) và tầng trực quan hóa (Apache Superset), như minh họa ở Hình~\ref{fig:cold_architecture}.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        >=latex,
+        box/.style={
+            rectangle,
+            rounded corners=3pt,
+            draw=blue!65!black,
+            fill=blue!6,
+            thick,
+            align=center,
+            font=\scriptsize,
+            minimum height=1.05cm,
+            text width=2.4cm
+        },
+        store/.style={
+            rectangle,
+            rounded corners=3pt,
+            draw=teal!70!black,
+            fill=teal!8,
+            thick,
+            align=center,
+            font=\scriptsize,
+            minimum height=1.05cm,
+            text width=2.55cm
+        },
+        ai/.style={
+            rectangle,
+            rounded corners=3pt,
+            draw=orange!80!black,
+            fill=orange!10,
+            thick,
+            align=center,
+            font=\scriptsize,
+            minimum height=1.05cm,
+            text width=2.8cm
+        },
+        viz/.style={
+            rectangle,
+            rounded corners=3pt,
+            draw=purple!70!black,
+            fill=purple!8,
+            thick,
+            align=center,
+            font=\scriptsize,
+            minimum height=1.05cm,
+            text width=2.6cm
+        }
+    ]
+        % Row 1: Ingestion -> Raw Lake -> Batch ETL
+        \node[box] (kafka) at (0, 2.4) {\textbf{Apache Kafka}\\ \texttt{gavist5g\_traffic}\\ (3 partitions)};
+        \node[box] (raws) at (3.6, 2.4) {\textbf{cold-raw-stream}\\ Spark Streaming\\ Trigger 30 giây};
+        \node[store] (rustfs) at (7.4, 2.4) {\textbf{RustFS (S3)}\\ \texttt{raw/traffic/} (Parquet)\\ \texttt{\_manifests/*.done}};
+        \node[box] (batch) at (11.2, 2.4) {\textbf{cold-batch}\\ Spark Batch ETL\\ Dedup \& OLAP};
+
+        % Row 2: Doris -> ML -> Superset
+        \node[store, text width=3.5cm] (doris) at (11.2, 0.0) {\textbf{Apache Doris OLAP}\\ \texttt{traffic\_event\_fact}\\ \texttt{service\_summary}, \texttt{daily}, \texttt{hourly}\\ 5 bảng \texttt{ai\_*} (\texttt{run\_id='latest'})};
+        \node[ai] (ml) at (6.0, 0.0) {\textbf{Hybrid AI Pipeline}\\ \texttt{run\_cold\_ml.py}\\ Cửa sổ 30s $\rightarrow$ HDBSCAN + RF};
+        \node[viz] (superset) at (1.0, 0.0) {\textbf{Apache Superset}\\ Dashboard 9 biểu đồ\\ Auto-import khi init};
+
+        % Arrows
+        \draw[->, thick] (kafka) -- (raws);
+        \draw[->, thick] (raws) -- (rustfs);
+        \draw[->, thick] (rustfs) -- (batch);
+        \draw[->, thick] (batch) -- node[right, font=\tiny, align=left]{JDBC\\Upsert} (doris);
+        \draw[->, thick] ([yshift=6pt]doris.west) -- node[above, font=\tiny]{Đọc \texttt{fact} (SQL)} ([yshift=6pt]ml.east);
+        \draw[->, thick] ([yshift=-6pt]ml.east) -- node[below, font=\tiny]{Ghi \texttt{ai\_*} (\texttt{latest})} ([yshift=-6pt]doris.west);
+        \draw[->, thick, bend left=20] (doris.south) to node[below, font=\tiny]{Truy vấn OLAP \& AI qua giao thức MySQL (cổng 9030)} (superset.south);
+    \end{tikzpicture}
+    \caption{Kiến trúc luồng xử lý lịch sử và phân tích AI của nhánh COLD}
+    \label{fig:cold_architecture}
+\end{figure}
+
+Vai trò cụ thể của từng thành phần trong nhánh COLD được tổng hợp tại Bảng~\ref{tab:cold_components}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Các thành phần công nghệ trong kiến trúc nhánh COLD}
+    \label{tab:cold_components}
+    \renewcommand{\arraystretch}{1.28}
+
+    \begin{tabularx}{\textwidth}{|p{3.1cm}|p{3.2cm}|X|}
+        \hline
+        \textbf{Thành phần} & \textbf{Công nghệ} & \textbf{Chức năng} \\
+        \hline
+
+        Raw Stream Consumer &
+        Spark Structured Streaming (\texttt{raw\_stream.py}) &
+        Tiêu thụ độc lập topic Kafka theo chu kỳ 30 giây, phân loại bản ghi hợp lệ/lỗi và ghi Parquet thô kèm Kafka lineage. \\
+        \hline
+
+        Object Storage (Data Lake) &
+        RustFS (tương thích S3) &
+        Lưu trữ bền vững dữ liệu Parquet thô (\texttt{raw/}), dữ liệu sạch (\texttt{processed/}), cách ly (\texttt{quarantine/}) và manifest (\texttt{\_manifests/}). \\
+        \hline
+
+        Batch ETL &
+        Apache Spark Batch (\texttt{batch\_to\_}\allowbreak\texttt{warehouse.py}) &
+        Đọc tăng dần các tệp raw chưa commit, loại trùng toàn cục theo \texttt{event\_id}, chuẩn hóa chiều và làm mới các bảng Doris. \\
+        \hline
+
+        OLAP Data Warehouse &
+        Apache Doris 3.0.7 (FE + BE) &
+        Lưu trữ cột (Unique Key Merge-on-Write) cho bảng chi tiết, ba bảng tổng hợp lịch sử và năm bảng kết quả AI. \\
+        \hline
+
+        Hybrid AI Engine &
+        Python, Scikit-learn, HDBSCAN (\texttt{run\_cold\_ml.py}) &
+        Trích xuất cửa sổ đặc trưng 30 giây từ Doris, huấn luyện đối chứng Random Forest và mô hình lai HDBSCAN + RF. \\
+        \hline
+
+        Điều phối định kỳ &
+        PowerShell (\path{run_cold_pipeline.ps1}) &
+        Chạy nối tiếp \texttt{cold-batch} và \texttt{run\_cold\_ml.py}, hỗ trợ chế độ tiết kiệm RAM (\texttt{-LowRam}) và theo dõi định kỳ (\texttt{-Watch}). \\
+        \hline
+
+        BI \& Visualization &
+        Apache Superset 3.1.1 &
+        Trực quan hóa 9 biểu đồ COLD + AI qua giao thức MySQL; tự động nhập dashboard từ gói \texttt{.zip} trong \texttt{superset-init}. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+
+\subsubsection{Thu thập và lưu trữ dữ liệu thô trên RustFS}
+
+Tiến trình \texttt{cold-raw-stream} (\path{pipelines/cold/raw_stream.py}) đăng ký đọc cùng topic \texttt{gavist5g\_traffic} nhưng duy trì checkpoint độc lập (\path{/tmp/spark-checkpoints/cold-raw-v1}) nhằm tách biệt hoàn toàn với nhánh HOT. Chu kỳ kích hoạt được thiết lập ở mức 30 giây (\texttt{COLD\_PROCESSING\_INTERVAL = 30 seconds}) -- dài gấp ba lần chu kỳ 10 giây của nhánh HOT -- nhằm gom đủ bản ghi trước khi xả xuống Object Storage, qua đó hạn chế hiện tượng phân mảnh tệp nhỏ (small files problem) trên RustFS.
+
+Mỗi bản ghi được giữ nguyên tải trọng JSON gốc (\texttt{raw\_json}), mã định danh xác định \texttt{event\_id} và bốn trường truy vết Kafka (\texttt{kafka\_topic}, \texttt{kafka\_partition}, \texttt{kafka\_offset}, \texttt{kafka\_timestamp}). Hệ thống đồng thời gán nhãn \texttt{record\_status} (\texttt{valid} hoặc \texttt{quarantine}) và phân vùng tệp Parquet theo cấu trúc \path{record_status/event_date}. Nhờ lưu trữ cả dữ liệu hợp lệ lẫn dữ liệu lỗi mà không áp dụng watermark loại bỏ sự kiện trễ, lớp Data Lake đảm bảo không thất thoát bất kỳ sự kiện lịch sử nào kể cả khi phát lại tăng tốc.
+
+
+\subsubsection{Xử lý theo lô tăng dần và tổng hợp OLAP trên Apache Doris}
+
+Tiến trình \texttt{cold-batch} (\path{pipelines/cold/batch_to_warehouse.py}) thực hiện chuyển hóa dữ liệu từ RustFS sang Apache Doris theo năm bước có kiểm soát tính lũy đẳng:
+
+\begin{enumerate}
+    \item \textbf{Phát hiện tệp chưa xử lý bằng Manifest:} Quét đệ quy thư mục \path{s3a://gavist5g/raw/traffic} và đối chiếu hàm băm SHA-256 của từng đường dẫn tệp với thư mục \path{processed/lambda-v1/traffic/_manifests/*.done}. Các tệp đã có dấu hiệu \texttt{.done} được bỏ qua tự động; nếu không có tệp mới, tiến trình thoát ngay mà không tác động tới Doris.
+
+    \item \textbf{Chuẩn hóa và loại trùng toàn cục:} Hợp nhất lược đồ (\texttt{mergeSchema=true}), loại trùng theo \texttt{event\_id}, tách các bản ghi lỗi sang vùng \path{quarantine/batch_id=<id>} và ghi tập sự kiện hợp lệ xuống \path{processed/lambda-v1/traffic/batch_id=<id>}.
+
+    \item \textbf{Nạp bảng sự kiện chi tiết (Fact Upsert):} Ghi sự kiện hợp lệ vào bảng \texttt{traffic\_event\_fact} thông qua MySQL JDBC có bật gom lô câu lệnh (\path{rewriteBatchedStatements=true}, \texttt{batchsize=200}). Bảng sử dụng mô hình \texttt{UNIQUE KEY(event\_id)} với cơ chế Merge-on-Write nên việc phát lại cùng sự kiện chỉ cập nhật tại chỗ chứ không tạo bản ghi trùng.
+
+    \item \textbf{Làm mới ba bảng tổng hợp OLAP:} Đọc lại bảng \texttt{traffic\_event\_fact} đã chống trùng toàn cục, áp dụng chuẩn hóa chuỗi \texttt{trim()} trên chín chiều phân tích (khắc phục lỗi đệm khoảng trắng cố định khi Spark JDBC đọc chuỗi từ Doris), rồi tính lại toàn bộ ba bảng tổng hợp \texttt{service\_summary}, \texttt{traffic\_daily} và \texttt{traffic\_hourly}.
+
+    \item \textbf{Xác nhận Manifest sau khi ghi thành công:} Tệp đánh dấu \texttt{.done} chỉ được ghi sau khi toàn bộ quá trình ghi Parquet và Doris hoàn tất. Nếu lỗi xảy ra giữa chừng, lần chạy lại tiếp theo sẽ tự động nạp lại các tệp chưa commit mà không gây sai lệch số liệu.
+\end{enumerate}
+
+Để hỗ trợ đồng thời máy phát triển cấu hình hạn chế (8 GB RAM) và máy chạy toàn bộ hệ thống (16 GB RAM), kịch bản \path{scripts/run_cold_pipeline.ps1} cung cấp hai tùy chọn thực thi: chế độ mặc định chạy trên cụm Spark Master/Worker, và chế độ \texttt{-LowRam} chạy Spark cục bộ đơn luồng (\path{--master local[1]}, \path{--driver-memory 512m}) nối tiếp với bước huấn luyện AI. Khi có dữ liệu mới truyền liên tục vào Kafka, nhóm có thể kích hoạt cờ \texttt{-Watch} để định kỳ kiểm tra RustFS, nạp tăng dần vào Doris và cập nhật mô hình AI.
+
+
+\subsubsection{Mô hình phân loại lưu lượng 5G lai Hybrid HDBSCAN + Random Forest}
+
+Trên nền dữ liệu lịch sử trong \texttt{traffic\_event\_fact}, kịch bản \texttt{scripts/run\_cold\_ml.py} triển khai bài toán phân loại nhị phân hai nhóm dịch vụ cốt lõi của tập GAViST5G là \texttt{Gaming} (Online Gaming) và \texttt{Streaming} (Video Streaming).
+
+\paragraph{Lý do lựa chọn cửa sổ đặc trưng 30 giây.}
+Cần phân biệt rõ vai trò của độ mịn thời gian giữa các tầng trong hệ thống: nhánh HOT dùng cửa sổ 1 phút để giám sát trực tiếp; tầng OLAP nhánh COLD dùng độ mịn 1 giờ và 1 ngày để phân tích xu hướng lịch sử; còn mô hình AI cắt dữ liệu thành các \textbf{cửa sổ đặc trưng 30 giây} (\texttt{floor("30s")}, giữ các cửa sổ có ít nhất 10 giây quan sát) nhằm phục vụ huấn luyện học máy. Nếu tổng hợp theo 1 giờ hay 1 ngày, mỗi phiên chơi game hoặc xem video bị gộp thành quá ít mẫu và làm mất đặc trưng dao động băng thông tức thời. Ở mức 30 giây, sự khác biệt vật lý giữa tải đệm theo từng đợt lớn của Video Streaming và dòng gói tin nhỏ ổn định của Online Gaming thể hiện rõ nét.
+
+\paragraph{Trích xuất năm đặc trưng lưu lượng.}
+Với mỗi giây $s$ trong một cửa sổ 30 giây của phiên $p$, thông lượng tức thời (Mbps) được tính từ tổng byte trong giây đó trên Doris SQL:
+
+\begin{equation}
+    r_s = \frac{8 \cdot \sum_{e \in (p, s)} \mathrm{traffic\_bytes}_e}{10^6}
+\end{equation}
+
+Trên tập $K$ giây quan sát được ($K \ge 10$) trong một cửa sổ 30 giây, năm đặc trưng đầu vào gồm: thông lượng trung bình $\mu = \frac{1}{K}\sum_{s=1}^{K} r_s$ (\texttt{mean\_mbps}), độ lệch chuẩn $\sigma = \sqrt{\frac{1}{K}\sum_{s=1}^{K}(r_s - \mu)^2}$ (\texttt{std\_mbps}), thông lượng cực đại $r_{\max} = \max_s r_s$ (\texttt{max\_mbps}), phân vị thứ 95 $r_{95}$ (\texttt{p95\_mbps}) và tỷ số bùng nổ lưu lượng (\texttt{burst\_ratio}):
+
+\begin{equation}
+    \mathrm{BurstRatio} =
+    \begin{cases}
+        \dfrac{r_{\max}}{\mu}, & \text{nếu } \mu > 0 \\[6pt]
+        0, & \text{ngược lại}
+    \end{cases}
+\end{equation}
+
+\paragraph{Chia tập theo phiên độc lập và cơ chế định tuyến lai.}
+Toàn bộ các cửa sổ được chia theo tỷ lệ 80\% huấn luyện / 20\% kiểm thử dựa trên định danh phiên \texttt{session\_id} (mỗi tệp đo là một phiên độc lập, \texttt{SEED = 42}), ngăn chặn hoàn toàn tình trạng rò rỉ dữ liệu (data leakage) khi các cửa sổ liền kề cùng phiên nằm ở cả hai tập.
+
+Hệ thống huấn luyện đồng thời hai mô hình:
+\begin{enumerate}
+    \item \textbf{Random Forest đối chứng (\texttt{random\_forest}):} 30 cây quyết định, độ sâu tối đa 5, huấn luyện trực tiếp trên 5 đặc trưng.
+
+    \item \textbf{Mô hình lai HDBSCAN + Random Forest (\texttt{hybrid\_hdbscan\_rf}):} Chuẩn hóa đặc trưng bằng \texttt{StandardScaler}, phân cụm mật độ bằng HDBSCAN (\texttt{min\_cluster\_size=100}, \texttt{min\_samples=15}, bật \texttt{prediction\_data=True}) và trích lọc các luật gán nhãn sớm trên tập kiểm định nội bộ (yêu cầu độ mạnh thành viên $\ge 0{,}70$, độ thuần khiết huấn luyện $\ge 99\%$, độ chính xác kiểm định $\ge 99\%$ trên tối thiểu 30 cửa sổ thuộc ít nhất 2 phiên độc lập). Khi suy luận, mỗi cửa sổ mới đi qua ba nhánh định tuyến:
+    \begin{itemize}
+        \item \emph{Nhánh luật cụm sớm (\texttt{majority\_label} hoặc \texttt{one\_threshold}):} áp dụng ngay nhãn đã kiểm duyệt nếu điểm thuộc cụm tin cậy với độ mạnh thành viên $\ge 0{,}70$.
+        \item \emph{Nhánh xử lý ngoại lai (\texttt{cluster = -1}):} kiểm tra xác suất đồng thuận của Random Forest; nếu 100\% cây đồng thuận (\texttt{RF\_CONFIDENCE\_THRESHOLD = 1.0}) thì phục hồi nhãn (\texttt{rf\_from\_outlier}), ngược lại gán nhãn cảnh báo \texttt{Unknown} (\texttt{unknown\_outlier}) thay vì ép đoán sai.
+        \item \emph{Nhánh dự phòng (\texttt{random\_forest}):} áp dụng cho các điểm thuộc cụm chưa đủ chuẩn luật sớm hoặc vùng biên có độ mạnh thành viên thấp.
+    \end{itemize}
+\end{enumerate}
+
+Trước khi huấn luyện lại, kịch bản kiểm tra chữ ký trạng thái \texttt{COUNT(*)|MAX(event\_time)} của \texttt{traffic\_event\_fact} so với tệp cục bộ \texttt{.cold\_ml\_last\_state.txt} nhằm bỏ qua bước huấn luyện lại khi dữ liệu kho chưa thay đổi.
+
+
+\subsubsection{Trực quan hóa và tự động hóa triển khai trên Apache Superset}
+
+Apache Superset 3.1.1 kết nối trực tiếp tới Apache Doris thông qua driver \texttt{mysql+pymysql} ở cổng 9030 với datasource \texttt{GAVIST 5G COLD Apache Doris}. Nhóm đã xây dựng trọn bộ 9 biểu đồ trên bảng điều khiển \emph{GAVIST 5G · Lưu lượng mạng COLD \& Kết quả AI}, bao phủ đầy đủ ba bảng tổng hợp OLAP và bốn bảng kết quả AI:
+
+\begin{itemize}
+    \item \textbf{Phần 1 -- Big Data COLD \& Phân tích QoS (4 biểu đồ):} (1) Tổng lưu lượng theo dịch vụ (\texttt{service\_summary}), (2) Độ trễ trung bình gia quyền và độ trễ đỉnh theo dịch vụ (\texttt{service\_summary}), (3) Xu hướng lưu lượng theo ngày (\texttt{traffic\_daily} với cột tính \texttt{day\_label}), và (4) Biến động lưu lượng theo giờ (\texttt{traffic\_hourly} với cột tính \texttt{event\_hour} dùng hàm \texttt{HOURS\_ADD}).
+
+    \item \textbf{Phần 2 -- Kết quả AI Hybrid HDBSCAN + RF (5 biểu đồ, lọc \texttt{run\_id = 'latest'}):} (5) So sánh Accuracy, Macro F1 và thời gian huấn luyện (\texttt{ai\_model\_metrics}), (6) Phân bố cụm HDBSCAN và phát hiện ngoại lai \texttt{-1} (\texttt{ai\_cluster\_summary} với cột tính \texttt{cluster\_label}), (7a) Ma trận nhầm lẫn (\texttt{ai\_confusion\_matrix}), (7b) Đặc trưng băng thông và Burst Ratio từng cụm (\texttt{ai\_cluster\_summary}), và (7c) Bảng dự đoán chi tiết từng cửa sổ 30 giây có tìm kiếm và phân trang (\texttt{ai\_predictions}).
+\end{itemize}
+
+Toàn bộ định nghĩa 9 biểu đồ, 7 dataset và bố cục được xuất sang tệp nén \path{dashboards/superset/gavist5g_cold_ai_dashboard.zip} (đã ẩn mật khẩu kết nối bằng chuỗi chuẩn \texttt{XXXXXXXXXX}). Khi khởi động Docker Compose trên bất kỳ máy mới nào, dịch vụ \texttt{superset-init} (\path{infrastructure/superset/config/configure_databases.py}) tự động gán UUID cố định cho nguồn dữ liệu Doris và tự động nhập dashboard nếu chưa tồn tại (tính lũy đẳng, không ghi đè \texttt{DORIS\_PASSWORD} cục bộ và không xóa chỉnh sửa về sau).
+
+
+% =========================================================
+\subsection{Thiết kế lược đồ kho dữ liệu và bảng kết quả AI}
+
+Cơ sở dữ liệu \texttt{gavist5g\_warehouse} trên Apache Doris được khởi tạo tự động qua \path{infrastructure/doris/init/traffic_warehouse.sql}, gồm hai nhóm bảng: bốn bảng OLAP lưu lượng mạng (Bảng~\ref{tab:cold_olap_tables}) và năm bảng lưu trữ kết quả mô hình AI (Bảng~\ref{tab:cold_ai_tables}). Toàn bộ các bảng sử dụng cấu hình 1 bản sao (\texttt{replication\_num = 1}) phù hợp môi trường phát triển đơn nút và bật cơ chế \texttt{UNIQUE KEY} Merge-on-Write để hỗ trợ nạp lại không trùng.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Các bảng OLAP của nhánh COLD trong Apache Doris}
+    \label{tab:cold_olap_tables}
+    \renewcommand{\arraystretch}{1.28}
+
+    \begin{tabularx}{\textwidth}{|p{2.9cm}|p{3.6cm}|X|}
+        \hline
+        \textbf{Tên bảng} &
+        \textbf{Khóa \& Phân vùng} &
+        \textbf{Vai trò và chỉ số lưu trữ} \\
+        \hline
+
+        \path{traffic_event_fact} &
+        \path{UNIQUE KEY(event_id)}, băm 4 buckets &
+        Lưu chi tiết từng sự kiện hợp lệ ở mức giây kèm 9 chiều phân tích, \texttt{traffic\_bytes}, \texttt{latency\_ms} và 4 cột Kafka lineage. \\
+        \hline
+
+        \path{service_summary} &
+        \path{UNIQUE KEY(scope, category, service_type)} &
+        Tổng hợp toàn cục theo phạm vi (Local/Global) và dịch vụ: \texttt{traffic\_bytes}, \texttt{avg\_rtt\_ms}, \texttt{peak\_rtt\_ms}, \texttt{event\_count}. \\
+        \hline
+
+        \path{traffic_daily} &
+        \texttt{UNIQUE KEY(event\_date,} 9 chiều\texttt{)}, phân vùng động theo tháng &
+        Tổng hợp lịch sử theo từng ngày phục vụ phân tích xu hướng dài hạn suốt nhiều tháng. \\
+        \hline
+
+        \path{traffic_hourly} &
+        \texttt{UNIQUE KEY(event\_date, hour\_bucket,} 9 chiều\texttt{)}, phân vùng động theo tháng &
+        Tổng hợp lịch sử theo từng khung giờ trong ngày phục vụ phân tích biến động giờ cao điểm. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Do bảng \texttt{service\_summary} tách bản ghi theo phạm vi đo \texttt{Local} và \texttt{Global} cho cùng một ứng dụng (ví dụ YouTube, LOL và TFT xuất hiện ở cả hai phạm vi), độ trễ trung bình tổng hợp cho từng dịch vụ $k$ trên Superset được tính theo công thức bình quân gia quyền theo số sự kiện thay vì trung bình cộng đơn giản, đảm bảo khớp chính xác với giá trị \texttt{AVG(latency\_ms)} trên bảng gốc \texttt{traffic\_event\_fact}:
+
+\begin{align}
+    \mathrm{WeightedAvgRTT}_k
+    &=
+    \frac{\sum_{g \in G_k} \mathrm{avg\_rtt\_ms}_g \cdot \mathrm{event\_count}_g}
+         {\sum_{g \in G_k} \mathrm{event\_count}_g} \\
+    \mathrm{PeakRTT}_k &= \max_{g \in G_k} \mathrm{peak\_rtt\_ms}_g
+\end{align}
+
+Đối với tầng học máy, mỗi lần chạy \texttt{run\_cold\_ml.py} ghi đồng thời hai định danh \texttt{run\_id}: giá trị \texttt{'latest'} (xóa-ghi lại nhằm giúp Dashboard Superset tự động hiển thị kết quả mới nhất mà không cần chỉnh bộ lọc) và mã lịch sử \texttt{cold\_YYYYMMDD\_HHMMSS} (bảo toàn vết thực nghiệm qua nhiều lần nạp dữ liệu).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Lược đồ năm bảng kết quả AI trong Apache Doris}
+    \label{tab:cold_ai_tables}
+    \renewcommand{\arraystretch}{1.28}
+
+    \begin{tabularx}{\textwidth}{|p{3.4cm}|p{3.5cm}|X|}
+        \hline
+        \textbf{Tên bảng} &
+        \textbf{Khóa duy nhất (\texttt{UNIQUE KEY})} &
+        \textbf{Các thuộc tính chính} \\
+        \hline
+
+        \texttt{ai\_model\_metrics} &
+        \texttt{(run\_id, model)} &
+        \texttt{accuracy}, \texttt{macro\_f1}, \texttt{fit\_seconds}, \texttt{train\_windows}, \texttt{test\_windows}. \\
+        \hline
+
+        \texttt{ai\_cluster\_summary} &
+        \texttt{(run\_id, cluster, label\_name)} &
+        \texttt{window\_count}, \texttt{avg\_window\_mbps}, \texttt{avg\_burst\_ratio}. \\
+        \hline
+
+        \texttt{ai\_confusion\_matrix} &
+        \path{(run_id, model, actual_label, predicted_label)} &
+        \texttt{window\_count} trên tập kiểm thử theo từng cặp nhãn thật -- dự đoán. \\
+        \hline
+
+        \texttt{ai\_clusters} &
+        \path{(run_id, session_id, window_start)} &
+        Nhãn cụm HDBSCAN (\texttt{cluster}), nhãn thật và 5 đặc trưng cửa sổ 30 giây. \\
+        \hline
+
+        \texttt{ai\_predictions} &
+        \path{(run_id, model, session_id, window_start)} &
+        \texttt{actual\_label}, \texttt{predicted\_label} và 5 đặc trưng trên từng cửa sổ 30 giây. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+
+% =========================================================
+\subsection{Thiết kế thực nghiệm}
+
+\subsubsection{Mục tiêu thực nghiệm}
+
+Thực nghiệm nhánh COLD tập trung đánh giá năm khía cạnh thực tế của tầng lưu trữ OLAP, tầng phân tích AI và tầng trực quan hóa:
+
+\begin{enumerate}
+    \item \textbf{Tính toàn vẹn và đối soát dữ liệu:} Xác nhận ba bảng tổng hợp (\texttt{service\_summary}, \texttt{traffic\_daily}, \texttt{traffic\_hourly}) khớp tuyệt đối 100\% với bảng sự kiện gốc \texttt{traffic\_event\_fact} về cả số sự kiện và tổng lưu lượng byte, không phát sinh khoảng trắng đệm chuỗi.
+
+    \item \textbf{Hiệu năng truy vấn OLAP trên Apache Doris:} Đo thời gian thực thi lặp lại (trung vị $p_{50}$, $p_{95}$, trung bình) giữa truy vấn quét trực tiếp bảng gốc \texttt{traffic\_event\_fact} và truy vấn đọc từ các bảng tổng hợp sẵn.
+
+    \item \textbf{Tốc độ và độ chính xác mô hình AI trên tập lệch lớp:} So sánh \texttt{random\_forest} và \texttt{hybrid\_hdbscan\_rf} bằng cả \texttt{Macro F1}, \texttt{Precision/Recall/F1} riêng từng lớp (tránh sai lệch đánh giá do tỷ lệ cửa sổ Gaming/Streaming khoảng 71\%/29\%), tốc độ huấn luyện, thông lượng suy luận và phân bố định tuyến của mô hình lai.
+
+    \item \textbf{Độ trễ đầu cuối trên Apache Superset:} Đo thời gian phản hồi thực tế của toàn bộ 9 biểu đồ thông qua API \texttt{/api/v1/chart/data} ở hai chế độ không dùng cache (\texttt{force=true}) và có dùng cache (\texttt{force=false}).
+
+    \item \textbf{Mức sử dụng tài nguyên trên máy 8 GB RAM:} Ghi nhận lượng RAM/CPU thực tế của cụm COLD Serving nhằm chứng minh tính khả thi khi vận hành theo pha trên phần cứng phổ thông.
+\end{enumerate}
+
+
+\subsubsection{Môi trường thực nghiệm}
+
+Toàn bộ thực nghiệm được tự động hóa bằng kịch bản tái lập \path{scripts/benchmark_cold_path.py} (chỉ đọc, không làm thay đổi dữ liệu Doris hay Superset) và xuất kết quả chuẩn JSON tại \path{benchmark/results/cold_path_20261203_081008.json}. Cấu hình môi trường đo được tổng hợp trong Bảng~\ref{tab:cold_environment}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Cấu hình môi trường và quy mô tập dữ liệu thực nghiệm nhánh COLD}
+    \label{tab:cold_environment}
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabularx}{\textwidth}{|p{5.5cm}|X|}
+        \hline
+        \textbf{Thành phần} & \textbf{Cấu hình thực tế} \\
+        \hline
+
+        Hệ điều hành \& CPU máy chủ & Windows 10/11 (8 CPU logic), Python 3.11.5 \\
+        \hline
+
+        Tài nguyên cấp cho Docker Desktop & 8 CPU, 3,83 GiB RAM (trên máy vật lý 8 GB RAM) \\
+        \hline
+
+        Kho dữ liệu OLAP & Apache Doris 3.0.7 (1 FE giới hạn 2 GiB, 1 BE giới hạn 3 GiB) \\
+        \hline
+
+        Nền tảng trực quan hóa & Apache Superset 3.1.1 (giới hạn 768 MiB, SQLite metadata) \\
+        \hline
+
+        Quy mô dữ liệu trong Doris & 228.101 sự kiện hợp lệ (46,458 GB lưu lượng) \\
+        \hline
+
+        Khoảng thời gian dữ liệu & 2024-05-10 10:57:45 đến 2024-09-18 20:40:48 \\
+        \hline
+
+        Phạm vi ứng dụng (6 dịch vụ) & Streaming: YouTube, PrimeVideo, Netflix; Gaming: LOL, VAL, TFT \\
+        \hline
+
+        Tập mẫu AI (cửa sổ 30 giây) & 5.081 cửa sổ trên 53 phiên độc lập (3.967 train / 1.114 test) \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+
+\subsubsection{Phương pháp và các chỉ số đánh giá}
+
+Mỗi truy vấn OLAP trên Doris được chạy 1 lượt làm nóng (warm-up) theo sau bởi 10 lượt đo chính thức; bước trích xuất cửa sổ đo 3 lượt; bước huấn luyện và suy luận mô hình AI đo lặp lại 5 lượt; mỗi biểu đồ trong 9 biểu đồ Superset đo 3 lượt không cache và 3 lượt có cache. Giá trị trung vị ($p_{50}$) được dùng làm chỉ số chính nhằm hạn chế nhiễu từ các đỉnh trễ nhất thời trên máy cục bộ. Các chỉ số đánh giá chính được liệt kê tại Bảng~\ref{tab:cold_metrics}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Các chỉ số đánh giá hiệu năng và chất lượng nhánh COLD}
+    \label{tab:cold_metrics}
+    \renewcommand{\arraystretch}{1.28}
+
+    \begin{tabularx}{\textwidth}{|p{4.1cm}|X|l|}
+        \hline
+        \textbf{Chỉ số} & \textbf{Ý nghĩa} & \textbf{Đơn vị} \\
+        \hline
+
+        Reconciliation Delta &
+        Chênh lệch tổng \texttt{event\_count} và \texttt{traffic\_bytes} giữa bảng fact và 3 bảng tổng hợp. &
+        Events / Bytes \\
+        \hline
+
+        OLAP Query Latency ($p_{50}, p_{95}$) &
+        Thời gian thực thi truy vấn SQL trực tiếp tới Apache Doris. &
+        ms \\
+        \hline
+
+        OLAP Speedup &
+        Tỷ lệ tăng tốc giữa quét bảng gốc \texttt{traffic\_event\_fact} và bảng tổng hợp. &
+        Lần ($\times$) \\
+        \hline
+
+        Macro F1 \& Per-class F1 &
+        Trung bình cộng F1 của hai lớp Gaming và Streaming (công bằng khi dữ liệu lệch lớp). &
+        $[0, 1]$ \\
+        \hline
+
+        Fit \& Predict Latency &
+        Thời gian huấn luyện và dự đoán trên tập test (1.114 cửa sổ) và toàn tập (5.081 cửa sổ). &
+        ms \\
+        \hline
+
+        Inference Throughput &
+        Số cửa sổ 30 giây mô hình phân loại được trong một giây. &
+        Windows/s \\
+        \hline
+
+        Superset Chart Latency &
+        Độ trễ đầu cuối API \texttt{/api/v1/chart/data} của từng biểu đồ (uncached vs cached). &
+        ms \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Trong đó, hệ số tăng tốc truy vấn OLAP và chỉ số Macro F1 (được dùng làm thước đo chính bên cạnh Accuracy nhằm tránh đánh giá thiên lệch trên tập mất cân bằng lớp) được xác định bởi:
+
+\begin{equation}
+    \mathrm{Speedup} = \frac{T_{\mathrm{fact}, p50}}{T_{\mathrm{agg}, p50}},
+    \qquad
+    \mathrm{Macro\text{-}F1} = \frac{1}{|C|} \sum_{c \in C} \frac{2 \cdot \mathrm{Precision}_c \cdot \mathrm{Recall}_c}{\mathrm{Precision}_c + \mathrm{Recall}_c}
+\end{equation}
+
+với $C = \{\text{Gaming}, \text{Streaming}\}$.
+
+
+% =========================================================
+\subsection{Kết quả và đánh giá thực nghiệm}
+
+\subsubsection{Kết quả trực quan hóa Dashboard Apache Superset (9 biểu đồ)}
+
+Toàn bộ kết quả của lớp OLAP Apache Doris và mô hình AI lai được tổng hợp trên bảng điều khiển \emph{GAVIST 5G · Lưu lượng mạng COLD \& Kết quả AI} tại Apache Superset (\texttt{http://localhost:8085}). Các ảnh chụp thực tế dưới đây (Hình~\ref{fig:superset_cold_qos} đến Hình~\ref{fig:superset_cold_ai_predictions}) minh họa đầy đủ 9 biểu đồ hoạt động trực tiếp trên kho dữ liệu Doris với 228.101 sự kiện và 5.081 cửa sổ đặc trưng 30 giây.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{Images/superset_cold_qos.png}
+    \caption{Dashboard Superset -- Phần 1 (Hàng 1): Tổng lưu lượng theo dịch vụ (trái) và độ trễ trung bình gia quyền cùng độ trễ đỉnh RTT theo 6 ứng dụng (phải) từ bảng \texttt{service\_summary}}
+    \label{fig:superset_cold_qos}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{Images/superset_cold_time.png}
+    \caption{Dashboard Superset -- Phần 1 (Hàng 2--3): Phân tích chuỗi thời gian đa độ mịn theo ngày từ \texttt{traffic\_daily} (trên) và theo giờ từ \texttt{traffic\_hourly} (dưới) giai đoạn 05/2024--09/2024}
+    \label{fig:superset_cold_time}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{Images/superset_cold_ai_charts.png}
+    \caption{Dashboard Superset -- Phần 2 (Hàng 4): So sánh hiệu năng \texttt{hybrid\_hdbscan\_rf} và \texttt{random\_forest} từ \texttt{ai\_model\_metrics} (trái) cùng phân bố cụm HDBSCAN và điểm ngoại lai \texttt{-1} từ \texttt{ai\_cluster\_summary} (phải), lọc \texttt{run\_id = 'latest'}}
+    \label{fig:superset_cold_ai_charts}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{Images/superset_cold_ai_tables.png}
+    \caption{Dashboard Superset -- Phần 2 (Hàng 5): Ma trận nhầm lẫn trên tập kiểm thử từ \texttt{ai\_confusion\_matrix} (trái) và bảng đặc trưng băng thông, tỷ số bùng nổ của từng cụm HDBSCAN (phải)}
+    \label{fig:superset_cold_ai_tables}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{Images/superset_cold_ai_predictions.png}
+    \caption{Dashboard Superset -- Phần 2 (Hàng 6): Bảng tra cứu chi tiết dự đoán phân loại trên các cửa sổ 30 giây từ \texttt{ai\_predictions} hỗ trợ tìm kiếm và phân trang (1.000 bản ghi mới nhất)}
+    \label{fig:superset_cold_ai_predictions}
+\end{figure}
+
+
+\subsubsection{Đối soát toàn vẹn dữ liệu và phân tích đặc trưng lưu lượng 5G}
+
+Kết quả đối soát tự động trên cả bốn bảng OLAP của Apache Doris được trình bày tại Bảng~\ref{tab:cold_reconciliation}. Toàn bộ ba bảng tổng hợp đạt trạng thái khớp 100\% với \texttt{traffic\_event\_fact} (độ lệch sự kiện bằng 0, độ lệch dung lượng bằng 0 byte và không còn bản ghi đệm khoảng trắng). Đồng thời, bảng \texttt{service\_summary} nén 228.101 sự kiện xuống chỉ còn 9 dòng tổng hợp (tỷ lệ nén hơn 25.300 lần), \texttt{traffic\_daily} còn 556 dòng (nén hơn 410 lần) và \texttt{traffic\_hourly} còn 1.298 dòng (nén hơn 175 lần).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Kết quả đối soát toàn vẹn dữ liệu giữa bốn bảng OLAP trong Apache Doris}
+    \label{tab:cold_reconciliation}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabular}{lrrrrl}
+        \toprule
+        \textbf{Bảng Doris} &
+        \textbf{Số dòng} &
+        \textbf{Tổng sự kiện} &
+        \textbf{Lưu lượng (GB)} &
+        \textbf{Lệch} &
+        \textbf{Trạng thái} \\
+        \midrule
+        \texttt{traffic\_event\_fact} & 228.101 & 228.101 & 46,458 & -- & Chuẩn gốc \\
+        \texttt{service\_summary}     & 9       & 228.101 & 46,458 & 0  & Khớp 100\% \\
+        \texttt{traffic\_daily}       & 556     & 228.101 & 46,458 & 0  & Khớp 100\% \\
+        \texttt{traffic\_hourly}      & 1.298   & 228.101 & 46,458 & 0  & Khớp 100\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Phân tích chi tiết theo hai nhóm dịch vụ cho thấy một đặc trưng rất rõ rệt của mạng 5G: mặc dù tỷ lệ số lượng sự kiện giữa hai nhóm gần như cân bằng tuyệt đối (\texttt{Video Streaming}: 114.774 sự kiện -- 50,32\%; \texttt{Online Gaming}: 113.327 sự kiện -- 49,68\%), nhóm Video Streaming lại chiếm tới \textbf{98,03\%} tổng dung lượng truyền tải (45,544 GB so với 0,915 GB của Online Gaming). Ngược lại, xét về chất lượng độ trễ RTT (Bảng~\ref{tab:cold_service_qos} và Hình~\ref{fig:cold_service_qos}), các dịch vụ Streaming có biên độ dao động đỉnh rất lớn (PrimeVideo đạt đỉnh 315,0 ms trong khi trung bình chỉ 42,93 ms; YouTube đạt đỉnh 184,0 ms so với trung bình 34,92 ms), còn các trò chơi trực tuyến (LOL, TFT, VAL) giữ độ trễ ổn định sát quanh mức trung bình (82--104 ms, đỉnh 133--150 ms) do kết nối liên tục với máy chủ trò chơi ở xa nhưng ít hiện tượng nghẽn đệm tức thời.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Thống kê lưu lượng và chất lượng độ trễ RTT theo 6 dịch vụ trong \texttt{service\_summary}}
+    \label{tab:cold_service_qos}
+        \small
+        \setlength{\tabcolsep}{3.5pt}
+        \renewcommand{\arraystretch}{1.25}
+
+        \begin{tabular}{llrrrr}
+            \toprule
+            \textbf{Dịch vụ} &
+            \textbf{Nhóm} &
+            \textbf{Sự kiện} &
+            \textbf{Lưu lượng (MB)} &
+            \textbf{AVG RTT} &
+            \textbf{Peak RTT} \\
+            & & & & \textbf{(ms)} & \textbf{(ms)} \\
+        \midrule
+        YouTube    & Video Streaming & 40.073 & 33.077,91 & 34,92  & 184,0 \\
+        PrimeVideo & Video Streaming & 66.485 &  6.327,22 & 42,93  & 315,0 \\
+        Netflix    & Video Streaming &  8.216 &  6.138,78 & 31,54  &  51,0 \\
+        LOL        & Online Gaming   & 82.947 &    592,50 & 96,28  & 133,0 \\
+        VAL        & Online Gaming   &  9.413 &    199,24 & 82,39  & 150,0 \\
+        TFT        & Online Gaming   & 20.967 &    122,80 & 103,82 & 135,0 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \begin{tikzpicture}
+            \begin{axis}[
+                ybar,
+                width=\textwidth,
+                height=5.6cm,
+                bar width=13pt,
+                ylabel={Lưu lượng (GB)},
+                symbolic x coords={YouTube,Prime,Netflix,LOL,VAL,TFT},
+                xtick=data,
+                x tick label style={rotate=30, anchor=east, font=\scriptsize},
+                ymin=0,
+                ymax=38,
+                ymajorgrids=true,
+                grid style={dashed,gray!30},
+                enlarge x limits=0.14,
+                nodes near coords,
+                nodes near coords style={font=\tiny}
+            ]
+            \addplot[fill=teal!65, draw=teal!85!black] coordinates {
+                (YouTube,33.08)
+                (Prime,6.33)
+                (Netflix,6.14)
+                (LOL,0.59)
+                (VAL,0.20)
+                (TFT,0.12)
+            };
+            \end{axis}
+        \end{tikzpicture}
+        \caption{Tổng lưu lượng theo dịch vụ (GB)}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \begin{tikzpicture}
+            \begin{axis}[
+                ybar,
+                width=\textwidth,
+                height=5.6cm,
+                bar width=6.5pt,
+                ylabel={Độ trễ RTT (ms)},
+                symbolic x coords={YouTube,Prime,Netflix,LOL,VAL,TFT},
+                xtick=data,
+                x tick label style={rotate=30, anchor=east, font=\scriptsize},
+                ymin=0,
+                ymax=355,
+                ymajorgrids=true,
+                grid style={dashed,gray!30},
+                enlarge x limits=0.14,
+                legend pos=north east,
+                legend style={font=\tiny}
+            ]
+            \addplot[fill=blue!55, draw=blue!80] coordinates {
+                (YouTube,34.92)
+                (Prime,42.93)
+                (Netflix,31.54)
+                (LOL,96.28)
+                (VAL,82.39)
+                (TFT,103.82)
+            };
+            \addlegendentry{AVG RTT}
+            \addplot[fill=red!60, draw=red!80!black] coordinates {
+                (YouTube,184.0)
+                (Prime,315.0)
+                (Netflix,51.0)
+                (LOL,133.0)
+                (VAL,150.0)
+                (TFT,135.0)
+            };
+            \addlegendentry{Peak RTT}
+            \end{axis}
+        \end{tikzpicture}
+        \caption{Độ trễ trung bình và độ trễ đỉnh RTT (ms)}
+    \end{subfigure}
+    \caption{Tương phản băng thông và độ trễ RTT giữa Video Streaming và Online Gaming}
+    \label{fig:cold_service_qos}
+\end{figure}
+
+
+\subsubsection{Hiệu năng truy vấn OLAP trên Apache Doris}
+
+Kết quả đo thời gian thực thi qua 10 lượt trên Apache Doris (Bảng~\ref{tab:cold_doris_olap} và Hình~\ref{fig:cold_doris_olap}) cho thấy toàn bộ các truy vấn phân tích tổng hợp và đọc bảng kết quả AI đều phản hồi trong khoảng 40--132 ms (trung vị $p_{50}$).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Kết quả đo thời gian truy vấn OLAP và AI trên Apache Doris (10 lượt)}
+    \label{tab:cold_doris_olap}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabularx}{\textwidth}{Xllrrr}
+        \toprule
+        \textbf{Truy vấn} &
+        \textbf{Loại} &
+        \textbf{Dòng} &
+        \textbf{Mean (ms)} &
+        \textbf{$p_{50}$ (ms)} &
+        \textbf{$p_{95}$ (ms)} \\
+        \midrule
+        Dịch vụ từ \texttt{traffic\_event\_fact}   & Fact scan  & 6     & 123,66 & 126,50 & 147,62 \\
+        Dịch vụ từ \texttt{service\_summary}       & Bảng tổng  & 6     & 103,66 &  86,68 & 172,42 \\
+        Theo ngày từ \texttt{traffic\_event\_fact} & Fact scan  & 32    & 113,82 & 104,41 & 154,47 \\
+        Theo ngày từ \texttt{traffic\_daily}       & Bảng tổng  & 32    & 108,82 & 102,20 & 147,11 \\
+        Theo giờ từ \texttt{traffic\_event\_fact}  & Fact scan  & 105   & 109,90 &  99,40 & 152,33 \\
+        Theo giờ từ \texttt{traffic\_hourly}       & Bảng tổng  & 105   &  80,54 &  78,25 &  97,39 \\
+        Đọc \texttt{ai\_model\_metrics}            & AI serving & 2     &  55,12 &  49,65 &  83,99 \\
+        Đọc \texttt{ai\_cluster\_summary}          & AI serving & 6     &  41,74 &  40,03 &  50,44 \\
+        Đọc \texttt{ai\_predictions} (top 1.000)   & AI serving & 1.000 & 134,41 & 132,24 & 168,40 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            ybar,
+            width=0.92\textwidth,
+            height=5.8cm,
+            bar width=18pt,
+            xlabel={Bài toán phân tích OLAP},
+            ylabel={Thời gian trung vị $p_{50}$ (ms)},
+            symbolic x coords={Service Summary,Traffic Daily,Traffic Hourly},
+            xtick=data,
+            ymin=0,
+            ymax=185,
+            ymajorgrids=true,
+            grid style={dashed,gray!30},
+            enlarge x limits=0.22,
+            legend pos=north east,
+            nodes near coords,
+            nodes near coords style={font=\scriptsize}
+        ]
+        \addplot[fill=orange!65, draw=orange!85!black] coordinates {
+            (Service Summary,126.50)
+            (Traffic Daily,104.41)
+            (Traffic Hourly,99.40)
+        };
+        \addlegendentry{Quét \texttt{traffic\_event\_fact} (228.101 dòng)}
+
+        \addplot[fill=blue!55, draw=blue!80] coordinates {
+            (Service Summary,86.68)
+            (Traffic Daily,102.20)
+            (Traffic Hourly,78.25)
+        };
+        \addlegendentry{Đọc bảng tổng hợp sẵn}
+        \end{axis}
+    \end{tikzpicture}
+    \caption{So sánh độ trễ trung vị ($p_{50}$) giữa quét bảng gốc và bảng tổng hợp trên Apache Doris}
+    \label{fig:cold_doris_olap}
+\end{figure}
+
+Tại quy mô 228.101 sự kiện, bảng tổng hợp \texttt{service\_summary} giúp tăng tốc \textbf{1,46$\times$} (giảm từ 126,50 ms xuống 86,68 ms), \texttt{traffic\_hourly} tăng tốc \textbf{1,27$\times$} (99,40 ms xuống 78,25 ms) và \texttt{traffic\_daily} đạt \textbf{1,02$\times$} (104,41 ms xuống 102,20 ms). Điểm đáng chú ý là ngay cả khi quét trực tiếp bảng gốc, Doris vẫn hoàn thành chỉ quanh 100--126 ms do lưu trữ dạng cột (columnar storage) và chi phí lập lịch điều phối FE--BE chiếm phần lớn thời gian ở mức vài trăm nghìn dòng. Khi mở rộng lên hàng triệu đến hàng chục triệu sự kiện, lợi thế giảm dữ liệu quét của các bảng tổng hợp sẽ càng thể hiện rõ rệt.
+
+
+\subsubsection{Tốc độ, độ chính xác và định tuyến của mô hình AI Hybrid HDBSCAN + RF}
+
+Thời gian trích xuất toàn bộ 5.081 cửa sổ 30 giây từ 228.101 sự kiện trong Doris (bao gồm truy vấn SQL nhóm theo giây và tính 5 đặc trưng bằng Pandas) đạt trung vị \textbf{9.273,06 ms} ($\approx 9{,}27$ giây). Trong tập mẫu này, lớp \texttt{Gaming} chiếm 3.604 cửa sổ (70,93\%) và lớp \texttt{Streaming} chiếm 1.477 cửa sổ (29,07\%); tập kiểm thử gồm 1.114 cửa sổ thuộc 11 phiên hoàn toàn độc lập với 42 phiên huấn luyện.
+
+Kết quả so sánh hiệu năng và tốc độ qua 5 lượt đo lặp lại giữa \texttt{random\_forest} và \texttt{hybrid\_hdbscan\_rf} được trình bày tại Bảng~\ref{tab:cold_ml_perf}, kèm ma trận nhầm lẫn trên tập kiểm thử ở Bảng~\ref{tab:cold_confusion_matrix}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{So sánh độ chính xác và tốc độ giữa Random Forest và Hybrid HDBSCAN + RF (5 lượt)}
+    \label{tab:cold_ml_perf}
+    \footnotesize
+    \setlength{\tabcolsep}{3.5pt}
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabular}{lrrrrrrr}
+        \toprule
+        \textbf{Mô hình} &
+        \textbf{Acc.} &
+        \textbf{Macro F1} &
+        \textbf{F1 Game} &
+        \textbf{F1 Stream} &
+        \textbf{Fit $p_{50}$} &
+        \textbf{Pred. 5K} &
+        \textbf{Throughput} \\
+        & & & & & \textbf{(ms)} & \textbf{(ms)} & \textbf{(win/s)} \\
+        \midrule
+        \texttt{random\_forest}      & 0,9991 & 0,9991 & 0,9992 & 0,9990 & 388,05 &  20,67 & 245.815,2 \\
+        \texttt{hybrid\_hdbscan\_rf} & 0,9991 & 0,9991 & 0,9992 & 0,9990 & 862,91 & 667,74 &   7.609,2 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Ma trận nhầm lẫn trên tập kiểm thử (1.114 cửa sổ 30 giây từ 11 phiên độc lập)}
+    \label{tab:cold_confusion_matrix}
+    \small
+    \setlength{\tabcolsep}{5pt}
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabular}{llrrr}
+        \toprule
+        \textbf{Mô hình} &
+        \textbf{Nhãn thật} &
+        \textbf{Dự đoán Gaming} &
+        \textbf{Dự đoán Streaming} &
+        \textbf{Recall} \\
+        \midrule
+        \multirow{2}{*}{\texttt{random\_forest}}
+            & Gaming    & 628 &   0 & 100,00\% \\
+            & Streaming &   1 & 485 &  99,79\% \\
+        \midrule
+        \multirow{2}{*}{\texttt{hybrid\_hdbscan\_rf}}
+            & Gaming    & 628 &   0 & 100,00\% \\
+            & Streaming &   1 & 485 &  99,79\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Cả hai mô hình đều đạt \textbf{Accuracy = 99,91\%} và \textbf{Macro F1 = 99,91\%}, chỉ phân loại nhầm đúng 1 trên 1.114 cửa sổ kiểm thử (Precision lớp Streaming đạt 100\%, Recall lớp Gaming đạt 100\%). Xét về tốc độ, \texttt{random\_forest} nhanh vượt trội ở pha suy luận (20,67 ms cho 5.081 cửa sổ, tương đương 245.815 cửa sổ/giây), trong khi \texttt{hybrid\_hdbscan\_rf} cần thêm bước phân cụm xấp xỉ \texttt{approximate\_predict} nên mất 667,74 ms (7.609 cửa sổ/giây) và thời gian huấn luyện 862,91 ms (vẫn dưới 1 giây, hoàn toàn phù hợp chu kỳ chạy theo lô của nhánh COLD).
+
+Giá trị nổi bật của kiến trúc lai \texttt{hybrid\_hdbscan\_rf} nằm ở khả năng diễn giải cấu trúc lưu lượng không giám sát và khoanh vùng bất thường (Bảng~\ref{tab:cold_hdbscan_clusters} và Hình~\ref{fig:cold_hybrid_routing}):
+
+\begin{itemize}
+    \item HDBSCAN tự động tách lưu lượng thành ba cụm mật độ rõ ràng cùng nhóm ngoại lai \texttt{-1}: \texttt{Cluster 0} đại diện cho Video Streaming chất lượng cao (trung bình 28,88 Mbps, 100\% Streaming); \texttt{Cluster 1} là Streaming băng thông trung bình (1,49 Mbps, 100\% Streaming); \texttt{Cluster 2} là cụm mật độ lớn của Online Gaming (0,103 Mbps, độ thuần khiết 99,15\%) đã vượt qua kiểm duyệt luật gắn nhãn sớm \texttt{majority\_label}.
+
+    \item Trên toàn bộ 5.081 cửa sổ, \textbf{48,46\%} (2.462 cửa sổ) được quyết định ngay ở nhánh luật cụm sớm \texttt{majority\_label}; \textbf{29,62\%} (1.505 cửa sổ) chuyển sang \texttt{random\_forest}; \textbf{21,79\%} (1.107 cửa sổ ngoại lai) được phục hồi nhãn với mức đồng thuận 100\% cây (\texttt{rf\_from\_outlier}); đặc biệt có \textbf{7 cửa sổ (0,14\%)} bị cô lập thành \texttt{unknown\_outlier} vì nằm ngoài mọi cụm mật độ đồng thời không đạt đồng thuận tuyệt đối ở rừng cây — năng lực phát hiện lưu lượng lạ mà Random Forest thuần không có.
+\end{itemize}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Đặc trưng băng thông và tỷ số bùng nổ từng cụm HDBSCAN (\texttt{run\_id = 'latest'})}
+    \label{tab:cold_hdbscan_clusters}
+    \renewcommand{\arraystretch}{1.28}
+
+    \begin{tabular}{llrrr}
+        \toprule
+        \textbf{Cụm HDBSCAN} &
+        \textbf{Nhãn thật} &
+        \textbf{Số cửa sổ 30s} &
+        \textbf{Avg Mbps} &
+        \textbf{Avg Burst Ratio} \\
+        \midrule
+        Cluster 2    & Gaming    & 3.487 &  0,103 & 2,21 \\
+        Cluster 2    & Streaming &    30 &  0,455 & 2,55 \\
+        Outlier (-1) & Streaming &   997 &  9,043 & 3,28 \\
+        Outlier (-1) & Gaming    &   117 &  0,039 & 6,78 \\
+        Cluster 0    & Streaming &   297 & 28,882 & 2,49 \\
+        Cluster 1    & Streaming &   153 &  1,492 & 2,22 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            ybar,
+            width=0.92\textwidth,
+            height=5.8cm,
+            bar width=28pt,
+            xlabel={Nhánh định tuyến của mô hình Hybrid HDBSCAN + RF},
+            ylabel={Tỷ lệ cửa sổ 30 giây (\%)},
+            symbolic x coords={majority\_label,random\_forest,rf\_from\_outlier,unknown\_outlier},
+            xtick=data,
+            ymin=0,
+            ymax=60,
+            ymajorgrids=true,
+            grid style={dashed,gray!30},
+            enlarge x limits=0.18,
+            nodes near coords={\pgfmathprintnumber{\pgfplotspointmeta}\%},
+            nodes near coords style={font=\scriptsize}
+        ]
+        \addplot[fill=teal!65, draw=teal!85!black] coordinates {
+            (majority\_label,48.46)
+            (random\_forest,29.62)
+            (rf\_from\_outlier,21.79)
+            (unknown\_outlier,0.14)
+        };
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Phân bổ tỷ lệ định tuyến 4 nhánh trên toàn bộ 5.081 cửa sổ 30 giây}
+    \label{fig:cold_hybrid_routing}
+\end{figure}
+
+
+\subsubsection{Hiệu năng phản hồi và trực quan hóa trên Apache Superset}
+
+Đánh giá đầu cuối qua API \texttt{/api/v1/chart/data} của Apache Superset cho thấy cả 9/9 biểu đồ trên bảng điều khiển đều thực thi thành công (không lỗi truy vấn, không trống dữ liệu). Kết quả chi tiết ở Bảng~\ref{tab:cold_superset_latency} và Hình~\ref{fig:cold_superset_latency} ghi nhận 8 biểu đồ phân tích và AI có độ trễ trung vị từ \textbf{214 đến 316 ms}; chỉ riêng bảng chi tiết 1.000 dòng (\texttt{7c}) có thời gian tải 586,16 ms (không cache) do phải tuần tự hóa JSON lớn qua trình phục vụ WSGI đơn tiến trình. Tổng thời gian tải tuần tự cả 9 biểu đồ đạt 2,86 giây, tương ứng dưới 1 giây khi trình duyệt gửi các yêu cầu song song.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Độ trễ phản hồi API của 9 biểu đồ trên Dashboard Apache Superset (3 lượt/chế độ)}
+    \label{tab:cold_superset_latency}
+    \renewcommand{\arraystretch}{1.26}
+
+    \begin{tabularx}{\textwidth}{|l|X|r|r|r|}
+        \hline
+        \textbf{Mã} &
+        \textbf{Tên biểu đồ} &
+        \textbf{Số dòng} &
+        \textbf{No-cache $p_{50}$ (ms)} &
+        \textbf{Cached $p_{50}$ (ms)} \\
+        \hline
+        C1  & 1. Tổng lưu lượng theo dịch vụ (\texttt{service\_summary}) & 6     & 310,97 & 246,93 \\
+        \hline
+        C2  & 2. Độ trễ AVG \& Peak RTT theo dịch vụ (\texttt{service\_summary}) & 6     & 250,34 & 235,04 \\
+        \hline
+        C3  & 3. Xu hướng lưu lượng theo ngày (\texttt{traffic\_daily}) & 32    & 278,38 & 214,41 \\
+        \hline
+        C4  & 4. Biến động lưu lượng theo giờ (\texttt{traffic\_hourly}) & 105   & 242,60 & 258,39 \\
+        \hline
+        C5  & 5. So sánh hiệu năng mô hình AI (\texttt{ai\_model\_metrics}) & 2     & 269,13 & 292,94 \\
+        \hline
+        C6  & 6. Phân bố cụm HDBSCAN \& ngoại lai (\texttt{ai\_cluster\_summary}) & 6     & 316,41 & 234,31 \\
+        \hline
+        C7a & 7a. Ma trận nhầm lẫn (\texttt{ai\_confusion\_matrix}) & 8     & 311,20 & 308,32 \\
+        \hline
+        C7b & 7b. Đặc trưng băng thông \& Burst cụm (\texttt{ai\_cluster\_summary}) & 6     & 299,22 & 272,10 \\
+        \hline
+        C7c & 7c. Chi tiết dự đoán cửa sổ 30 giây (\texttt{ai\_predictions}) & 1.000 & 586,16 & 758,75 \\
+        \hline
+        \multicolumn{3}{|r|}{\textbf{Tổng thời gian tuần tự (9 biểu đồ)}} & \textbf{2.864,41} & \textbf{2.821,19} \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            ybar,
+            width=0.95\textwidth,
+            height=6.0cm,
+            bar width=9pt,
+            xlabel={Mã biểu đồ trên Dashboard Superset},
+            ylabel={Độ trễ trung vị $p_{50}$ (ms)},
+            symbolic x coords={C1,C2,C3,C4,C5,C6,C7a,C7b,C7c},
+            xtick=data,
+            ymin=0,
+            ymax=860,
+            ymajorgrids=true,
+            grid style={dashed,gray!30},
+            enlarge x limits=0.09,
+            legend pos=north west,
+            legend style={font=\scriptsize}
+        ]
+        \addplot[fill=blue!55, draw=blue!80] coordinates {
+            (C1,310.97) (C2,250.34) (C3,278.38) (C4,242.60)
+            (C5,269.13) (C6,316.41) (C7a,311.20) (C7b,299.22) (C7c,586.16)
+        };
+        \addlegendentry{Không cache (\texttt{force=true})}
+
+        \addplot[fill=teal!60, draw=teal!85!black] coordinates {
+            (C1,246.93) (C2,235.04) (C3,214.41) (C4,258.39)
+            (C5,292.94) (C6,234.31) (C7a,308.32) (C7b,272.10) (C7c,758.75)
+        };
+        \addlegendentry{Có cache (\texttt{force=false})}
+        \end{axis}
+    \end{tikzpicture}
+    \caption{So sánh độ trễ trung vị ($p_{50}$) của 9 biểu đồ trên Apache Superset}
+    \label{fig:cold_superset_latency}
+\end{figure}
+
+
+\subsubsection{Mức sử dụng tài nguyên và đối chiếu giữa hai nhánh HOT -- COLD}
+
+Bảng~\ref{tab:cold_resources} ghi nhận mức tiêu thụ tài nguyên Docker thực tế khi vận hành pha phục vụ phân tích (COLD Serving: Apache Doris + Apache Superset) trên máy 8 GB RAM (Docker cấp 3,83 GiB RAM). Tổng bộ nhớ tiêu thụ của bốn container chỉ ở mức khoảng \textbf{2,58 GiB} (chiếm $\approx 67\%$ ngân sách RAM của Docker), không ghi nhận hiện tượng OOM hay khởi động lại container.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Mức tiêu thụ tài nguyên Docker trong pha COLD Serving trên máy 8 GB RAM}
+    \label{tab:cold_resources}
+    \renewcommand{\arraystretch}{1.28}
+
+    \begin{tabular}{lrrr}
+        \toprule
+        \textbf{Container} &
+        \textbf{CPU (\%)} &
+        \textbf{RAM sử dụng / Giới hạn} &
+        \textbf{Tỷ lệ RAM (\%)} \\
+        \midrule
+        \texttt{gavist5g-doris-fe} & 89,18\% & 1,285 GiB / 2,0 GiB & 64,27\% \\
+        \texttt{gavist5g-doris-be} & 36,90\% & 1,014 GiB / 3,0 GiB & 33,80\% \\
+        \texttt{gavist5g-superset} &  0,03\% & 247,2 MiB / 768 MiB & 32,19\% \\
+        \texttt{gavist5g-postgres} &  0,00\% &  34,4 MiB / 512 MiB &  6,73\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Cuối cùng, Bảng~\ref{tab:hot_vs_cold_compare} đối chiếu trực tiếp hai nhánh xử lý trong kiến trúc Lambda của dự án, cho thấy sự bổ trợ chặt chẽ giữa tốc độ giám sát của nhánh HOT và độ đầy đủ, chiều sâu phân tích lịch sử kết hợp AI của nhánh COLD.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Đối chiếu đặc tính vận hành giữa nhánh HOT và nhánh COLD}
+    \label{tab:hot_vs_cold_compare}
+    \renewcommand{\arraystretch}{1.28}
+
+    \begin{tabularx}{\textwidth}{|p{3.2cm}|X|X|}
+        \hline
+        \textbf{Tiêu chí} & \textbf{Nhánh HOT (Speed Layer)} & \textbf{Nhánh COLD (Batch Layer + AI)} \\
+        \hline
+
+        Độ mịn thời gian &
+        Cửa sổ 1 phút (\texttt{traffic\_minute\_agg}); trigger 10 giây, watermark 2 phút. &
+        Đa độ mịn OLAP: dịch vụ, 1 ngày (\texttt{traffic\_daily}), 1 giờ (\texttt{traffic\_hourly}); AI dùng cửa sổ đặc trưng 30 giây. \\
+        \hline
+
+        Lưu trữ chính &
+        PostgreSQL 16 (chỉ giữ bảng tổng hợp gần thời gian thực). &
+        RustFS Parquet (dữ liệu thô + xử lý + quarantine) và Apache Doris 3.0.7 (OLAP + AI). \\
+        \hline
+
+        Độ đầy đủ dữ liệu &
+        Đạt 99,96\% ở mức 200K sự kiện (các cửa sổ chưa đóng hoặc sự kiện trễ vượt watermark bị loại). &
+        Khớp 100\% (228.101/228.101 sự kiện), không mất sự kiện trễ, hỗ trợ chạy lại toàn bộ từ RustFS. \\
+        \hline
+
+        Độ trễ truy vấn &
+        PostgreSQL trực tiếp: 1,03--3,03 ms (chưa gồm lớp dashboard). &
+        Doris OLAP: 40--132 ms; Superset API đầu cuối 9 biểu đồ: 214--586 ms/biểu đồ. \\
+        \hline
+
+        Khả năng phân tích AI &
+        Không chạy mô hình học máy nặng trên luồng trực tiếp. &
+        Tích hợp Hybrid HDBSCAN + RF đạt 99,91\% Macro F1, gán nhãn sớm 48,46\% và phát hiện ngoại lai. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+
+\subsubsection{Hạn chế hiện tại và hướng cải tiến}
+
+Bên cạnh các kết quả đạt được, nhóm ghi nhận bốn hạn chế thực tế của nhánh COLD hiện tại làm cơ sở mở rộng tiếp theo:
+
+\begin{itemize}
+    \item \textbf{Phạm vi tập dữ liệu đo trên phần cứng 8 GB RAM:} Bộ benchmark hiện tại đánh giá trên tập con 228.101 sự kiện (chiếm khoảng 25\% bộ GAViST5G đầy đủ 913.987 sự kiện). Khi triển khai trên máy 16 GB RAM, cần chạy lại kịch bản \texttt{benchmark\_cold\_path.py} trên toàn bộ 122 tệp CSV để đo thời gian \texttt{cold-batch} đầu cuối và xác minh độ mở rộng của tốc độ OLAP.
+
+    \item \textbf{Chi phí làm mới bảng tổng hợp toàn bảng:} Dù bước đọc raw Parquet đã tăng dần theo manifest, hàm \texttt{\_refresh\_aggregates} vẫn đọc lại toàn bộ \texttt{traffic\_event\_fact} để tính lại ba bảng tổng hợp. Ở quy mô lớn hơn, nên chuyển sang cập nhật phân vùng theo các ngày (\texttt{event\_date}) bị ảnh hưởng hoặc tận dụng Materialized View bất đồng bộ của Apache Doris.
+
+    \item \textbf{Điều phối lịch chạy batch tự động:} Hiện tiến trình \texttt{cold-batch} và \texttt{run\_cold\_ml.py} được điều phối qua vòng lặp \texttt{-Watch} của PowerShell ở phía host; có thể đóng gói thành container lịch biểu nhẹ (cron/scheduler) và bổ sung ngưỡng số sự kiện mới tối thiểu trước khi huấn luyện lại mô hình AI để tiết kiệm CPU.
+
+    \item \textbf{Mở rộng đánh giá mô hình AI:} Cần bổ sung kịch bản kiểm thử ứng dụng chưa từng xuất hiện trong tập huấn luyện (unseen-app holdout) và hoàn thiện việc ghi bảng chi tiết định tuyến \texttt{ai\_routing\_details} để theo dõi trực tiếp biến động tỷ lệ ngoại lai \texttt{unknown\_outlier} theo thời gian trên Superset. Các thực nghiệm mở rộng toàn diện trên 100\% dữ liệu GAViST5G (913.987 sự kiện), bài toán 8 lớp, so sánh SOTA (2022--2026) và kiểm thử chéo dữ liệu ngoài được trình bày ở Mục~\ref{subsec:ext_cold_all}.
+\end{itemize}
+
+
+% =============================================================================
+% MỤC 4.6: MỞ RỘNG THỰC NGHIỆM (8 LỚP, CỬA SỔ 5s-60s, SOTA 2022-2026,
+% OPEN-SET + CROSS-DATASET OOD VÀ DOCKER SWARM)
+% =============================================================================
+\subsection{Mở rộng thực nghiệm: Phân loại 8 lớp, So sánh SOTA (2022--2026), Kiểm thử dữ liệu ngoài và Docker Swarm}
+\label{subsec:ext_cold_all}
+
+Sau khi hoàn thành phiên bản nền tảng ở trên (228.101 sự kiện, bài toán nhị phân \textit{Gaming vs.\ Streaming} trên 5 đặc trưng băng thông ở cửa sổ 30 giây), nhóm tiếp tục mở rộng thực nghiệm nhánh COLD trên \textbf{toàn bộ 100\% bộ dữ liệu GAViST5G} cục bộ (\textbf{122 phiên đo, 913.987 sự kiện, 370,20 GB} lưu lượng, nén thành 317.279 dòng thống kê theo giây) nhằm đánh giá sâu bốn câu hỏi: (1) nâng cấp từ nhị phân lên \textbf{8 lớp (7 ứng dụng + \texttt{Unknown})} và \textbf{3 nhóm QoS}, (2) khảo sát cửa sổ ngắn hơn cho trò chơi trực tuyến (\textbf{5s--60s}), (3) so sánh trực tiếp với các mô hình SOTA giai đoạn 2022--2026 về độ chính xác lẫn thời gian, và (4) kiểm chứng độ bền của lớp \texttt{Unknown} trên dữ liệu 5G bên ngoài cùng cấu hình mở rộng ngang \textbf{Docker Swarm}.
+
+\subsubsection{Bài toán 8 lớp (7 ứng dụng + Unknown) và 19 đặc trưng hành vi}
+\label{subsubsec:ext_8class}
+
+Bộ dữ liệu GAViST5G đầy đủ gồm \textbf{7 ứng dụng} được tổ chức thành \textbf{3 nhóm QoS} theo đặc tính độ trễ và giao thức (Bảng~\ref{tab:ext_dataset_7apps}), bổ sung \textbf{lớp thứ 8 (\texttt{Unknown})} để nhận diện ứng dụng lạ hoặc lưu lượng ngoài phân phối thông qua cổng ngoại lai \texttt{HDBSCAN (-1)} kết hợp ngưỡng độ tin cậy xác suất của bộ phân loại.
+
+\textbf{Động lực thiết kế vòng lặp mở rộng (\textit{Closed-Loop Open-Set Retraining}):} Do hạn chế cố hữu của các tập dữ liệu 5G công khai (GAViST5G chỉ bao quát 7 ứng dụng, trong khi mạng thực tế liên tục phát sinh dịch vụ mới), các bộ phân loại tập đóng (\textit{closed-set}) thuần túy chắc chắn sẽ gán nhầm lưu lượng lạ vào một trong 7 nhãn cũ. Nhóm lựa chọn kiến trúc lai \texttt{HDBSCAN + Classifier} làm cổng lọc tập mở để chủ động tách các cửa sổ chưa nhận diện sang lớp \texttt{Unknown} và lưu trữ lâu dài trên nhánh COLD (\texttt{RustFS} và \texttt{Apache Doris}). Thiết kế mô-đun này hỗ trợ vòng lặp huấn luyện lại có con người kiểm duyệt (\textit{Human-in-the-Loop}): khi lượng mẫu \texttt{Unknown} tích lũy đủ lớn, người quản trị xác nhận nhãn ứng dụng mới và kích hoạt lại pipeline huấn luyện theo lô để mở rộng dần từ 7 lên $N$ ứng dụng. Tương tự, khi có dữ liệu bắt gói thô (PCAP) giàu thông tin hơn, hệ thống không cần thiết kế lại kiến trúc Lambda mà chỉ cần bổ sung đặc trưng cấp gói (như khoảng cách gói \texttt{IAT}, chuỗi kích thước gói đầu phiên) kèm bước nén chiều (\texttt{PCA/UMAP}) trước tầng \texttt{HDBSCAN}.
+
+\begin{table}[htbp]
+\centering
+\caption{Thống kê toàn bộ 122 phiên đo (913.987 sự kiện) của 7 ứng dụng GAViST5G theo nhóm QoS.}
+\label{tab:ext_dataset_7apps}
+\small
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{Nhóm QoS} & \textbf{Ứng dụng} & \textbf{Phiên} & \textbf{Cửa sổ 10s} & \textbf{Sự kiện} & \textbf{GB} & \textbf{DL (\%)} & \textbf{UDP (\%)} \\
+\midrule
+eSports Gaming & LOL        & 20 &  7.468 & 171.701 &   1,22 & 72,66 & 84,48 \\
+eSports Gaming & TFT        & 14 &  5.619 & 121.884 &   0,72 & 80,13 & 92,02 \\
+eSports Gaming & VAL        & 12 &  2.919 &  60.518 &   1,31 & 53,39 & 99,88 \\
+LowRTT OTT     & Crave      & 10 &  2.089 &  64.057 &  51,41 & 99,68 &  0,00 \\
+LowRTT OTT     & Netflix    & 12 &  1.044 &  47.642 &  38,57 & 99,74 &  0,00 \\
+HighRTT Stream & PrimeVideo & 11 &  2.163 &  84.556 &   7,50 & 99,15 &  0,00 \\
+HighRTT Stream & YouTube    & 43 & 14.575 & 363.629 & 269,47 & 81,94 & 16,45 \\
+\midrule
+\multicolumn{2}{l}{\textbf{Tổng cộng (7 ứng dụng)}} & \textbf{122} & \textbf{35.877} & \textbf{913.987} & \textbf{370,20} & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{Lưu ý phạm vi ứng dụng:} Bộ GAViST5G cục bộ~\cite{gavist5g} không chứa Apple TV; hai dịch vụ OTT độ trễ thấp trong tập đo là \texttt{Crave} (ARTT trung bình 23,8 ms) và \texttt{Netflix} (35,5 ms), tương phản rõ với \texttt{PrimeVideo} (45,5 ms), \texttt{YouTube} (49,9 ms, pha trộn QUIC/UDP 16,45\%) và nhóm eSports (\texttt{VAL} 90,8 ms, \texttt{LOL} 91,8 ms, \texttt{TFT} 104,2 ms; UDP 84,5--99,9\%).
+
+Để tránh bỏ phí thông tin sẵn có trong các tệp CSV gốc đồng thời không rò rỉ định danh (loại bỏ hoàn toàn IP, Org và tọa độ địa lý), nhóm trích xuất \textbf{19 đặc trưng hành vi thuần túy}:
+\begin{itemize}
+    \item \textbf{Băng thông (8 đặc trưng):} \texttt{mean\_mbps}, \texttt{std\_mbps}, \texttt{max\_mbps}, \texttt{min\_mbps}, \texttt{p50\_mbps}, \texttt{p95\_mbps}, \texttt{burst\_ratio}, \texttt{cv\_mbps}.
+    \item \textbf{Hướng lưu lượng (2 đặc trưng):} \texttt{dl\_bytes\_ratio} (tỷ lệ downlink suy từ IPv4 nội bộ), \texttt{ul\_mbps\_mean}.
+    \item \textbf{Kích thước gói (3 đặc trưng):} \texttt{pkt\_len\_mean}, \texttt{pkt\_len\_std}, \texttt{pkt\_len\_max}.
+    \item \textbf{Độ trễ ARTT (4 đặc trưng):} \texttt{artt\_mean}, \texttt{artt\_std}, \texttt{artt\_p95}, \texttt{artt\_jitter}.
+    \item \textbf{Giao thức \& mật độ (2 đặc trưng):} \texttt{udp\_ratio}, \texttt{events\_per\_sec}.
+\end{itemize}
+
+Toàn bộ thí nghiệm chia tập Train/Test \textbf{80/20 phân tầng theo \texttt{session\_id} độc lập} (\texttt{SEED=42}), thực hiện chuẩn hóa đặc trưng và duyệt luật thoát sớm HDBSCAN chỉ trên tập Train. Các lượt chạy sâu (bao gồm Deep Learning) được thực thi trên \textbf{Google Colab (GPU Tesla T4 / CUDA)}.
+
+\subsubsection{Khảo sát kích thước cửa sổ thời gian (5s đến 60s -- 1 phút)}
+\label{subsubsec:ext_window_ablation}
+
+Nhằm đánh giá khả năng phản hồi sớm hơn đối với các trò chơi trực tuyến tốc độ cao, nhóm khảo sát 5 kích thước cửa sổ \textbf{5s, 10s, 15s, 30s và 60s (1 phút)} với ngưỡng số giây quan sát tối thiểu lần lượt là 3s, 4s, 5s, 10s và 20s (Bảng~\ref{tab:ext_window_ablation} và Hình~\ref{fig:ext_window_ablation}).
+
+\begin{table}[htbp]
+\centering
+\caption{Khảo sát cửa sổ thời gian (5s--60s) trên 913.987 sự kiện (Colab GPU T4).}
+\label{tab:ext_window_ablation}
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+\textbf{Cửa sổ} & \textbf{Số mẫu} & \textbf{7-App Acc} & \textbf{7-App F1} & \textbf{7-App Acc} & \textbf{3-QoS Acc} & \textbf{Thoát sớm} \\
+ & & \textbf{(Hyb+RF)} & \textbf{(Hyb+RF)} & \textbf{(Hyb+LGBM)} & \textbf{(Hyb+LGBM)} & \textbf{(3-QoS / 7-App)} \\
+\midrule
+5s          & 53.446 & 96,31\% & 95,82\% & 95,82\% & 97,20\% & 28,54\% /  3,27\% \\
+10s         & 35.877 & 97,17\% & 96,50\% & 97,53\% & 97,84\% & 24,90\% /  1,96\% \\
+15s         & 27.506 & 97,27\% & 95,11\% & 97,81\% & 98,21\% & 22,48\% /  7,74\% \\
+30s         & 13.104 & 97,47\% & 92,04\% & \textbf{99,09\%} & 98,15\% &  7,47\% / 17,80\% \\
+60s (1 phút)&  6.317 & 98,92\% & 92,01\% & 98,78\% & \textbf{99,53\%} &  9,13\% / 19,01\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{Images/fig1_window_ablation_5s_to_60s.png}
+\caption{Macro-F1 theo kích thước cửa sổ thời gian (5s đến 60s / 1 phút) cho hai bài toán 7 ứng dụng và 3 nhóm QoS.}
+\label{fig:ext_window_ablation}
+\end{figure}
+
+Khi rút ngắn xuống \textbf{5s} (nhanh gấp 6 lần so với 30s), mô hình vẫn đạt \textbf{96,31\%} (Hybrid+RF) trên 7 ứng dụng và \textbf{97,20\%} (Hybrid+LGBM) trên 3 nhóm QoS với \textbf{28,54\%} mẫu thoát sớm qua HDBSCAN. Cửa sổ \textbf{10s} đạt điểm cân bằng tốt nhất cho phân loại gần thời gian thực (\textbf{97,53\%} Acc / \textbf{96,95\%} Macro-F1). Ngược lại, kéo lên \textbf{60s (1 phút)} tuy giúp nhóm 3-QoS đạt \textbf{99,53\%--99,66\%} nhưng làm số mẫu giảm mạnh còn 6.317 cửa sổ, kéo Macro-F1 bài toán 7 ứng dụng xuống 92,01\%--93,28\% ở các lớp ít phiên như \texttt{Netflix}.
+
+\subsubsection{So sánh với các mô hình SOTA (2022--2026) về độ chính xác và thời gian}
+\label{subsubsec:ext_sota}
+
+Mô hình đề xuất (\texttt{Hybrid HDBSCAN + RF} và bản nâng cấp \texttt{Hybrid HDBSCAN + LightGBM}) được đối chứng trực tiếp trên cùng tập chia \texttt{session\_id} với hai nhóm: (1) \textbf{Tabular SOTA} gồm \texttt{Random Forest}, \texttt{XGBoost}~\cite{xgboost}, \texttt{LightGBM}~\cite{lightgbm} và \texttt{CatBoost}~\cite{catboost} dùng 19 đặc trưng thống kê; và (2) \textbf{Deep Learning chuỗi thời gian} (\texttt{1D-CNN}, \texttt{BiLSTM-Attn}, \texttt{Temporal Transformer}) huấn luyện từ đầu trên GPU T4 với chuỗi đa biến theo giây kích thước $(N, T, 7)$ chuẩn hóa trên tập Train (Bảng~\ref{tab:ext_sota_bench}, Hình~\ref{fig:ext_sota_tradeoff} và Hình~\ref{fig:ext_feat_imp}).
+
+\begin{table}[htbp]
+\centering
+\caption{So sánh hiệu năng 7 ứng dụng giữa mô hình Hybrid đề xuất, Tabular SOTA và Deep Learning (cửa sổ 10s và 30s, Colab GPU T4).}
+\label{tab:ext_sota_bench}
+\small
+\begin{tabular}{rlrrrrrr}
+\toprule
+\textbf{W} & \textbf{Mô hình} & \textbf{Acc} & \textbf{Macro-F1} & \textbf{Train (s)} & \textbf{Inf (ms/win)} & \textbf{Size (MB)} & \textbf{Early (\%)} \\
+\midrule
+10s & XGBoost                  & \textbf{97,60\%} & \textbf{97,01\%} & 4,16 & 0,0073 &  3,01 &  0,00 \\
+10s & CatBoost                 & 97,43\% & 96,99\% & 4,52 & \textbf{0,0011} &  1,21 &  0,00 \\
+10s & Hybrid HDBSCAN + LGBM    & 97,53\% & 96,95\% & 4,85 & 0,1531 & 10,13 &  1,96 \\
+10s & LightGBM                 & 97,53\% & 96,95\% & 2,35 & 0,0224 &  5,15 &  0,00 \\
+10s & Hybrid HDBSCAN + RF      & 97,17\% & 96,50\% & 4,40 & 0,1384 & 12,06 &  1,96 \\
+10s & Random Forest            & 97,17\% & 96,50\% & \textbf{1,82} & 0,0069 &  7,08 &  0,00 \\
+10s & Temporal Transformer (GPU)& 95,24\% & 94,14\% & 14,00 & 0,0050 &  0,26 &  0,00 \\
+10s & 1D-CNN (GPU)             & 93,86\% & 93,60\% & 9,51 & 0,0049 &  0,29 &  0,00 \\
+10s & BiLSTM-Attn (GPU)        & 92,89\% & 92,13\% & 9,81 & 0,0042 &  0,53 &  0,00 \\
+\midrule
+30s & CatBoost                 & 98,28\% & \textbf{97,52\%} & 3,22 & \textbf{0,0016} &  1,21 &  0,00 \\
+30s & LightGBM                 & \textbf{99,16\%} & 97,11\% & 1,17 & 0,0183 &  3,62 &  0,00 \\
+30s & Hybrid HDBSCAN + LGBM    & 99,09\% & 97,06\% & 3,11 & 0,1201 &  7,76 & 17,80 \\
+30s & XGBoost                  & 98,60\% & 95,06\% & 1,39 & 0,0065 &  2,12 &  0,00 \\
+30s & Temporal Transformer (GPU)& 94,97\% & 92,75\% & 5,11 & 0,0066 &  0,27 &  0,00 \\
+30s & BiLSTM-Attn (GPU)        & 92,89\% & 92,74\% & 3,68 & 0,0073 &  0,53 &  0,00 \\
+30s & Hybrid HDBSCAN + RF      & 97,47\% & 92,04\% & 2,58 & 0,1163 &  7,22 & 17,80 \\
+30s & Random Forest            & 97,47\% & 92,04\% & \textbf{0,62} & 0,0149 &  3,08 &  0,00 \\
+30s & 1D-CNN (GPU)             & 83,21\% & 87,98\% & 2,92 & 0,0231 &  0,29 &  0,00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{Images/fig2_sota_accuracy_vs_latency.png}
+\caption{Đánh đổi giữa Macro-F1 (7 ứng dụng) và độ trễ suy luận trung bình mỗi cửa sổ 10s (thang log).}
+\label{fig:ext_sota_tradeoff}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{Images/fig5_feature_importance.png}
+\caption{Mức độ quan trọng Gini của 19 đặc trưng hành vi trên Random Forest (cửa sổ 10s, 7 ứng dụng).}
+\label{fig:ext_feat_imp}
+\end{figure}
+
+Nhận định trung thực từ Bảng~\ref{tab:ext_sota_bench}:
+\begin{itemize}
+    \item Trên bài toán đóng (\textit{closed-set}), các mô hình Tabular SOTA (\texttt{XGBoost}, \texttt{CatBoost}, \texttt{LightGBM}) và \texttt{Hybrid HDBSCAN + LGBM} đạt độ chính xác ngang nhau (97,43--97,60\% ở 10s; 98,28--99,16\% ở 30s). Tuy nhiên, bước \texttt{approximate\_predict} của HDBSCAN tạo thêm chi phí khiến độ trễ suy luận Hybrid (0,12--0,15 ms/cửa sổ, tương đương 6.532--8.601 cửa sổ/s) chậm hơn các mô hình cây thuần (0,001--0,022 ms/cửa sổ). Lợi thế thực sự của kiến trúc Hybrid nằm ở \textbf{phát hiện lớp thứ 8 (\texttt{Unknown})}.
+    \item Việc các mô hình cây vượt trội hơn ba mạng Deep Learning tự huấn luyện từ đầu (+2,8\% đến +4,8\% Macro-F1 ở 10s) xuất phát từ đặc thù quy mô số phiên còn vừa phải (122 phiên) và 19 đặc trưng bảng đã tổng hợp sẵn phân vị, tỷ lệ hướng và giao thức. Ngược lại, các kiến trúc SOTA tiền huấn luyện như ET-BERT~\cite{etbert}, YaTC~\cite{yatc} và NetMamba~\cite{netmamba} (đối chiếu định tính tại Bảng~\ref{tab:ext_lit_sota}) đòi hỏi dữ liệu PCAP byte thô lớn và GPU server, đồng thời không tích hợp sẵn cơ chế từ chối mẫu \texttt{Unknown}.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Đối chiếu kiến trúc định tính với các công trình SOTA giai đoạn 2022--2026.}
+\label{tab:ext_lit_sota}
+\small
+\begin{tabularx}{\textwidth}{lXXXc}
+\toprule
+\textbf{Công trình / Hệ thống} & \textbf{Cơ chế cốt lõi} & \textbf{Bài toán} & \textbf{Phần cứng} & \textbf{Open-Set} \\
+\midrule
+ET-BERT (WWW 2022)~\cite{etbert} & BERT tiền huấn luyện trên byte mã hóa & Encrypted App Traffic & GPU Server & Không \\
+YaTC (AAAI 2023)~\cite{yatc} & Masked Autoencoder + ViT & Multi-dataset Traffic & GPU Server & Không \\
+NetMamba (2024)~\cite{netmamba} & Mamba State-Space tiền huấn luyện & Encrypted Network Traffic & GPU Server & Không \\
+GAViST5G (IEEE 2025)~\cite{gavist5g} & Bộ dữ liệu chuẩn (11 nhà mạng, 9 nước) & 5G Gaming \& Streaming QoS & N/A & N/A \\
+\textbf{Đề xuất (Hybrid)} & HDBSCAN Early-Exit + RF/LGBM & 7-App + Unknown (8 lớp) & CPU / Docker & \textbf{Có} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Đánh giá lớp thứ 8 (Unknown): Leave-One-App-Out, Kiểm định 5-fold/ARTT và Dữ liệu 5G ngoài}
+\label{subsubsec:ext_openset}
+
+Đầu tiên, nhóm thực hiện kịch bản \textbf{Leave-One-App-Out (LOAO)} trên cửa sổ 10s: giấu hoàn toàn 1 ứng dụng khỏi tập Train và gán nhãn thật là \texttt{Unknown} khi đưa vào Test (Bảng~\ref{tab:ext_openset}, Hình~\ref{fig:ext_cm8} và Hình~\ref{fig:ext_openset_bar}).
+
+\begin{table}[htbp]
+\centering
+\caption{Hiệu năng phát hiện lớp thứ 8 (\texttt{Unknown}) theo kịch bản Leave-One-App-Out (cửa sổ 10s).}
+\label{tab:ext_openset}
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+\textbf{App bị giấu} & \textbf{Phương pháp} & \textbf{Known Acc} & \textbf{Unk Rec} & \textbf{Unk F1} & \textbf{Macro-F1} & \textbf{AUROC} \\
+\midrule
+VAL (FPS UDP)       & Hybrid HDBSCAN+RF ($t{=}0{,}85$) & 92,09\% & 66,53\% & 73,60\% & 83,78\% & \textbf{0,9431} \\
+VAL (FPS UDP)       & Hybrid HDBSCAN+RF ($t{=}0{,}90$) & 90,66\% & \textbf{76,19\%} & \textbf{78,46\%} & \textbf{84,44\%} & \textbf{0,9431} \\
+VAL (FPS UDP)       & Hybrid HDBSCAN+LGBM ($t{=}0{,}90$)& \textbf{96,27\%} &  2,33\% &  4,40\% & 75,42\% & 0,8897 \\
+VAL (FPS UDP)       & RF + Softmax ($t{=}0{,}85$)      & 89,49\% & 67,97\% & 70,87\% & 83,05\% & 0,9249 \\
+VAL (FPS UDP)       & Isolation Forest + RF            & 91,59\% &  0,00\% &  0,00\% & 72,73\% & 0,7172 \\
+\midrule
+YouTube (QUIC+TCP)  & Hybrid HDBSCAN+RF ($t{=}0{,}90$) & 82,80\% & 73,91\% & 82,64\% & 63,08\% & 0,8724 \\
+YouTube (QUIC+TCP)  & Hybrid HDBSCAN+LGBM ($t{=}0{,}90$)& \textbf{95,13\%} & 25,71\% & 40,71\% & 53,29\% & 0,8554 \\
+YouTube (QUIC+TCP)  & RF + Softmax ($t{=}0{,}85$)      & 83,78\% & \textbf{78,01\%} & \textbf{85,46\%} & \textbf{64,48\%} & 0,9000 \\
+YouTube (QUIC+TCP)  & Isolation Forest + RF            & 93,78\% & 62,28\% & 76,42\% & 62,15\% & \textbf{0,9601} \\
+\midrule
+Crave (TCP OTT)     & Hybrid HDBSCAN+RF ($t{=}0{,}90$) & 91,00\% &  0,00\% &  0,00\% & 75,38\% & 0,2062 \\
+Crave (TCP OTT)     & RF + Softmax ($t{=}0{,}85$)      & 91,62\% &  0,00\% &  0,00\% & 75,67\% & 0,2715 \\
+Crave (TCP OTT)     & Isolation Forest + RF            & 87,75\% &  0,86\% &  1,32\% & 75,43\% & \textbf{0,5245} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.76\textwidth]{Images/fig3_confusion_matrix_8class.png}
+\caption{Ma trận nhầm lẫn 8 lớp khi giấu hoàn toàn \texttt{VAL} làm \texttt{Unknown} (\texttt{Hybrid HDBSCAN + RF}, $t=0{,}85$, cửa sổ 10s).}
+\label{fig:ext_cm8}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{Images/fig4_openset_unknown_comparison.png}
+\caption{So sánh AUROC phát hiện lớp \texttt{Unknown} theo 3 loại ứng dụng chưa từng thấy trong GAViST5G.}
+\label{fig:ext_openset_bar}
+\end{figure}
+
+Đáng chú ý, trên \texttt{VAL}, \texttt{Hybrid HDBSCAN + RF} vượt rõ \texttt{RF+Softmax} (+7,59\% Unknown F1 ở $t=0{,}90$) và \texttt{Isolation Forest} (0,00\% recall), trong khi \texttt{Hybrid+LGBM} bị hiện tượng quá tự tin (\textit{overconfidence}, chỉ bắt 2,33\% mẫu lạ). Với ứng dụng gần tương đồng hoàn toàn về giao thức (\texttt{Crave} vs.\ \texttt{Netflix}: đều 100\% TCP và 99,7\% downlink), cả 4 phương pháp đều không tách được ở tầng thống kê luồng.
+
+Tiếp theo, nhóm chạy \textbf{kiểm định chéo 5-fold StratifiedGroupKFold} theo \texttt{session\_id} kèm thí nghiệm \textbf{bỏ toàn bộ 4 đặc trưng \texttt{ARTT}} để đánh giá mức độ phụ thuộc vào độ trễ địa lý (Bảng~\ref{tab:ext_audit_cv}). Khi loại bỏ hoàn toàn \texttt{ARTT}, mô hình vẫn đạt 91,62--92,33\% Accuracy trên 7 ứng dụng, khẳng định mô hình học được đặc trưng hành vi mạng thật; đồng thời làm rõ \texttt{ARTT} đóng góp khoảng +4,9\% Macro-F1 (một phần phản ánh khoảng cách máy chủ do ba ứng dụng \texttt{Crave}, \texttt{Netflix}, \texttt{PrimeVideo} chỉ xuất hiện ở tập \texttt{Local} Ottawa).
+
+\begin{table}[htbp]
+\centering
+\caption{Kiểm định chéo 5-fold StratifiedGroupKFold theo \texttt{session\_id} (cửa sổ 10s, có và không có \texttt{ARTT}).}
+\label{tab:ext_audit_cv}
+\small
+\begin{tabular}{llcc}
+\toprule
+\textbf{Bộ đặc trưng} & \textbf{Mô hình} & \textbf{Accuracy (Mean $\pm$ Std)} & \textbf{Macro-F1 (Mean $\pm$ Std)} \\
+\midrule
+Có ARTT (19 đặc trưng)    & Random Forest & 96,65\% $\pm$ 2,65\% & 96,22\% $\pm$ 2,43\% \\
+Có ARTT (19 đặc trưng)    & HistGBDT      & 94,84\% $\pm$ 1,51\% & 94,72\% $\pm$ 1,67\% \\
+Không ARTT (15 đặc trưng) & Random Forest & 91,62\% $\pm$ 4,19\% & 91,31\% $\pm$ 3,64\% \\
+Không ARTT (15 đặc trưng) & HistGBDT      & 92,33\% $\pm$ 1,67\% & 90,43\% $\pm$ 1,28\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cuối cùng, để kiểm chứng thực chất lớp \texttt{Unknown} \textbf{bên ngoài bộ GAViST5G} mà không dùng cột \texttt{ARTT}, nhóm tải và đánh giá mô hình \texttt{Hybrid HDBSCAN + RF} (train chỉ trên 80\% phiên GAViST5G) trên hai bộ dữ liệu 5G công khai độc lập: \textbf{Western-OC2-Lab 5G Core} (\texttt{Dataset2.csv})~\cite{western5g} và \textbf{uccmisl/5Gdataset} (Ireland 2019, \texttt{Download}, \texttt{Amazon\_Prime}, \texttt{Netflix})~\cite{ucc5g} (Bảng~\ref{tab:ext_cross_ood}).
+
+\begin{table}[htbp]
+\centering
+\caption{Kiểm thử chéo Cross-Dataset OOD (cửa sổ 10s, không dùng \texttt{ARTT}) trên hai bộ dữ liệu 5G công khai độc lập.}
+\label{tab:ext_cross_ood}
+\small
+\begin{tabular}{lrrrcc}
+\toprule
+\textbf{Bộ dữ liệu ngoài} & \textbf{Cửa sổ} & \textbf{Số ĐT} & \textbf{HDBSCAN (-1)} & \textbf{Unknown ($t=0{,}75/0{,}85/0{,}90$)} & \textbf{AUROC} \\
+\midrule
+Western 5G Core (UDP/HTTP2/GTP) &    96 & 15 & \textbf{100,0\%} & \textbf{100,0 / 100,0 / 100,0\%} & \textbf{0,9814} \\
+UCC 5G Download (File tải 5G)   & 3.191 & 10 &  98,4\% & 48,2 / 66,1 / 77,4\% & 0,8338 \\
+UCC 5G Amazon\_Prime (đối chứng)& 4.864 & 10 &  83,3\% & 29,4 / 45,9 / 52,7\% & 0,6849 \\
+UCC 5G Netflix (đối chứng)      & 5.380 & 10 &  98,5\% & 75,5 / 85,6 / 90,5\% & 0,8863 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textit{Ghi chú đối chứng:} Trên tập kiểm thử GAViST5G gốc (7 app đã biết), tỷ lệ báo nhầm \texttt{Unknown} lần lượt là 11,6\%/16,6\%/21,2\% (15 đặc trưng) và 12,4\%/20,6\%/26,5\% (10 đặc trưng) ứng với $t=0{,}75/0{,}85/0{,}90$. Kết quả cho thấy mô hình \textbf{phát hiện tốt dịch vụ ngoài phân phối} (bắt đúng \textbf{100\%} lưu lượng tín hiệu 5G Core dù tốc độ trung vị chỉ 0,058 Mbps và chủ yếu UDP, cùng \textbf{66,1\%--77,4\%} tải file 5G). Đồng thời, phép đối chứng \texttt{UCC Amazon\_Prime} (vẫn nhận đúng \texttt{PrimeVideo} 68,3\% ở $t=0{,}75$) và \texttt{UCC Netflix} (bị báo \texttt{Unknown} 85,6\% do đo trên xe di chuyển với nhiều khoảng nghỉ 0 Mbps bằng G-NetTrack Pro) cho thấy nhãn \texttt{Unknown} phản ánh cả \textit{ứng dụng mới} lẫn \textit{lệch phân phối xuyên nhà mạng/thiết bị đo (domain shift)} --- một phát hiện quan trọng khi triển khai thực tế.
+
+\subsubsection{Mở rộng hạ tầng: Triển khai thực tế Docker Swarm 3 node trên Cloud}
+\label{subsubsec:ext_swarm}
+
+Để đáp ứng yêu cầu mở rộng ngang (\textit{horizontal scaling}) và chịu lỗi (\textit{fault tolerance}) của kiến trúc Lambda ngoài phạm vi một máy đơn lẻ, nhóm đã chuyển đổi cấu hình triển khai từ Docker Compose sang chuẩn \textbf{Docker Swarm}~\cite{docker_swarm} (phiên bản \texttt{"3.8"}, mạng \texttt{overlay} \texttt{bigdata}) với hai tệp triển khai:
+\begin{itemize}
+    \item \texttt{docker-stack.yml} (13 dịch vụ đầy đủ: Kafka, Spark Master/Worker với \texttt{replicas: 2}, RustFS, PostgreSQL, Apache Doris FE/BE, HOT/COLD pipelines, Grafana, Superset và Prometheus), loại bỏ địa chỉ IP tĩnh để sử dụng DNS nội bộ của Swarm overlay và thiết lập \texttt{hostname} cố định kèm \texttt{KAFKA\_CONTROLLER\_QUORUM\_VOTERS: 1@localhost:9093} nhằm tránh lỗi ràng buộc VIP trong Swarm.
+    \item \texttt{docker-stack-pwd.yml} (7 dịch vụ cốt lõi sử dụng toàn bộ image công khai, không bind-mount) cùng kịch bản \texttt{scripts/deploy\_swarm.ps1}, triển khai phân tán các dịch vụ trạng thái nhẹ qua \texttt{spread: node.id}.
+\end{itemize}
+
+Nhóm đã \textbf{kiểm chứng thực tế} tệp \texttt{docker-stack-pwd.yml} trên cụm \textbf{3 máy ảo Cloud Linux} thuộc nền tảng \textbf{iximiuz Labs} (\texttt{manager} -- Leader, \texttt{worker-01}, \texttt{worker-02}; \textbf{Docker Engine 29.10.1}; thay thế dịch vụ Play with Docker đã ngừng hoạt động). Kết quả được ghi nhận tại Hình~\ref{fig:ext_swarm_cluster} và Hình~\ref{fig:ext_swarm_web}:
+\begin{itemize}
+    \item \textbf{Phân bổ đa nút:} Cả \textbf{7/7 dịch vụ} khởi chạy ổn định (\texttt{1/1} và \texttt{spark-worker 2/2}) rải đều trên cả ba máy ảo (\texttt{manager}: Kafka, PostgreSQL, Spark Master; \texttt{worker-01}: Grafana, Spark Worker; \texttt{worker-02}: Prometheus, RustFS, Spark Worker).
+    \item \textbf{Mở rộng ngang (\textit{Scale}):} Lệnh \texttt{docker service scale gavist5g\_spark-worker=3} hội tụ thành công lên \textbf{3/3 bản sao} (\textbf{6 Cores, 2,3 GiB RAM} trên Spark Master UI), mỗi máy ảo đảm nhiệm một worker.
+    \item \textbf{Tự động chịu lỗi (\textit{Failover}):} Khi rút \texttt{worker-02} khỏi cụm (\texttt{docker node update --availability drain worker-02}), tiến trình \texttt{spark-worker.1} trên \texttt{worker-02} chuyển \texttt{Shutdown} (\texttt{10.0.1.16 DEAD}) và Swarm tự động khởi tạo bản sao thay thế sang \texttt{manager} trong khoảng \textbf{5 giây}, giữ nguyên \textbf{Alive Workers: 3} không gián đoạn.
+    \item \textbf{Truy cập trực tuyến qua Cloud URL (\texttt{*.iximiuz.com}):} Thông qua HTTPS Port Publishing, cả ba giao diện đều vận hành live trên Internet gồm \textbf{Apache Spark Master Web UI} (cổng \texttt{8088}), \textbf{Grafana} (cổng \texttt{3000}, truy vấn trực tiếp DNS nội bộ \texttt{http://prometheus:9090} xuyên mạng overlay từ \texttt{worker-01} sang \texttt{worker-02}) và \textbf{RustFS S3 Console} (cổng \texttt{9001}, tạo thùng chứa \texttt{gavist5g} và lưu trữ thành công \texttt{summary.json} dung lượng 1,4 KiB).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{Images/swarm_cloud_cluster_failover.png}
+\caption{Kiểm chứng cụm Docker Swarm 3 node trên Cloud (iximiuz Labs, Docker Engine 29.10.1): (a) phân bổ 7/7 dịch vụ trên 3 máy ảo; (b) mở rộng ngang \texttt{spark-worker} (2 $\rightarrow$ 3) và tự động failover khi \texttt{drain worker-02}.}
+\label{fig:ext_swarm_cluster}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{Images/swarm_cloud_web_uis.png}
+\caption{Ba giao diện quản trị và giám sát truy cập trực tuyến qua HTTPS Cloud URL (\texttt{*.iximiuz.com}): (a) Spark Master Web UI ghi nhận \texttt{Alive Workers: 3} và worker cũ \texttt{DEAD}; (b) Grafana truy vấn live Prometheus qua mạng Swarm overlay; (c) RustFS S3 Console với thùng chứa \texttt{gavist5g}.}
+\label{fig:ext_swarm_web}
+\end{figure}

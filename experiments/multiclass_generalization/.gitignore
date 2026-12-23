@@ -1,0 +1,8 @@
+_deps/
+__pycache__/
+*.pkl
+*.pt
+*.npz
+*.log
+!*.csv
+!*.png

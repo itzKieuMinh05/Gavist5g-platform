@@ -1,0 +1,128 @@
+\section{Tổng quan}
+
+\subsection{Bối cảnh và đặt vấn đề}
+
+Sự phát triển của mạng di động 5G tạo điều kiện 
+cho nhiều loại hình dịch vụ trực tuyến như chơi game, phát video 
+và truyền tải nội dung đa phương tiện. Các dịch vụ này có những 
+đặc điểm khác nhau về lưu lượng truyền tải, độ trễ và mức độ 
+biến động theo thời gian. Việc thu thập và phân tích dữ liệu 
+lưu lượng mạng có ý nghĩa trong quá trình đánh giá chất lượng 
+dịch vụ, nghiên cứu đặc điểm sử dụng và nhận diện các nhóm 
+lưu lượng mạng.
+
+Dữ liệu lưu lượng mạng có thể phát sinh liên tục với tần suất 
+cao, đặt ra yêu cầu đối với khả năng tiếp nhận, lưu trữ và xử lý 
+của hệ thống. Các phương pháp xử lý theo lô truyền thống phù hợp 
+với việc phân tích dữ liệu lịch sử nhưng khó đáp ứng nhu cầu 
+giám sát gần thời gian thực. Ngược lại, các hệ thống chỉ tập trung 
+vào xử lý luồng có thể gặp hạn chế khi cần thực hiện các phép 
+tính trên toàn bộ dữ liệu lịch sử hoặc huấn luyện mô hình 
+học máy.
+
+Xuất phát từ những yêu cầu trên, nhóm xây dựng nền tảng phân tích 
+lưu lượng mạng GAVIST 5G dựa trên kiến trúc Lambda, kết hợp xử lý 
+dữ liệu luồng và xử lý dữ liệu theo lô. Hệ thống hướng đến việc 
+xây dựng một quy trình xử lý dữ liệu hoàn chỉnh, từ tiếp nhận, 
+lưu trữ, chuyển đổi đến khai thác thông tin thông qua các công cụ 
+trực quan hóa và mô hình học máy.
+
+\subsection{Tổng quan bộ dữ liệu GAViST5G}
+
+GAViST5G (Gaming and Video Streaming Traffic for 5G) là bộ dữ 
+liệu lưu lượng mạng phục vụ nghiên cứu các ứng dụng chơi game 
+trực tuyến và phát video trực tuyến trong môi trường mạng 5G. 
+Bộ dữ liệu bao gồm nhiều phiên đo được thu thập trong các điều 
+kiện kết nối và khu vực địa lý khác nhau, cung cấp thông tin 
+về thời gian, lưu lượng truyền tải, độ trễ và đặc điểm của 
+dịch vụ mạng.
+
+Bộ dữ liệu được tổ chức thành hai phạm vi chính là Local và 
+Global. Trong mỗi phạm vi, dữ liệu tiếp tục được phân chia 
+theo hai nhóm dịch vụ Online Gaming và Video Streaming. Cách 
+tổ chức này cho phép thực hiện các phân tích theo từng loại 
+dịch vụ, khu vực địa lý và điều kiện kết nối mạng. Link dữ liệu: \url{https://www.kaggle.com/datasets/ahassanein/aggregated-gaming-and-video-streaming-traffic-for-5g}
+
+\begin{table}[h]
+    \centering
+    \caption{Tổng quan bộ dữ liệu GAViST5G}
+    \label{tab:gavist_dataset}
+    \begin{tabularx}{\textwidth}{
+        |p{0.30\textwidth}|X|}
+        \hline
+        \textbf{Đặc điểm} & \textbf{Mô tả} \\ \hline
+        Tên bộ dữ liệu & GAViST5G \\ \hline
+        Định dạng đầu vào & CSV \\ \hline
+        Phạm vi dữ liệu & Local và Global \\ \hline
+        Nhóm dịch vụ & Online Gaming và Video Streaming \\ \hline
+        Đơn vị dữ liệu & Bản ghi lưu lượng mạng thuộc các phiên đo \\ \hline
+        Chiều phân tích & Thời gian, dịch vụ, quốc gia, khu vực,
+        giao thức, loại kết nối và nhà mạng \\ \hline
+        Chỉ số phân tích & Lưu lượng truyền tải, độ trễ RTT 
+        và số lượng sự kiện \\ \hline
+    \end{tabularx}
+\end{table}
+
+Trong phạm vi đề tài, dữ liệu CSV được đọc và phát lại thông qua 
+chương trình Python Producer nhằm mô phỏng quá trình phát sinh 
+dữ liệu liên tục. Các bản ghi được chuẩn hóa và chuyển đổi thành 
+các sự kiện JSON trước khi truyền đến Apache Kafka.
+
+Phương pháp phát lại dữ liệu cho phép nhóm chủ động điều chỉnh 
+khối lượng và tốc độ dữ liệu đầu vào, đồng thời tạo điều kiện 
+cho việc lặp lại các kịch bản thực nghiệm trong quá trình đánh 
+giá hiệu năng hệ thống.
+
+\subsection{Mục tiêu đề tài}
+
+Mục tiêu của đề tài là xây dựng một nền tảng xử lý và phân tích 
+dữ liệu lưu lượng mạng có khả năng kết hợp giữa xử lý gần thời 
+gian thực, lưu trữ dữ liệu lịch sử và ứng dụng học máy.
+
+Các mục tiêu cụ thể của đề tài bao gồm:
+
+\begin{itemize}
+    \item Xây dựng cơ chế tiếp nhận, chuẩn hóa và phân phối 
+    dữ liệu thông qua Apache Kafka.
+
+    \item Xây dựng luồng xử lý dữ liệu gần thời gian thực 
+    bằng Apache Spark Structured Streaming.
+
+    \item Xây dựng Data Lake phục vụ lưu trữ, kiểm tra và 
+    tái xử lý dữ liệu lịch sử.
+
+    \item Xây dựng Data Warehouse phục vụ các truy vấn 
+    phân tích dữ liệu OLAP theo nhiều chiều.
+
+    \item Áp dụng các mô hình học máy để phân loại lưu lượng 
+    Gaming và Video Streaming.
+
+    \item Xây dựng các bảng điều khiển phục vụ phân tích 
+    dữ liệu và giám sát hoạt động của hệ thống.
+
+    \item Thực nghiệm và đánh giá thông lượng xử lý, thời 
+    gian thực thi, mức sử dụng tài nguyên và chất lượng 
+    kết quả phân tích.
+\end{itemize}
+
+\subsection{Phạm vi đề tài}
+
+Đề tài tập trung vào việc thiết kế và triển khai nền tảng dữ 
+liệu dựa trên bộ dữ liệu GAViST5G có sẵn. Quá trình tiếp nhận 
+dữ liệu được thực hiện thông qua cơ chế phát lại dữ liệu lịch 
+sử, không kết nối trực tiếp với hệ thống thu thập lưu lượng 
+của các nhà mạng.
+
+Hệ thống được triển khai trong môi trường Docker Compose, sử 
+dụng các công nghệ mã nguồn mở nhằm xây dựng một môi trường 
+thực nghiệm có khả năng tái lập. Các nội dung đánh giá tập 
+trung vào thông lượng xử lý, thời gian thực thi, mức sử dụng 
+tài nguyên, tính nhất quán của dữ liệu, hiệu năng truy vấn 
+và chất lượng mô hình học máy.
+
+Đề tài không đi sâu vào quá trình thu thập gói tin tại tầng 
+mạng, tối ưu hạ tầng viễn thông hoặc triển khai hệ thống trên 
+môi trường sản xuất có yêu cầu tính sẵn sàng cao. Các kết quả 
+thực nghiệm được sử dụng để đánh giá khả năng hoạt động của 
+hệ thống trong phạm vi cấu hình và dữ liệu được khảo sát.
+\newpage
